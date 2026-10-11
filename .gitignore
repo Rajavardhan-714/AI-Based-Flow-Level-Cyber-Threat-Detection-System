@@ -17,7 +17,8 @@ data/**
 # Saved models and heavy artifacts
 saved_models/
 evaluation_results/
-reports/aug_checkpoints/
+reports/aug_checkpoints/*
+!reports/aug_checkpoints/*.json
 *.parquet
 *.joblib
 *.pkl
@@ -26,3 +27,8 @@ reports/aug_checkpoints/
 .claude-flow/
 .claude/
 .mcp.json
+.swarm/
+.vscode/
+scratch/
+CLAUDE.md
+*.log

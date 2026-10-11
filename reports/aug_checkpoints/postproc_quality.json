@@ -1,0 +1,775 @@
+{
+  "gate_threshold": 0.95,
+  "results": [
+    {
+      "generator": "SMOTE",
+      "class": "Bot",
+      "n_synth": 2011,
+      "mean_ks": 0.5141706091547752,
+      "worst_10_ks": [
+        [
+          "Avg Bwd Segment Size",
+          0.9989878542510121
+        ],
+        [
+          "Bwd Packet Length Max",
+          0.9989878542510121
+        ],
+        [
+          "Bwd Packet Length Mean",
+          0.9989878542510121
+        ],
+        [
+          "Bwd Packets Length Total",
+          0.9989878542510121
+        ],
+        [
+          "Flow IAT Max",
+          0.9989878542510121
+        ],
+        [
+          "Fwd Header Length",
+          0.9989878542510121
+        ],
+        [
+          "Subflow Bwd Bytes",
+          0.9989878542510121
+        ],
+        [
+          "Flow Duration",
+          0.9984905892087445
+        ],
+        [
+          "Flow IAT Mean",
+          0.9984905892087445
+        ],
+        [
+          "Fwd Seg Size Min",
+          0.9979757085020243
+        ]
+      ],
+      "corr_diff": 0.29114057757802986,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 5.2286220390545834e-05,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 2.902120590209961
+    },
+    {
+      "generator": "SMOTE",
+      "class": "Web Attack - XSS",
+      "n_synth": 2544,
+      "mean_ks": 0.3083144718571729,
+      "worst_10_ks": [
+        [
+          "Flow IAT Max",
+          0.9978070175438597
+        ],
+        [
+          "Bwd IAT Min",
+          0.9978070175438596
+        ],
+        [
+          "Flow Bytes/s",
+          0.9978070175438596
+        ],
+        [
+          "Fwd Header Length",
+          0.9978070175438596
+        ],
+        [
+          "Fwd IAT Min",
+          0.9978070175438596
+        ],
+        [
+          "Flow IAT Min",
+          0.9956140350877193
+        ],
+        [
+          "Bwd Packets/s",
+          0.9912280701754386
+        ],
+        [
+          "Fwd IAT Max",
+          0.9912280701754386
+        ],
+        [
+          "Flow Duration",
+          0.9734359483614698
+        ],
+        [
+          "Fwd IAT Total",
+          0.9668570009930487
+        ]
+      ],
+      "corr_diff": 0.20001959903727648,
+      "cv_det_auc": 1.0000000000000002,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 0.0001267974604974319,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 2.363494396209717
+    },
+    {
+      "generator": "SMOTE",
+      "class": "Web Attack - Brute Force",
+      "n_synth": 1971,
+      "mean_ks": 0.3054328657587574,
+      "worst_10_ks": [
+        [
+          "Bwd IAT Min",
+          0.9990281827016521
+        ],
+        [
+          "Flow Bytes/s",
+          0.9990281827016521
+        ],
+        [
+          "Fwd Header Length",
+          0.9990281827016521
+        ],
+        [
+          "Fwd IAT Min",
+          0.9990281827016521
+        ],
+        [
+          "Flow IAT Max",
+          0.9980563654033042
+        ],
+        [
+          "Flow IAT Min",
+          0.9980563654033042
+        ],
+        [
+          "Bwd Packets Length Total",
+          0.9475218658892127
+        ],
+        [
+          "Subflow Bwd Bytes",
+          0.9475218658892127
+        ],
+        [
+          "Flow Duration",
+          0.9463059848858003
+        ],
+        [
+          "Flow IAT Std",
+          0.9280855199222546
+        ]
+      ],
+      "corr_diff": 0.23006497062129158,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 8.592606500436097e-05,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 2.429041624069214
+    },
+    {
+      "generator": "SMOTE",
+      "class": "Infiltration",
+      "n_synth": 2974,
+      "mean_ks": 0.3330331403633354,
+      "worst_10_ks": [
+        [
+          "Bwd IAT Min",
+          0.9615384615384616
+        ],
+        [
+          "Bwd Packets/s",
+          0.9615384615384616
+        ],
+        [
+          "Flow Bytes/s",
+          0.9615384615384616
+        ],
+        [
+          "Flow Packets/s",
+          0.9615384615384616
+        ],
+        [
+          "Fwd Packets/s",
+          0.9615384615384616
+        ],
+        [
+          "Packet Length Variance",
+          0.9230769230769231
+        ],
+        [
+          "Flow IAT Min",
+          0.8983239356474058
+        ],
+        [
+          "Fwd IAT Min",
+          0.8846153846153847
+        ],
+        [
+          "Avg Bwd Segment Size",
+          0.8846153846153846
+        ],
+        [
+          "Bwd Packet Length Max",
+          0.8846153846153846
+        ]
+      ],
+      "corr_diff": 0.1700482068754923,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 4.024150299793003,
+      "exact_copies": 0,
+      "leakage_frac": 0.6506388702084734,
+      "time_s": 2.1206400394439697
+    },
+    {
+      "generator": "SMOTE",
+      "class": "Web Attack - Sql Injection",
+      "n_synth": 2985,
+      "mean_ks": 0.32335704496508516,
+      "worst_10_ks": [
+        [
+          "Bwd IAT Min",
+          0.9333333333333333
+        ],
+        [
+          "Flow Bytes/s",
+          0.9333333333333333
+        ],
+        [
+          "Flow Duration",
+          0.9333333333333333
+        ],
+        [
+          "Flow IAT Max",
+          0.9333333333333333
+        ],
+        [
+          "Flow IAT Mean",
+          0.9333333333333333
+        ],
+        [
+          "Flow IAT Min",
+          0.9333333333333333
+        ],
+        [
+          "Fwd Header Length",
+          0.9333333333333333
+        ],
+        [
+          "Fwd IAT Min",
+          0.9333333333333333
+        ],
+        [
+          "Flow IAT Std",
+          0.6666666666666667
+        ],
+        [
+          "Fwd IAT Max",
+          0.6666666666666667
+        ]
+      ],
+      "corr_diff": 0.31170570854292223,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 0.25034205394494824,
+      "exact_copies": 0,
+      "leakage_frac": 0.37152428810720267,
+      "time_s": 2.0027966499328613
+    },
+    {
+      "generator": "SMOTE",
+      "class": "Heartbleed",
+      "n_synth": 2992,
+      "mean_ks": 0.39231891103548855,
+      "worst_10_ks": [
+        [
+          "Avg Bwd Segment Size",
+          0.875
+        ],
+        [
+          "Avg Packet Size",
+          0.875
+        ],
+        [
+          "Bwd IAT Max",
+          0.875
+        ],
+        [
+          "Bwd IAT Mean",
+          0.875
+        ],
+        [
+          "Bwd IAT Std",
+          0.875
+        ],
+        [
+          "Bwd Packet Length Mean",
+          0.875
+        ],
+        [
+          "Bwd Packet Length Std",
+          0.875
+        ],
+        [
+          "Bwd Packets/s",
+          0.875
+        ],
+        [
+          "Flow Bytes/s",
+          0.875
+        ],
+        [
+          "Flow IAT Max",
+          0.875
+        ]
+      ],
+      "corr_diff": 0.30254662216396955,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 1.8669772324568048,
+      "exact_copies": 0,
+      "leakage_frac": 0.9281417112299465,
+      "time_s": 2.945409059524536
+    },
+    {
+      "generator": "CTGAN",
+      "class": "Bot",
+      "n_synth": 2012,
+      "mean_ks": 0.4749450612169039,
+      "worst_10_ks": [
+        [
+          "Avg Bwd Segment Size",
+          0.9989878542510121
+        ],
+        [
+          "Bwd Packet Length Max",
+          0.9989878542510121
+        ],
+        [
+          "Bwd Packet Length Mean",
+          0.9989878542510121
+        ],
+        [
+          "Bwd Packets Length Total",
+          0.9989878542510121
+        ],
+        [
+          "Flow Duration",
+          0.9989878542510121
+        ],
+        [
+          "Flow IAT Max",
+          0.9989878542510121
+        ],
+        [
+          "Flow IAT Mean",
+          0.9989878542510121
+        ],
+        [
+          "Fwd Header Length",
+          0.9989878542510121
+        ],
+        [
+          "Subflow Bwd Bytes",
+          0.9989878542510121
+        ],
+        [
+          "Fwd Seg Size Min",
+          0.9979757085020243
+        ]
+      ],
+      "corr_diff": 0.3820584991574557,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 5.2286220390545834e-05,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 4.358859300613403
+    },
+    {
+      "generator": "CTGAN",
+      "class": "Web Attack - XSS",
+      "n_synth": 2544,
+      "mean_ks": 0.27435656035457434,
+      "worst_10_ks": [
+        [
+          "Flow IAT Max",
+          0.9978070175438597
+        ],
+        [
+          "Bwd IAT Min",
+          0.9978070175438596
+        ],
+        [
+          "Flow Bytes/s",
+          0.9978070175438596
+        ],
+        [
+          "Fwd Header Length",
+          0.9978070175438596
+        ],
+        [
+          "Fwd IAT Min",
+          0.9978070175438596
+        ],
+        [
+          "Flow IAT Min",
+          0.9956140350877193
+        ],
+        [
+          "Flow Duration",
+          0.9938761999337968
+        ],
+        [
+          "Fwd IAT Max",
+          0.9912280701754386
+        ],
+        [
+          "Bwd Packets/s",
+          0.9908349884144323
+        ],
+        [
+          "Fwd IAT Total",
+          0.9869041708043694
+        ]
+      ],
+      "corr_diff": 0.37907811018763077,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 0.0001267974604974319,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 1.746950387954712
+    },
+    {
+      "generator": "CTGAN",
+      "class": "Web Attack - Brute Force",
+      "n_synth": 1971,
+      "mean_ks": 0.29112360571284646,
+      "worst_10_ks": [
+        [
+          "Bwd IAT Min",
+          0.9990281827016521
+        ],
+        [
+          "Flow Bytes/s",
+          0.9990281827016521
+        ],
+        [
+          "Fwd Header Length",
+          0.9990281827016521
+        ],
+        [
+          "Fwd IAT Min",
+          0.9990281827016521
+        ],
+        [
+          "Flow IAT Max",
+          0.9980563654033042
+        ],
+        [
+          "Flow IAT Min",
+          0.9980563654033042
+        ],
+        [
+          "Flow Duration",
+          0.984865091938058
+        ],
+        [
+          "Fwd IAT Max",
+          0.9280855199222546
+        ],
+        [
+          "Bwd Packets/s",
+          0.9280855199222545
+        ],
+        [
+          "Fwd Packets/s",
+          0.9280855199222545
+        ]
+      ],
+      "corr_diff": 0.3820968491676009,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 8.592606500436097e-05,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 1.9044899940490723
+    },
+    {
+      "generator": "TVAE",
+      "class": "Bot",
+      "n_synth": 2012,
+      "mean_ks": 0.524282821918063,
+      "worst_10_ks": [
+        [
+          "Avg Bwd Segment Size",
+          0.9989878542510121
+        ],
+        [
+          "Avg Packet Size",
+          0.9989878542510121
+        ],
+        [
+          "Bwd Packet Length Max",
+          0.9989878542510121
+        ],
+        [
+          "Bwd Packet Length Mean",
+          0.9989878542510121
+        ],
+        [
+          "Bwd Packets Length Total",
+          0.9989878542510121
+        ],
+        [
+          "Flow Duration",
+          0.9989878542510121
+        ],
+        [
+          "Flow IAT Max",
+          0.9989878542510121
+        ],
+        [
+          "Flow IAT Mean",
+          0.9989878542510121
+        ],
+        [
+          "Fwd Header Length",
+          0.9989878542510121
+        ],
+        [
+          "Packet Length Max",
+          0.9989878542510121
+        ]
+      ],
+      "corr_diff": 0.3687745060305659,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 5.2286220390545834e-05,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 2.4609100818634033
+    },
+    {
+      "generator": "TVAE",
+      "class": "Web Attack - XSS",
+      "n_synth": 2544,
+      "mean_ks": 0.2992053461268953,
+      "worst_10_ks": [
+        [
+          "Flow Duration",
+          0.9978070175438597
+        ],
+        [
+          "Flow IAT Max",
+          0.9978070175438597
+        ],
+        [
+          "Bwd IAT Min",
+          0.9978070175438596
+        ],
+        [
+          "Flow Bytes/s",
+          0.9978070175438596
+        ],
+        [
+          "Fwd Header Length",
+          0.9978070175438596
+        ],
+        [
+          "Fwd IAT Min",
+          0.9978070175438596
+        ],
+        [
+          "Flow IAT Min",
+          0.9956140350877193
+        ],
+        [
+          "Bwd Packets/s",
+          0.9912280701754386
+        ],
+        [
+          "Fwd IAT Max",
+          0.9912280701754386
+        ],
+        [
+          "Fwd IAT Total",
+          0.9912280701754386
+        ]
+      ],
+      "corr_diff": 0.3847567955597834,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 0.0001267974604974319,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 2.4332735538482666
+    },
+    {
+      "generator": "TVAE",
+      "class": "Web Attack - Brute Force",
+      "n_synth": 1971,
+      "mean_ks": 0.31237662704574315,
+      "worst_10_ks": [
+        [
+          "Bwd IAT Min",
+          0.9990281827016521
+        ],
+        [
+          "Flow Bytes/s",
+          0.9990281827016521
+        ],
+        [
+          "Fwd Header Length",
+          0.9990281827016521
+        ],
+        [
+          "Fwd IAT Min",
+          0.9990281827016521
+        ],
+        [
+          "Flow Duration",
+          0.9980563654033042
+        ],
+        [
+          "Flow IAT Max",
+          0.9980563654033042
+        ],
+        [
+          "Flow IAT Min",
+          0.9980563654033042
+        ],
+        [
+          "Bwd Packets Length Total",
+          0.9475218658892127
+        ],
+        [
+          "Subflow Bwd Bytes",
+          0.9475218658892127
+        ],
+        [
+          "Bwd Header Length",
+          0.9280855199222546
+        ]
+      ],
+      "corr_diff": 0.3871231484502747,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 8.592606500436097e-05,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 2.760063648223877
+    },
+    {
+      "generator": "GaussianCopula",
+      "class": "Bot",
+      "n_synth": 2012,
+      "mean_ks": 0.22893393098478376,
+      "worst_10_ks": [
+        [
+          "Fwd IAT Total",
+          0.8510254263890341
+        ],
+        [
+          "Bwd IAT Total",
+          0.8022995629462093
+        ],
+        [
+          "Flow IAT Max",
+          0.6297035600164197
+        ],
+        [
+          "Fwd IAT Mean",
+          0.560618072938885
+        ],
+        [
+          "Flow Duration",
+          0.5506777150860023
+        ],
+        [
+          "Bwd IAT Std",
+          0.5216152477845479
+        ],
+        [
+          "Init Fwd Win Bytes",
+          0.5101979217810545
+        ],
+        [
+          "Fwd IAT Std",
+          0.508250094574255
+        ],
+        [
+          "Bwd IAT Max",
+          0.4915325858613502
+        ],
+        [
+          "Init Bwd Win Bytes",
+          0.4908343461498218
+        ]
+      ],
+      "corr_diff": 0.29029792362265877,
+      "cv_det_auc": 0.9999969816727167,
+      "heldout_det_auc": 0.9999999999999999,
+      "med_within_tr": 5.2286220390545834e-05,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 9.503062009811401
+    },
+    {
+      "generator": "GaussianCopula",
+      "class": "Web Attack - XSS",
+      "n_synth": 2544,
+      "mean_ks": 0.4013020866918583,
+      "worst_10_ks": [
+        [
+          "Down/Up Ratio",
+          0.9890350877192982
+        ],
+        [
+          "URG Flag Count",
+          0.9762909632571996
+        ],
+        [
+          "Fwd Packets Length Total",
+          0.9697533929162528
+        ],
+        [
+          "Subflow Fwd Bytes",
+          0.9697533929162528
+        ],
+        [
+          "Bwd Packets Length Total",
+          0.966546673286991
+        ],
+        [
+          "Subflow Bwd Bytes",
+          0.966546673286991
+        ],
+        [
+          "ACK Flag Count",
+          0.9611469712015888
+        ],
+        [
+          "Flow Bytes/s",
+          0.9436238000662033
+        ],
+        [
+          "Avg Bwd Segment Size",
+          0.9424445547831843
+        ],
+        [
+          "Bwd Packet Length Mean",
+          0.9424445547831843
+        ]
+      ],
+      "corr_diff": 0.2251609125849102,
+      "cv_det_auc": 0.9999991379785943,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 0.0001267974604974319,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 16.324778079986572
+    }
+  ]
+}

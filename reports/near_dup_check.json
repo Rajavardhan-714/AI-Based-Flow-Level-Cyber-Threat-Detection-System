@@ -1,0 +1,47 @@
+{
+  "Infiltration": {
+    "TrN": 26,
+    "VaN": 5,
+    "MedWithinTr": 4.024150299793003,
+    "MedValTr": 9.481268197255629,
+    "NearCopies": 1,
+    "FracNC": 0.2,
+    "status": "no evidence [n_val\u22645]"
+  },
+  "Web Attack - Sql Injection": {
+    "TrN": 15,
+    "VaN": 3,
+    "MedWithinTr": 0.25034205394494824,
+    "MedValTr": 0.05059393283844896,
+    "NearCopies": 3,
+    "FracNC": 1.0,
+    "status": "\ud83d\udea9 SUSPICIOUS [n_val\u22645]"
+  },
+  "Heartbleed": {
+    "TrN": 8,
+    "VaN": 1,
+    "MedWithinTr": 1.8669772324568048,
+    "MedValTr": 4.23565750175413,
+    "NearCopies": 0,
+    "FracNC": 0.0,
+    "status": "no evidence [n_val\u22645]"
+  },
+  "Web Attack - XSS": {
+    "TrN": 456,
+    "VaN": 98,
+    "MedWithinTr": 0.0001267974604974319,
+    "MedValTr": 0.00014175503075722736,
+    "NearCopies": 44,
+    "FracNC": 0.4489795918367347,
+    "status": "no evidence"
+  },
+  "Bot": {
+    "TrN": 988,
+    "VaN": 212,
+    "MedWithinTr": 5.2286220390545834e-05,
+    "MedValTr": 4.024172780132254e-05,
+    "NearCopies": 121,
+    "FracNC": 0.5707547169811321,
+    "status": "no evidence"
+  }
+}

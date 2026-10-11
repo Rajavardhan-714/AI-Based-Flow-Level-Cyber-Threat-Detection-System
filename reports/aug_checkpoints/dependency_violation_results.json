@@ -1,0 +1,162 @@
+[
+  {
+    "dataset":"Real Train (All Classes)",
+    "n_rows":1561828,
+    "n_const":8,
+    "v1_rate":0.0,
+    "v2_rate":0.0,
+    "v3_rate":0.0050895489,
+    "v4_rate":0.0,
+    "v5_rate":0.0
+  },
+  {
+    "dataset":"Real Train (Bot)",
+    "n_rows":988,
+    "n_const":16,
+    "v1_rate":0.0,
+    "v2_rate":0.0,
+    "v3_rate":0.0131578947,
+    "v4_rate":0.0,
+    "v5_rate":0.0
+  },
+  {
+    "dataset":"Real Train (Web Attack - XSS)",
+    "n_rows":456,
+    "n_const":28,
+    "v1_rate":0.0,
+    "v2_rate":0.0,
+    "v3_rate":0.0,
+    "v4_rate":0.0,
+    "v5_rate":0.0
+  },
+  {
+    "dataset":"Real Train (Web Attack - Brute Force)",
+    "n_rows":1029,
+    "n_const":28,
+    "v1_rate":0.0,
+    "v2_rate":0.0,
+    "v3_rate":0.0,
+    "v4_rate":0.0,
+    "v5_rate":0.0
+  },
+  {
+    "dataset":"SMOTE \/ Bot",
+    "n_rows":2011,
+    "n_const":16,
+    "v1_rate":0.0,
+    "v2_rate":0.0,
+    "v3_rate":0.0258577822,
+    "v4_rate":0.0,
+    "v5_rate":0.0054699155
+  },
+  {
+    "dataset":"SMOTE \/ Web Attack - XSS",
+    "n_rows":2543,
+    "n_const":28,
+    "v1_rate":0.0,
+    "v2_rate":0.0,
+    "v3_rate":0.0161226897,
+    "v4_rate":0.0,
+    "v5_rate":0.010617381
+  },
+  {
+    "dataset":"SMOTE \/ Web Attack - Brute Force",
+    "n_rows":1971,
+    "n_const":28,
+    "v1_rate":0.0,
+    "v2_rate":0.0,
+    "v3_rate":0.0096397768,
+    "v4_rate":0.0,
+    "v5_rate":0.0010147133
+  },
+  {
+    "dataset":"CTGAN \/ Bot",
+    "n_rows":2012,
+    "n_const":16,
+    "v1_rate":0.9995029821,
+    "v2_rate":0.569582505,
+    "v3_rate":1.0,
+    "v4_rate":1.0,
+    "v5_rate":0.2519880716
+  },
+  {
+    "dataset":"CTGAN \/ Web Attack - XSS",
+    "n_rows":2544,
+    "n_const":28,
+    "v1_rate":0.9988207547,
+    "v2_rate":0.9025157233,
+    "v3_rate":1.0,
+    "v4_rate":0.9968553459,
+    "v5_rate":0.1375786164
+  },
+  {
+    "dataset":"CTGAN \/ Web Attack - Brute Force",
+    "n_rows":1971,
+    "n_const":28,
+    "v1_rate":0.9994926433,
+    "v2_rate":0.8290208016,
+    "v3_rate":1.0,
+    "v4_rate":1.0,
+    "v5_rate":0.2861491629
+  },
+  {
+    "dataset":"TVAE \/ Bot",
+    "n_rows":2012,
+    "n_const":16,
+    "v1_rate":0.9945328032,
+    "v2_rate":0.0596421471,
+    "v3_rate":0.9995029821,
+    "v4_rate":0.99055666,
+    "v5_rate":0.0382703777
+  },
+  {
+    "dataset":"TVAE \/ Web Attack - XSS",
+    "n_rows":2544,
+    "n_const":34,
+    "v1_rate":0.9850628931,
+    "v2_rate":0.0,
+    "v3_rate":1.0,
+    "v4_rate":0.9225628931,
+    "v5_rate":0.0
+  },
+  {
+    "dataset":"TVAE \/ Web Attack - Brute Force",
+    "n_rows":1971,
+    "n_const":28,
+    "v1_rate":0.9776763064,
+    "v2_rate":0.0329781837,
+    "v3_rate":0.99847793,
+    "v4_rate":0.9802130898,
+    "v5_rate":0.0228310502
+  },
+  {
+    "dataset":"GaussianCopula (Parametric \/ Joint CDF) \/ Bot",
+    "n_rows":2012,
+    "n_const":16,
+    "v1_rate":0.9940357853,
+    "v2_rate":1.0,
+    "v3_rate":0.9985089463,
+    "v4_rate":0.1088469185,
+    "v5_rate":0.1754473161
+  },
+  {
+    "dataset":"GaussianCopula (Parametric \/ Joint CDF) \/ Web Attack - XSS",
+    "n_rows":2544,
+    "n_const":28,
+    "v1_rate":0.9996069182,
+    "v2_rate":0.9996069182,
+    "v3_rate":0.9933176101,
+    "v4_rate":0.0074685535,
+    "v5_rate":0.9937106918
+  },
+  {
+    "dataset":"GaussianCopula (Parametric \/ Joint CDF) \/ Web Attack - Brute Force",
+    "n_rows":1971,
+    "n_const":28,
+    "v1_rate":1.0,
+    "v2_rate":1.0,
+    "v3_rate":0.0380517504,
+    "v4_rate":0.0142059868,
+    "v5_rate":0.9989852867
+  }
+]

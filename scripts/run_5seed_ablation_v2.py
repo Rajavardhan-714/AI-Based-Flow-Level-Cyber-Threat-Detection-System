@@ -214,6 +214,8 @@ def evaluate_preds(y_true, y_pred):
     res["bin_fp"]       = int(fp)
     res["bin_fn"]       = int(fn)
     res["bin_tn"]       = int(tn)
+    res["confusion_matrix"] = cm.tolist()
+    res["labels"]           = list(all_classes)
     return res
 
 # Load results cache if exists

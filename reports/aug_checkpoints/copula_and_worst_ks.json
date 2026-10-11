@@ -1,0 +1,114 @@
+{
+  "worst_10_ctgan_bot": [
+    [
+      "Active Max",
+      1.0
+    ],
+    [
+      "Active Mean",
+      1.0
+    ],
+    [
+      "Active Min",
+      1.0
+    ],
+    [
+      "Avg Bwd Segment Size",
+      1.0
+    ],
+    [
+      "Bwd IAT Max",
+      1.0
+    ],
+    [
+      "Bwd IAT Std",
+      1.0
+    ],
+    [
+      "Bwd Packet Length Max",
+      1.0
+    ],
+    [
+      "Bwd Packet Length Mean",
+      1.0
+    ],
+    [
+      "Bwd Packet Length Min",
+      1.0
+    ],
+    [
+      "Bwd Packet Length Std",
+      1.0
+    ]
+  ],
+  "worst_10_tvae_bot": [
+    [
+      "Active Max",
+      1.0
+    ],
+    [
+      "Active Mean",
+      1.0
+    ],
+    [
+      "Active Min",
+      1.0
+    ],
+    [
+      "Avg Bwd Segment Size",
+      1.0
+    ],
+    [
+      "Avg Packet Size",
+      1.0
+    ],
+    [
+      "Bwd IAT Max",
+      1.0
+    ],
+    [
+      "Bwd IAT Std",
+      1.0
+    ],
+    [
+      "Bwd Packet Length Max",
+      1.0
+    ],
+    [
+      "Bwd Packet Length Mean",
+      1.0
+    ],
+    [
+      "Bwd Packet Length Min",
+      1.0
+    ]
+  ],
+  "copula_results": [
+    {
+      "generator": "GaussianCopula",
+      "class": "Bot",
+      "n_synth": 2012,
+      "mean_ks": 0.3597034701199188,
+      "corr_diff": 0.26282131216835314,
+      "cv_det_auc": 1.0,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 5.2286220390545834e-05,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 7.241193771362305
+    },
+    {
+      "generator": "GaussianCopula",
+      "class": "Web Attack - XSS",
+      "n_synth": 2544,
+      "mean_ks": 0.46638600145303216,
+      "corr_diff": 0.2035907911230199,
+      "cv_det_auc": 0.9999991379785943,
+      "heldout_det_auc": 1.0,
+      "med_within_tr": 0.0001267974604974319,
+      "exact_copies": 0,
+      "leakage_frac": 0.0,
+      "time_s": 3.2592718601226807
+    }
+  ]
+}

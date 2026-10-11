@@ -1,7 +1,7 @@
 """
-RUFLO VERIFIER AGENT SCRIPT
-===========================
-Automated verification of ablation results against raw ground truth:
+INDEPENDENT CHECK SCRIPT
+========================
+Automated independent verification of ablation results against raw ground truth:
 1. Checks that validation counts sum to exactly:
    - 50,434 attack rows (bin_tp + bin_fn)
    - 284,244 benign rows (bin_tn + bin_fp)
@@ -96,7 +96,7 @@ def run_verifier():
                 checklist.append(f"PENDING: {cond} {model_name} has only {len(seeds)}/5 seeds finished.")
 
     print("\n" + "=" * 80)
-    print("RUFLO VERIFIER EXECUTION REPORT")
+    print("INDEPENDENT AUDIT EXECUTION REPORT")
     print("=" * 80)
     print(f"1. Validation Row Counts (50,434 Attack / 284,244 Benign / 334,678 Total): {'PASS' if row_sum_pass else 'FAIL'}")
     print(f"2. Merged Web Attack Total (319 flows = 221 BF + 98 XSS): {'PASS' if row_sum_pass else 'FAIL'}")

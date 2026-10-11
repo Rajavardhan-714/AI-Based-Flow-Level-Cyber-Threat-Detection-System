@@ -1,0 +1,134 @@
+[
+  {
+    "generator": "SMOTE",
+    "class": "Bot",
+    "n_synth": 2011,
+    "mean_ks": 0.01700601212496317,
+    "corr_diff": 0.13160217047821143,
+    "detector_auc": 0.6738809523330185,
+    "med_within_train": 4.260857627155812e-05,
+    "exact_copies": 0,
+    "leakage_frac": 0.6573843858776728
+  },
+  {
+    "generator": "CTGAN",
+    "class": "Bot",
+    "n_synth": 2012,
+    "mean_ks": 0.3577006597044265,
+    "corr_diff": 0.37567315715774946,
+    "detector_auc": 1.0,
+    "med_within_train": 4.260857627155812e-05,
+    "exact_copies": 0,
+    "leakage_frac": 0.0
+  },
+  {
+    "generator": "TVAE",
+    "class": "Bot",
+    "n_synth": 2012,
+    "mean_ks": 0.250401973249101,
+    "corr_diff": 0.3212532255105118,
+    "detector_auc": 1.0,
+    "med_within_train": 4.260857627155812e-05,
+    "exact_copies": 0,
+    "leakage_frac": 0.0
+  },
+  {
+    "generator": "SMOTE",
+    "class": "Web Attack - XSS",
+    "n_synth": 2544,
+    "mean_ks": 0.006994061053147425,
+    "corr_diff": 0.02287177648501003,
+    "detector_auc": 0.7130210057376145,
+    "med_within_train": 9.728552504414289e-05,
+    "exact_copies": 0,
+    "leakage_frac": 0.7374213836477987
+  },
+  {
+    "generator": "CTGAN",
+    "class": "Web Attack - XSS",
+    "n_synth": 2544,
+    "mean_ks": 0.42651171238559515,
+    "corr_diff": 0.37791165318045966,
+    "detector_auc": 1.0,
+    "med_within_train": 9.728552504414289e-05,
+    "exact_copies": 0,
+    "leakage_frac": 0.0
+  },
+  {
+    "generator": "TVAE",
+    "class": "Web Attack - XSS",
+    "n_synth": 2544,
+    "mean_ks": 0.2607588331893198,
+    "corr_diff": 0.37833637388605446,
+    "detector_auc": 0.9999999999999999,
+    "med_within_train": 9.728552504414289e-05,
+    "exact_copies": 0,
+    "leakage_frac": 0.0
+  },
+  {
+    "generator": "SMOTE",
+    "class": "Web Attack - Brute Force",
+    "n_synth": 1971,
+    "mean_ks": 0.010805192961029875,
+    "corr_diff": 0.015405045607946683,
+    "detector_auc": 0.7327867292455867,
+    "med_within_train": 6.650436152732845e-05,
+    "exact_copies": 0,
+    "leakage_frac": 0.7219685438863521
+  },
+  {
+    "generator": "CTGAN",
+    "class": "Web Attack - Brute Force",
+    "n_synth": 1971,
+    "mean_ks": 0.3271864818252453,
+    "corr_diff": 0.38089349653867816,
+    "detector_auc": 1.0,
+    "med_within_train": 6.650436152732845e-05,
+    "exact_copies": 0,
+    "leakage_frac": 0.0
+  },
+  {
+    "generator": "TVAE",
+    "class": "Web Attack - Brute Force",
+    "n_synth": 1971,
+    "mean_ks": 0.2597335938523685,
+    "corr_diff": 0.3774148258306571,
+    "detector_auc": 1.0,
+    "med_within_train": 6.650436152732845e-05,
+    "exact_copies": 0,
+    "leakage_frac": 0.0
+  },
+  {
+    "generator": "SMOTE",
+    "class": "Infiltration",
+    "n_synth": 2974,
+    "mean_ks": 0.10238853278530481,
+    "corr_diff": 0.04517103675023649,
+    "detector_auc": 0.9047837670063628,
+    "med_within_train": 3.54288985839512,
+    "exact_copies": 0,
+    "leakage_frac": 0.6950235373234701
+  },
+  {
+    "generator": "SMOTE",
+    "class": "Web Attack - Sql Injection",
+    "n_synth": 2985,
+    "mean_ks": 0.0759946920750941,
+    "corr_diff": 0.03772797590252119,
+    "detector_auc": 0.9834840871021775,
+    "med_within_train": 0.23399407075604609,
+    "exact_copies": 0,
+    "leakage_frac": 0.623785594639866
+  },
+  {
+    "generator": "SMOTE",
+    "class": "Heartbleed",
+    "n_synth": 2992,
+    "mean_ks": 0.12222202930759084,
+    "corr_diff": 0.05414416899211578,
+    "detector_auc": 0.9996657754010695,
+    "med_within_train": 1.2608781715929045,
+    "exact_copies": 0,
+    "leakage_frac": 0.8719919786096256
+  }
+]
