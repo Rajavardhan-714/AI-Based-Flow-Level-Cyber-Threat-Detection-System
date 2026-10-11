@@ -1,0 +1,25 @@
+global:
+  random_seed: 42
+  processed_dir: "data/processed"
+  models_dir: "saved_models"
+  eval_dir: "evaluation_results"
+
+data:
+  # Base path can be overridden by environment variable CIC_IDS_DATA_PATH
+  cic_ids_path: "C:/Users/rajavardhan reddy/Documents/Data Sets/CIC-IDS2017"
+  unsw_nb15_path: "data/raw/UNSW-NB15"
+
+split:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+rare_classes:
+  - "Heartbleed"
+  - "Sql Injection"
+  - "Infiltration"
+
+mid_sized_classes:
+  - "Web Attack - XSS"
+  - "Bot"
+  - "PortScan"

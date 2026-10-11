@@ -1,0 +1,28 @@
+# Environments
+.venv/
+env/
+venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Data directories (do not commit data)
+data/
+data/**
+
+# Saved models and heavy artifacts
+saved_models/
+evaluation_results/
+reports/aug_checkpoints/
+*.parquet
+*.joblib
+*.pkl
+
+# Ruflo / Claude runtime data
+.claude-flow/
+.claude/
+.mcp.json
