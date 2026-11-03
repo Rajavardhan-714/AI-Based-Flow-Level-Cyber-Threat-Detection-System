@@ -53,8 +53,9 @@ def main():
     
     perturbations = [0.0, 0.1, 0.2, 0.5]
     results = []
+    robustness_dict = {}
     
-    logger.info("Running evasion test on Fused Model...")
+    logger.info("Running evasion test on Fused, UEBA, and Supervised Models...")
     for alpha in perturbations:
         # Move attack features toward benign centroid
         # X_adv = (1 - alpha) * X_orig + alpha * centroid
@@ -68,15 +69,34 @@ def main():
         ueba_probs = ueba.predict_risk(X_test_adv)
         xgb_probs = xgb.predict_risk(X_test_adv)
         fused_probs = fuser.fuse(ueba_probs, xgb_probs)
+        
+        ueba_preds = (ueba_probs >= 0.5).astype(int)
+        xgb_preds = (xgb_probs >= 0.5).astype(int)
         fused_preds = (fused_probs >= 0.5).astype(int)
         
-        mets = evaluate_classification(y_test_adv, fused_preds, fused_probs, title=f"Evasion alpha={alpha}")
-        mets["Perturbation"] = f"{int(alpha * 100)}%"
-        results.append(mets)
+        mets_fused = evaluate_classification(y_test_adv, fused_preds, fused_probs, title=f"Fused alpha={alpha}")
+        mets_ueba = evaluate_classification(y_test_adv, ueba_preds, ueba_probs, title=f"UEBA alpha={alpha}")
+        mets_xgb = evaluate_classification(y_test_adv, xgb_preds, xgb_probs, title=f"XGB alpha={alpha}")
+        
+        row_mets = dict(mets_fused)
+        row_mets["Perturbation"] = f"{int(alpha * 100)}%"
+        results.append(row_mets)
+        
+        robustness_dict[str(alpha)] = {
+            "perturbation_pct": int(alpha * 100),
+            "fused": mets_fused,
+            "ueba": mets_ueba,
+            "xgb": mets_xgb,
+        }
         
     res_df = pd.DataFrame(results).set_index("Perturbation")
     logger.info("\n" + res_df.to_string())
     res_df.to_csv(eval_dir / "evasion_results.csv")
+    
+    import json
+    with open(eval_dir / "evasion_robustness.json", "w") as f:
+        json.dump(robustness_dict, f, indent=2)
+    logger.info(f"Saved {eval_dir / 'evasion_robustness.json'}")
     
 if __name__ == "__main__":
     main()

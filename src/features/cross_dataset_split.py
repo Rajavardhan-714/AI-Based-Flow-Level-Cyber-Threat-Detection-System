@@ -1,9 +1,12 @@
-import pandas as pd
-import numpy as np
+import json
+import logging
 from pathlib import Path
+import numpy as np
+import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
-import logging
+from sklearn.metrics import precision_score, recall_score, f1_score, roc_auc_score, average_precision_score, confusion_matrix
+from xgboost import XGBClassifier
 from src.data_generation.load_real_data import load_cic_ids2017, load_unsw_nb15
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -69,7 +72,7 @@ def prepare_cross_dataset():
     counts_df.loc['--- RARE GROUP TOTAL ---'] = [rare_train, rare_val, rare_test]
     
     print("\n--- FINAL PER-CLASS SPLIT TABLE ---")
-    print(counts_df.to_markdown())
+    print(counts_df.to_string())
     
     print("\n--- FINAL MAPPED FEATURE LIST ---")
     print(final_features)
@@ -77,6 +80,65 @@ def prepare_cross_dataset():
     print("\n--- ROW COUNTS AFTER FILTERING ---")
     print(f"D1: {len(d1)}")
     print(f"D2: {len(d2)}")
+
+    # ── Evaluation: Zero-Shot Transfer on UNSW-NB15 (D2) ──
+    logger.info("Training cross-dataset model on D1 mapped features...")
+    X_tr = train_df[final_features].values
+    y_tr = train_df['is_attack'].values
+    X_te = test_df[final_features].values
+    y_te = test_df['is_attack'].values
+    X_d2 = d2[final_features].values
+    y_d2 = d2['is_attack'].values
+
+    def compute_metrics(y_true, y_pred, y_prob):
+        prec = float(precision_score(y_true, y_pred, zero_division=0))
+        rec = float(recall_score(y_true, y_pred, zero_division=0))
+        f1 = float(f1_score(y_true, y_pred, zero_division=0))
+        pr_auc = float(average_precision_score(y_true, y_prob)) if y_prob is not None else 0.0
+        roc_auc = float(roc_auc_score(y_true, y_prob)) if y_prob is not None else 0.0
+        tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
+        fpr = float(fp / (fp + tn)) if (fp + tn) > 0 else 0.0
+        return {
+            "precision": prec,
+            "recall": rec,
+            "f1": f1,
+            "roc_auc": roc_auc,
+            "pr_auc": pr_auc,
+            "fpr": fpr,
+            "tp": int(tp), "fp": int(fp), "fn": int(fn), "tn": int(tn)
+        }
+
+    xgb = XGBClassifier(n_estimators=100, max_depth=6, learning_rate=0.05, random_state=42, eval_metric="auc", n_jobs=-1)
+    xgb.fit(X_tr, y_tr)
+
+    d1_preds = xgb.predict(X_te)
+    d1_probs = xgb.predict_proba(X_te)[:, 1]
+    d1_metrics = compute_metrics(y_te, d1_preds, d1_probs)
+
+    d2_preds = xgb.predict(X_d2)
+    d2_probs = xgb.predict_proba(X_d2)[:, 1]
+    d2_metrics = compute_metrics(y_d2, d2_preds, d2_probs)
+
+    results = {
+        "aligned_features": final_features,
+        "d1_train_samples": int(len(train_df)),
+        "d1_test_samples": int(len(test_df)),
+        "d2_unsw_samples": int(len(d2)),
+        "models": {
+            "XGBoost": {
+                "d1_test": d1_metrics,
+                "d2_zero_shot_unsw": d2_metrics
+            }
+        }
+    }
+
+    eval_dir = Path("evaluation_results")
+    eval_dir.mkdir(exist_ok=True)
+    with open(eval_dir / "cross_dataset_results.json", "w") as f:
+        json.dump(results, f, indent=2)
+
+    logger.info(f"Cross-dataset evaluation complete. Saved to {eval_dir / 'cross_dataset_results.json'}")
+    logger.info(f"D1 Test F1: {d1_metrics['f1']:.4f}, D2 Zero-Shot UNSW-NB15 F1: {d2_metrics['f1']:.4f}")
     
 if __name__ == "__main__":
     prepare_cross_dataset()

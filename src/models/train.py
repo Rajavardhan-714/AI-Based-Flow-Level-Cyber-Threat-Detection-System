@@ -58,7 +58,8 @@ def main():
     val_X, val_y, _, _ = get_tabular_arrays(val_df)
     test_X, test_y, test_groups, feature_cols = get_tabular_arrays(test_df)
     
-    seeds = [42, 100, 2024, 777, 1234]
+    import sys
+    seeds = [int(s) for s in sys.argv[1:]] if len(sys.argv) > 1 else [42, 100, 2024, 777, 1234]
     
     results = {
         "ueba": [],
