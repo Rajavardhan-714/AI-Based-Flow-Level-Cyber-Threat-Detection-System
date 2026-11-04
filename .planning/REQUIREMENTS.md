@@ -1,0 +1,67 @@
+# Milestone v1.1 Requirements — Cross-Dataset Generalization
+
+**Status:** IN PROGRESS — Active Milestone v1.1  
+**Milestone:** v1.1  
+**Core Value:** Build and benchmark a dataset-agnostic generalization pipeline making the CIC-IDS2017-trained detection system work across multiple network capture environments.
+
+---
+
+## Requirements
+
+### Dataset Ingestion & Schema Mapping
+
+- [ ] **XDAT-01**: Implement dataset loaders for UNSW-NB15, CIC-IDS2018, NSL-KDD, and CICIOT2023 with consistent output schema (flow record → feature vector).
+- [ ] **XDAT-02**: Document per-dataset schema (feature names, dtypes, label encoding, known gaps) in `configs/dataset_schemas/`.
+
+### Feature Alignment
+
+- [ ] **ALIGN-01**: Extend the common feature set beyond 11 features by engineering semantic equivalents for TCP flags, IAT statistics, and flow duration metrics where possible across all 4 target datasets.
+- [ ] **ALIGN-02**: Implement a `FeatureAligner` class that maps any supported dataset to the extended common feature space, with explicit handling of unmappable features (NaN or derived proxy).
+
+### Fine-Tuned Transfer Learning
+
+- [ ] **XFER-01**: Retrain XGBoost on labeled data from each target dataset (using the extended aligned feature set) and evaluate on a held-out test split of that dataset.
+- [ ] **XFER-02**: Fine-tune the UEBA Isolation Forest on benign-only flows from each target dataset and evaluate anomaly score distributions.
+
+### Unsupervised Domain Adaptation
+
+- [ ] **DA-01**: Implement at least one unsupervised domain adaptation method (CORAL or MMD) that aligns CIC-IDS2017 source features to each target dataset without using target labels.
+- [ ] **DA-02**: Evaluate zero-shot transfer performance using domain-adapted features (compare to raw zero-shot baseline of F1=0.0056).
+
+### Benchmarked Comparison
+
+- [ ] **BENCH-01**: Produce a structured results table comparing all 3 approaches (feature alignment zero-shot, fine-tuned transfer, domain adaptation) across all 4 target datasets on F1 and PR-AUC.
+- [ ] **BENCH-02**: Run multi-seed experiments (≥ 3 seeds) for the best-performing approach per dataset and report mean ± std.
+- [ ] **BENCH-03**: Identify and document the winning approach per dataset with an interpretable explanation of why it works (or doesn't).
+
+---
+
+## Future Requirements (Deferred to v1.2+)
+
+- **ADV-01**: Adversarial training / feature regularization to improve evasion robustness beyond α=0.1.
+- **STREAM-01**: Real-time streaming inference endpoint connecting fusion model to network interfaces (Kafka, Zeek, etc.).
+- **PKG-01**: Production containerization (Docker, REST API, SIEM integration).
+
+## Out of Scope (v1.1)
+
+- Adversarial training / evasion hardening (deferred to v1.2)
+- Real-time packet capture / DPI (operates strictly at flow metadata level)
+- Cloud-hosted auto-scaling infrastructure
+
+---
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| XDAT-01 | Phase 5 | Pending |
+| XDAT-02 | Phase 5 | Pending |
+| ALIGN-01 | Phase 6 | Pending |
+| ALIGN-02 | Phase 6 | Pending |
+| XFER-01 | Phase 7 | Pending |
+| XFER-02 | Phase 7 | Pending |
+| DA-01 | Phase 8 | Pending |
+| DA-02 | Phase 8 | Pending |
+| BENCH-01 | Phase 9 | Pending |
+| BENCH-02 | Phase 9 | Pending |
+| BENCH-03 | Phase 9 | Pending |
