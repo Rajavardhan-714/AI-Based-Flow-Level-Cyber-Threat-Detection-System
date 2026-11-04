@@ -1,25 +1,22 @@
 # AI-Based Flow-Level Cyber Threat Detection System
 
-## Current State
+## Current Milestone
 
-**Milestone v1.0 shipped: 2026-11-03**
+**v1.1: Cross-Dataset Generalization** — started 2026-11-04
 
-The system is complete and verified. All 4 phases executed; all 13 requirements satisfied.
+Build and benchmark a dataset-agnostic generalization pipeline making the CIC-IDS2017-trained detection system work across multiple network capture environments. Three approaches will be compared: feature alignment preprocessing, fine-tuned transfer learning, and unsupervised domain adaptation. Target datasets: UNSW-NB15 (on disk), CIC-IDS2018, NSL-KDD, CICIOT2023.
+
+**Zero-shot baseline (from v1.0):** UNSW-NB15 F1 = 0.0056 (11 mapped features; 57/77 CIC-IDS2017 features unmappable)
+
+## Shipped: v1.0
+
+**Milestone v1.0 shipped: 2026-11-03** — All 4 phases, all 13 requirements satisfied.
 
 - **In-distribution performance:** Fused F1 = 0.9935 (CIC-IDS2017 test set, α=0.0)
 - **Augmentation winner:** SMOTE (only augmentor passing quality gate + DCR privacy check)
 - **Explainability:** SHAP TreeExplainer + Streamlit dashboard operational
 - **Evasion robustness:** F1 collapses at α ≥ 0.2 (centroid-directed perturbation)
-- **Cross-dataset:** UNSW-NB15 zero-shot F1 = 0.0056 (domain shift confirmed — feature schema incompatibility)
-
-## Next Milestone Goals
-
-_Not yet planned. Candidates:_
-
-- Adversarial training / feature regularization to improve evasion robustness beyond α=0.1
-- Cross-dataset feature alignment pipeline for UNSW-NB15 (or other datasets)
-- Live inference endpoint integrating the fusion model with streaming flow records
-- Packaging and deployment (Docker, REST API, or integration with a SIEM)
+- **Cross-dataset zero-shot:** UNSW-NB15 F1 = 0.0056 (domain shift confirmed — feature schema incompatibility)
 
 ## What This Is
 
@@ -29,11 +26,34 @@ A reproducible ML research and detection system for network intrusion detection 
 
 Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion and quality-gated synthetic data augmentation.
 
-## Out of Scope (v1.0)
+## Out of Scope (v1.1)
+
+- Adversarial training / evasion hardening (deferred to v1.2)
+- Real-time / streaming inference endpoint
+- Real-time kernel packet capture driver
+- Deep packet inspection / payload extraction
+
+## Out of Scope (v1.0 — permanent)
 
 - Real-time kernel packet capture driver (system operates at the flow record level)
 - Deep packet inspection / payload extraction (metadata and statistical flow features only)
-- Fine-tuned cross-dataset transfer learning on UNSW-NB15
+
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd-transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd-complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
 
 <details>
 <summary>v1.0 Requirements (all satisfied — archived)</summary>

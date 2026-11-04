@@ -1,34 +1,33 @@
 ---
 gsd_state_version: '1.0'
-status: between-milestones
-milestone: v1.0
-milestone_shipped: '2026-11-03'
+status: planning
+milestone: v1.1
+milestone_started: '2026-11-04'
 current_phase: none
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 8
-  completed_plans: 8
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-11-03)
+See: `.planning/PROJECT.md` (updated 2026-11-04)
 
 **Core value:** Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion and quality-gated synthetic data augmentation.
-**Current focus:** Milestone v1.0 shipped and archived. Between milestones — awaiting next planning cycle.
+**Current focus:** Milestone v1.1 — Cross-Dataset Generalization. Defining requirements and roadmap.
 
 ## Current Position
 
-Milestone: v1.0 (archived)
-Status: Between milestones
-Last activity: 2026-11-03 — Archived v1.0 milestone; all 4 phases complete, all 13 requirements satisfied.
-
-Progress: [██████████] 100% (v1.0 complete)
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-11-04 — Milestone v1.1 started
 
 ## Next Steps
 
-Run `/gsd-new-milestone` to begin planning the next milestone cycle.
+Run `/gsd-plan-phase 5` once roadmap is approved to begin Phase 5.
