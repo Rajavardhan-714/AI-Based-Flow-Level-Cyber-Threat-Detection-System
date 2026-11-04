@@ -37,10 +37,12 @@
   2. Each dataset loader emits a unified flow record interface with normalized column typings, binary/multi-class label encodings, and verified benign/attack split counts.
   3. Per-dataset schema configurations and data dictionaries exist in `configs/dataset_schemas/` detailing exact feature sets, dtypes, label mappings, and known feature gaps.
   4. An automated audit script or smoke test runs across all 4 loaders verifying row counts, missing values, and column integrity against schema specifications.
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 05-01: TBD (refined during planning)
+- [ ] 05-01-PLAN.md — Declarative Dataset Schemas & Synthetic Test Fixtures
+- [ ] 05-02-PLAN.md — Unified Dataset Loaders & Memory-Efficient Streaming Ingestion
+- [ ] 05-03-PLAN.md — Automated Acquisition Scripts & Reproducible Split Audits
 
 ### Phase 6: Semantic Feature Alignment Engine
 **Goal**: Establish a unified semantic feature space bridging CIC-IDS2017 features to target datasets with automated mapping and proxy derivation.
@@ -107,7 +109,7 @@ Plans:
 | 2. Hybrid Detection Engine | v1.0 | 0/0 | Complete | 2026-11-03 |
 | 3. Multi-Seed Statistical Ablations | v1.0 | 2/2 | Complete | 2026-11-03 |
 | 4. Cross-Dataset & Evasion Stress-Testing | v1.0 | 2/2 | Complete | 2026-11-03 |
-| 5. Multi-Dataset Ingestion & Schema Standardization | v1.1 | 0/0 | Not started | - |
+| 5. Multi-Dataset Ingestion & Schema Standardization | v1.1 | 0/3 | Ready to execute | - |
 | 6. Semantic Feature Alignment Engine | v1.1 | 0/0 | Not started | - |
 | 7. Fine-Tuned Target Transfer Learning | v1.1 | 0/0 | Not started | - |
 | 8. Unsupervised Domain Adaptation | v1.1 | 0/0 | Not started | - |
