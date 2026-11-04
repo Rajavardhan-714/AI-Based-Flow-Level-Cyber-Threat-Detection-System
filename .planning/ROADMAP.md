@@ -23,7 +23,7 @@
 - [ ] **Phase 5: Multi-Dataset Ingestion & Schema Standardization** — Ingest UNSW-NB15, CIC-IDS2018, NSL-KDD, and CICIOT2023 with unified flow record schema and documentation
 - [ ] **Phase 6: Semantic Feature Alignment Engine** — Expand common feature set with semantic equivalents and implement flexible `FeatureAligner`
 - [ ] **Phase 7: Fine-Tuned Target Transfer Learning** — Retrain XGBoost and fine-tune UEBA Isolation Forest on target dataset distributions
-- [ ] **Phase 8: Unsupervised Domain Adaptation via Distribution Alignment** — Align CIC-IDS2017 source distributions to target domains via CORAL/MMD without target labels
+- [ ] **Phase 8: Unsupervised & Adversarial Domain Adaptation** — Align CIC-IDS2017 source distributions to target domains via CORAL/MMD and DANN (gradient reversal) without target labels
 - [ ] **Phase 9: Multi-Dataset Generalization Benchmark & Evaluation Synthesis** — Cross-dataset comparative benchmark table, multi-seed runs, and synthesis analysis
 
 ## Phase Details
@@ -70,15 +70,16 @@ Plans:
 Plans:
 - [ ] 07-01: TBD (refined during planning)
 
-### Phase 8: Unsupervised Domain Adaptation via Distribution Alignment
-**Goal**: Adapt CIC-IDS2017 source models to unlabeled target network domains using statistical distribution alignment methods.
+### Phase 8: Unsupervised & Adversarial Domain Adaptation
+**Goal**: Adapt CIC-IDS2017 source models to unlabeled target network domains using statistical distribution alignment (CORAL/MMD) and adversarial domain adaptation (DANN).
 **Depends on**: Phase 6
-**Requirements**: DA-01, DA-02
+**Requirements**: DA-01, DA-02, DA-03
 **Success Criteria** (what must be TRUE):
-  1. Unsupervised domain adaptation algorithms (CORAL covariance alignment and/or MMD Maximum Mean Discrepancy) are implemented to align source and target feature distributions without target labels.
-  2. Source CIC-IDS2017 representations are transformed to align with each target dataset's distribution in the common feature space.
-  3. Domain-adapted classifiers achieve zero-shot attack detection on target datasets with measurable improvement over the raw unadapted baseline (F1 > 0.0056).
-  4. Feature distribution discrepancy before and after alignment is quantified using statistical divergence metrics (e.g., Frobenious norm of covariance difference or MMD distance).
+  1. Statistical domain adaptation algorithms (CORAL covariance alignment and MMD Maximum Mean Discrepancy) are implemented to align source and target feature distributions without target labels.
+  2. A Domain-Adversarial Neural Network (DANN) architecture with a Gradient Reversal Layer (GRL) is implemented to train a domain-invariant feature extractor.
+  3. Source CIC-IDS2017 representations are transformed to align with each target dataset's distribution in the common feature space.
+  4. Domain-adapted classifiers achieve zero-shot attack detection on target datasets with measurable improvement over the raw unadapted baseline ($F_1 > 0.0056$).
+  5. Feature distribution discrepancy before and after alignment is quantified using statistical divergence metrics (e.g., Frobenious norm of covariance difference or MMD distance).
 **Plans**: TBD
 
 Plans:

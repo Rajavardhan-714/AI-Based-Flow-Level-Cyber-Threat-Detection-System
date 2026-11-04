@@ -23,10 +23,11 @@
 - [ ] **XFER-01**: Retrain XGBoost on labeled data from each target dataset (using the extended aligned feature set) and evaluate on a held-out test split of that dataset.
 - [ ] **XFER-02**: Fine-tune the UEBA Isolation Forest on benign-only flows from each target dataset and evaluate anomaly score distributions.
 
-### Unsupervised Domain Adaptation
+### Unsupervised & Adversarial Domain Adaptation
 
-- [ ] **DA-01**: Implement at least one unsupervised domain adaptation method (CORAL or MMD) that aligns CIC-IDS2017 source features to each target dataset without using target labels.
-- [ ] **DA-02**: Evaluate zero-shot transfer performance using domain-adapted features (compare to raw zero-shot baseline of F1=0.0056).
+- [ ] **DA-01**: Implement statistical domain adaptation methods (CORAL covariance alignment and MMD) that align CIC-IDS2017 source features to each target dataset without using target labels.
+- [ ] **DA-02**: Implement adversarial domain adaptation (Domain-Adversarial Neural Network / DANN with gradient reversal layer) to learn domain-invariant representations across datasets.
+- [ ] **DA-03**: Evaluate zero-shot attack detection performance using domain-adapted features across target datasets, quantifying distribution divergence reduction and comparing directly against the raw baseline ($F_1 = 0.0056$).
 
 ### Benchmarked Comparison
 
@@ -62,6 +63,7 @@
 | XFER-02 | Phase 7 | Pending |
 | DA-01 | Phase 8 | Pending |
 | DA-02 | Phase 8 | Pending |
+| DA-03 | Phase 8 | Pending |
 | BENCH-01 | Phase 9 | Pending |
 | BENCH-02 | Phase 9 | Pending |
 | BENCH-03 | Phase 9 | Pending |
