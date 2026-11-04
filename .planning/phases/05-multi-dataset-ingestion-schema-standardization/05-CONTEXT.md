@@ -74,3 +74,4 @@ Requirements covered: **XDAT-01**, **XDAT-02**.
 - Unsupervised domain adaptation via CORAL/DANN (Phase 8)
 - Evasion hardening via adversarial training (Milestone v1.2)
 </deferred>
+
