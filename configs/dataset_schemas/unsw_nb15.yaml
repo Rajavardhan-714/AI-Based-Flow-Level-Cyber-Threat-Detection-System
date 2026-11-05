@@ -1,0 +1,213 @@
+# Declarative Schema Contract: UNSW-NB15
+# Complies with D-04 and D-06 schema standards for Milestone v1.1.
+
+dataset_name: "UNSW-NB15"
+source_identifier: "unsw_nb15"
+description: "UNSW-NB15 network intrusion dataset created by the Cyber Range Lab of UNSW Canberra using the IXIA PerfectStorm tool to generate synthetic attack behaviors and real normal network traffic."
+raw_file_format: "parquet"
+
+target_metadata:
+  raw_label_column: "attack_cat"
+  binary_label_column: "label"
+  protocol_column: "proto"
+  attack_mapping:
+    Normal:
+      binary: 0
+      meta_category: "Benign"
+    Generic:
+      binary: 1
+      meta_category: "Other_Attack"
+    Exploits:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    Fuzzers:
+      binary: 1
+      meta_category: "Recon_Probe"
+    DoS:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    Reconnaissance:
+      binary: 1
+      meta_category: "Recon_Probe"
+    Analysis:
+      binary: 1
+      meta_category: "Recon_Probe"
+    Backdoor:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    Shellcode:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    Worms:
+      binary: 1
+      meta_category: "Botnet"
+
+features:
+  dur:
+    dtype: "float32"
+    description: "Record total duration in seconds"
+  proto:
+    dtype: "category"
+    description: "Transaction protocol (e.g. tcp, udp, icmp, etc.)"
+  service:
+    dtype: "category"
+    description: "Application service (e.g. http, ftp, smtp, dns, etc.)"
+  state:
+    dtype: "category"
+    description: "Connection state (e.g. FIN, INT, CON, etc.)"
+  spkts:
+    dtype: "int32"
+    description: "Source to destination packet count"
+  dpkts:
+    dtype: "int32"
+    description: "Destination to source packet count"
+  sbytes:
+    dtype: "int32"
+    description: "Source to destination transaction bytes"
+  dbytes:
+    dtype: "int32"
+    description: "Destination to source transaction bytes"
+  rate:
+    dtype: "float32"
+    description: "Packets per second"
+  sload:
+    dtype: "float32"
+    description: "Source bits per second"
+  dload:
+    dtype: "float32"
+    description: "Destination bits per second"
+  sloss:
+    dtype: "int32"
+    description: "Source packets retransmitted or dropped"
+  dloss:
+    dtype: "int32"
+    description: "Destination packets retransmitted or dropped"
+  sinpkt:
+    dtype: "float32"
+    description: "Source interpacket arrival time in milliseconds"
+  dinpkt:
+    dtype: "float32"
+    description: "Destination interpacket arrival time in milliseconds"
+  sjit:
+    dtype: "float32"
+    description: "Source jitter in milliseconds"
+  djit:
+    dtype: "float32"
+    description: "Destination jitter in milliseconds"
+  swin:
+    dtype: "int32"
+    description: "Source TCP window advertisement value"
+  stcpb:
+    dtype: "int64"
+    description: "Source TCP base sequence number"
+  dtcpb:
+    dtype: "int64"
+    description: "Destination TCP base sequence number"
+  dwin:
+    dtype: "int32"
+    description: "Destination TCP window advertisement value"
+  tcprtt:
+    dtype: "float32"
+    description: "TCP connection setup round-trip time (synack + ackdat)"
+  synack:
+    dtype: "float32"
+    description: "TCP connection setup time between SYN and SYN-ACK"
+  ackdat:
+    dtype: "float32"
+    description: "TCP connection setup time between SYN-ACK and ACK"
+  smean:
+    dtype: "int32"
+    description: "Mean packet size transmitted by the source"
+  dmean:
+    dtype: "int32"
+    description: "Mean packet size transmitted by the destination"
+  trans_depth:
+    dtype: "int32"
+    description: "Pipelined depth into the connection of HTTP request/response transactions"
+  response_body_len:
+    dtype: "int32"
+    description: "Actual uncompressed content size of data transferred from HTTP service"
+  ct_src_dport_ltm:
+    dtype: "int32"
+    description: "Number of connections with same source IP and destination port in 100 records"
+  ct_dst_sport_ltm:
+    dtype: "int32"
+    description: "Number of connections with same destination IP and source port in 100 records"
+  is_ftp_login:
+    dtype: "int32"
+    description: "1 if the FTP session is accessed by user/password, 0 otherwise"
+  ct_ftp_cmd:
+    dtype: "int32"
+    description: "Number of flow commands in the FTP session"
+  ct_flw_http_mthd:
+    dtype: "int32"
+    description: "Number of flows with HTTP methods such as GET and POST"
+  is_sm_ips_ports:
+    dtype: "int32"
+    description: "1 if source and destination IP and ports are equal, 0 otherwise"
+  attack_cat:
+    dtype: "category"
+    description: "Name of the attack category or Normal"
+  label:
+    dtype: "int8"
+    description: "Binary label indicator: 0 for Normal, 1 for Attack"
+
+known_feature_gaps:
+  description: "Features present in standard NetFlow / CICFlowMeter schema (e.g. CIC-IDS2017/2018) but missing from UNSW-NB15 flow records."
+  unmappable_features:
+    - "ACK Flag Count"
+    - "Active Max"
+    - "Active Mean"
+    - "Active Min"
+    - "Active Std"
+    - "Bwd Avg Bulk Rate"
+    - "Bwd Avg Bytes/Bulk"
+    - "Bwd Avg Packets/Bulk"
+    - "Bwd Header Length"
+    - "Bwd IAT Max"
+    - "Bwd IAT Mean"
+    - "Bwd IAT Min"
+    - "Bwd IAT Std"
+    - "Bwd IAT Total"
+    - "Bwd PSH Flags"
+    - "Bwd Packet Length Max"
+    - "Bwd Packet Length Min"
+    - "Bwd Packet Length Std"
+    - "Bwd Packets/s"
+    - "Bwd URG Flags"
+    - "CWE Flag Count"
+    - "ECE Flag Count"
+    - "FIN Flag Count"
+    - "Flow IAT Max"
+    - "Flow IAT Mean"
+    - "Flow IAT Min"
+    - "Flow IAT Std"
+    - "Fwd Act Data Packets"
+    - "Fwd Avg Bulk Rate"
+    - "Fwd Avg Bytes/Bulk"
+    - "Fwd Avg Packets/Bulk"
+    - "Fwd Header Length"
+    - "Fwd IAT Max"
+    - "Fwd IAT Mean"
+    - "Fwd IAT Min"
+    - "Fwd IAT Std"
+    - "Fwd IAT Total"
+    - "Fwd PSH Flags"
+    - "Fwd Packet Length Max"
+    - "Fwd Packet Length Min"
+    - "Fwd Packet Length Std"
+    - "Fwd Packets/s"
+    - "Fwd Seg Size Min"
+    - "Fwd URG Flags"
+    - "Idle Max"
+    - "Idle Mean"
+    - "Idle Min"
+    - "Idle Std"
+    - "PSH Flag Count"
+    - "Packet Length Max"
+    - "Packet Length Min"
+    - "Packet Length Std"
+    - "Packet Length Variance"
+    - "RST Flag Count"
+    - "SYN Flag Count"
+    - "URG Flag Count"
