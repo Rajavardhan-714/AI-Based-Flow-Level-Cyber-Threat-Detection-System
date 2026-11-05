@@ -1,0 +1,140 @@
+# Declarative Semantic Feature Alignment: NSL-KDD -> CIC-IDS2017
+# Complies with ALIGN-01 and D-01, D-02, D-03 contracts for Milestone v1.1.
+
+target_dataset: "CIC-IDS2017"
+source_dataset: "nsl_kdd"
+total_reference_features: 77
+
+mappings:
+  # --- Tier 1: Direct Physical Identifiers ---
+  Fwd Packets Length Total:
+    tier: "direct"
+    source_col: "src_bytes"
+    description: "Source transaction bytes total"
+
+  Bwd Packets Length Total:
+    tier: "direct"
+    source_col: "dst_bytes"
+    description: "Destination transaction bytes total"
+
+  Subflow Fwd Bytes:
+    tier: "direct"
+    source_col: "src_bytes"
+    description: "Subflow forward bytes total"
+
+  Subflow Bwd Bytes:
+    tier: "direct"
+    source_col: "dst_bytes"
+    description: "Subflow backward bytes total"
+
+  # --- Tier 2: Derived Mathematical Conversions ---
+  Flow Duration:
+    tier: "derived"
+    formula: "duration * 1e6"
+    description: "Connection duration converted from seconds to microseconds"
+
+  Flow Bytes/s:
+    tier: "derived"
+    formula: "(src_bytes + dst_bytes) / duration"
+    description: "Combined byte throughput per second"
+
+  Down/Up Ratio:
+    tier: "derived"
+    formula: "dst_bytes / src_bytes"
+    description: "Ratio of download to upload bytes"
+
+  URG Flag Count:
+    tier: "derived"
+    formula: "urgent"
+    description: "Count of urgent packets in connection"
+
+  # --- Tier 3: Protocol Domain Proxies ---
+  SYN Flag Count:
+    tier: "proxy"
+    proxy_rule:
+      type: "tcp_flag_from_kdd_status"
+      positive_flags: ["SF", "S0", "S1", "S2", "S3", "SH", "RSTOS0"]
+    description: "Inferred SYN flag from connection initiation states"
+
+  FIN Flag Count:
+    tier: "proxy"
+    proxy_rule:
+      type: "tcp_flag_from_kdd_status"
+      positive_flags: ["SF", "S2", "S3"]
+    description: "Inferred FIN flag from normal termination states"
+
+  RST Flag Count:
+    tier: "proxy"
+    proxy_rule:
+      type: "tcp_flag_from_kdd_status"
+      positive_flags: ["REJ", "RSTO", "RSTR", "RSTOS0"]
+    description: "Inferred RST flag from reset/rejection states"
+
+  ACK Flag Count:
+    tier: "proxy"
+    proxy_rule:
+      type: "tcp_flag_from_kdd_status"
+      positive_flags: ["SF", "S1", "S2", "S3"]
+    description: "Inferred ACK flag from established states"
+
+  Total Fwd Packets:
+    tier: "proxy"
+    proxy_rule:
+      type: "bytes_to_packets"
+      source_col: "src_bytes"
+      mtu: 512
+    description: "Estimated forward packets derived from src_bytes / 512"
+
+  Total Backward Packets:
+    tier: "proxy"
+    proxy_rule:
+      type: "bytes_to_packets"
+      source_col: "dst_bytes"
+      mtu: 512
+    description: "Estimated backward packets derived from dst_bytes / 512"
+
+  Subflow Fwd Packets:
+    tier: "proxy"
+    proxy_rule:
+      type: "bytes_to_packets"
+      source_col: "src_bytes"
+      mtu: 512
+    description: "Subflow forward packet estimate"
+
+  Subflow Bwd Packets:
+    tier: "proxy"
+    proxy_rule:
+      type: "bytes_to_packets"
+      source_col: "dst_bytes"
+      mtu: 512
+    description: "Subflow backward packet estimate"
+
+  Flow Packets/s:
+    tier: "proxy"
+    proxy_rule:
+      type: "count_duration_rate"
+      count_col: "count"
+      dur_col: "duration"
+    description: "Estimated flow packet rate based on host count / duration"
+
+  Flow IAT Mean:
+    tier: "proxy"
+    proxy_rule:
+      type: "count_duration_iat"
+      count_col: "count"
+      dur_col: "duration"
+    description: "Estimated inter-arrival time based on duration / count"
+
+  Avg Fwd Segment Size:
+    tier: "proxy"
+    proxy_rule:
+      type: "bytes_per_pkt"
+      bytes_col: "src_bytes"
+    description: "Average forward packet size proxy"
+
+  Avg Bwd Segment Size:
+    tier: "proxy"
+    proxy_rule:
+      type: "bytes_per_pkt"
+      bytes_col: "dst_bytes"
+    description: "Average backward packet size proxy"

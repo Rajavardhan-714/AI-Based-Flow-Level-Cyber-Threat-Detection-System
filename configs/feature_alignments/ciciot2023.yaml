@@ -1,0 +1,195 @@
+# Declarative Semantic Feature Alignment: CIC-IoT-2023 -> CIC-IDS2017
+# Complies with ALIGN-01 and D-01, D-02, D-03 contracts for Milestone v1.1.
+
+target_dataset: "CIC-IDS2017"
+source_dataset: "ciciot2023"
+total_reference_features: 77
+
+mappings:
+  # --- Tier 1: Direct TCP Flags & Header Indicators ---
+  SYN Flag Count:
+    tier: "direct"
+    source_col: "syn_flag_number"
+    description: "SYN flag indicator count"
+
+  FIN Flag Count:
+    tier: "direct"
+    source_col: "fin_flag_number"
+    description: "FIN flag indicator count"
+
+  RST Flag Count:
+    tier: "direct"
+    source_col: "rst_flag_number"
+    description: "RST flag indicator count"
+
+  PSH Flag Count:
+    tier: "direct"
+    source_col: "psh_flag_number"
+    description: "PSH flag indicator count"
+
+  ACK Flag Count:
+    tier: "direct"
+    source_col: "ack_flag_number"
+    description: "ACK flag indicator count"
+
+  ECE Flag Count:
+    tier: "direct"
+    source_col: "ece_flag_number"
+    description: "ECE flag indicator count"
+
+  CWE Flag Count:
+    tier: "direct"
+    source_col: "cwr_flag_number"
+    description: "CWR flag indicator count"
+
+  Min Packet Length:
+    tier: "direct"
+    source_col: "Min"
+    description: "Minimum observed packet length"
+
+  Max Packet Length:
+    tier: "direct"
+    source_col: "Max"
+    description: "Maximum observed packet length"
+
+  Packet Length Mean:
+    tier: "direct"
+    source_col: "AVG"
+    description: "Mean observed packet length"
+
+  Packet Length Std:
+    tier: "direct"
+    source_col: "Std"
+    description: "Standard deviation of packet length"
+
+  Average Packet Size:
+    tier: "direct"
+    source_col: "AVG"
+    description: "Average size of packets across flow"
+
+  Flow Packets/s:
+    tier: "direct"
+    source_col: "Rate"
+    description: "Total flow packet rate per second"
+
+  Fwd Packets/s:
+    tier: "direct"
+    source_col: "Srate"
+    description: "Source packet rate per second"
+
+  Bwd Packets/s:
+    tier: "direct"
+    source_col: "Drate"
+    description: "Destination packet rate per second"
+
+  # --- Tier 2: Derived Mathematical Mappings ---
+  Flow Duration:
+    tier: "derived"
+    formula: "Duration * 1e6"
+    description: "Duration converted from seconds to microseconds"
+
+  Packet Length Variance:
+    tier: "derived"
+    formula: "Std ** 2"
+    description: "Packet length variance"
+
+  Flow Bytes/s:
+    tier: "derived"
+    formula: "Rate * AVG"
+    description: "Approximated flow byte rate (packet rate * average size)"
+
+  Down/Up Ratio:
+    tier: "derived"
+    formula: "Drate / Srate"
+    description: "Ratio of destination to source packet rates"
+
+  Avg Fwd Segment Size:
+    tier: "derived"
+    formula: "AVG"
+    description: "Proxy forward segment size"
+
+  Avg Bwd Segment Size:
+    tier: "derived"
+    formula: "AVG"
+    description: "Proxy backward segment size"
+
+  Fwd Packet Length Min:
+    tier: "derived"
+    formula: "Min"
+    description: "Estimated forward packet minimum"
+
+  Fwd Packet Length Max:
+    tier: "derived"
+    formula: "Max"
+    description: "Estimated forward packet maximum"
+
+  Fwd Packet Length Mean:
+    tier: "derived"
+    formula: "AVG"
+    description: "Estimated forward packet mean"
+
+  Fwd Packet Length Std:
+    tier: "derived"
+    formula: "Std"
+    description: "Estimated forward packet standard deviation"
+
+  Bwd Packet Length Min:
+    tier: "derived"
+    formula: "Min"
+    description: "Estimated backward packet minimum"
+
+  Bwd Packet Length Max:
+    tier: "derived"
+    formula: "Max"
+    description: "Estimated backward packet maximum"
+
+  Bwd Packet Length Mean:
+    tier: "derived"
+    formula: "AVG"
+    description: "Estimated backward packet mean"
+
+  Bwd Packet Length Std:
+    tier: "derived"
+    formula: "Std"
+    description: "Estimated backward packet standard deviation"
+
+  # --- Tier 3: Protocol & Timing Proxies ---
+  Flow IAT Mean:
+    tier: "proxy"
+    proxy_rule:
+      type: "unit_scale"
+      source_col: "IAT"
+      scale_factor: 1000000.0
+    description: "Flow inter-arrival time mean converted to microseconds"
+
+  Total Fwd Packets:
+    tier: "proxy"
+    proxy_rule:
+      type: "rate_duration_packets"
+      rate_col: "Srate"
+      dur_col: "Duration"
+    description: "Source packet count derived from rate * duration"
+
+  Total Backward Packets:
+    tier: "proxy"
+    proxy_rule:
+      type: "rate_duration_packets"
+      rate_col: "Drate"
+      dur_col: "Duration"
+    description: "Destination packet count derived from rate * duration"
+
+  Subflow Fwd Packets:
+    tier: "proxy"
+    proxy_rule:
+      type: "rate_duration_packets"
+      rate_col: "Srate"
+      dur_col: "Duration"
+    description: "Subflow forward packet total"
+
+  Subflow Bwd Packets:
+    tier: "proxy"
+    proxy_rule:
+      type: "rate_duration_packets"
+      rate_col: "Drate"
+      dur_col: "Duration"
+    description: "Subflow backward packet total"

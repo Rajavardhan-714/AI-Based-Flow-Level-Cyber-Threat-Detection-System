@@ -1,0 +1,392 @@
+# Declarative Semantic Feature Alignment: CSE-CIC-IDS2018 -> CIC-IDS2017
+# Complies with ALIGN-01 and D-01, D-02, D-03 contracts for Milestone v1.1.
+
+target_dataset: "CIC-IDS2017"
+source_dataset: "cic_ids2018"
+total_reference_features: 77
+
+mappings:
+  Destination Port:
+    tier: "direct"
+    source_col: "Dst Port"
+    description: "Destination port number"
+
+  Flow Duration:
+    tier: "direct"
+    source_col: "Flow Duration"
+    description: "Flow duration in microseconds"
+
+  Total Fwd Packets:
+    tier: "direct"
+    source_col: "Tot Fwd Pkts"
+    description: "Total packets in forward direction"
+
+  Total Backward Packets:
+    tier: "direct"
+    source_col: "Tot Bwd Pkts"
+    description: "Total packets in backward direction"
+
+  Fwd Packets Length Total:
+    tier: "direct"
+    source_col: "TotLen Fwd Pkts"
+    description: "Total packet length in forward direction"
+
+  Bwd Packets Length Total:
+    tier: "direct"
+    source_col: "TotLen Bwd Pkts"
+    description: "Total packet length in backward direction"
+
+  Fwd Packet Length Max:
+    tier: "direct"
+    source_col: "Fwd Pkt Len Max"
+    description: "Maximum forward packet length"
+
+  Fwd Packet Length Min:
+    tier: "direct"
+    source_col: "Fwd Pkt Len Min"
+    description: "Minimum forward packet length"
+
+  Fwd Packet Length Mean:
+    tier: "direct"
+    source_col: "Fwd Pkt Len Mean"
+    description: "Mean forward packet length"
+
+  Fwd Packet Length Std:
+    tier: "direct"
+    source_col: "Fwd Pkt Len Std"
+    description: "Standard deviation of forward packet length"
+
+  Bwd Packet Length Max:
+    tier: "direct"
+    source_col: "Bwd Pkt Len Max"
+    description: "Maximum backward packet length"
+
+  Bwd Packet Length Min:
+    tier: "direct"
+    source_col: "Bwd Pkt Len Min"
+    description: "Minimum backward packet length"
+
+  Bwd Packet Length Mean:
+    tier: "direct"
+    source_col: "Bwd Pkt Len Mean"
+    description: "Mean backward packet length"
+
+  Bwd Packet Length Std:
+    tier: "direct"
+    source_col: "Bwd Pkt Len Std"
+    description: "Standard deviation of backward packet length"
+
+  Flow Bytes/s:
+    tier: "direct"
+    source_col: "Flow Byts/s"
+    description: "Flow byte rate per second"
+
+  Flow Packets/s:
+    tier: "direct"
+    source_col: "Flow Pkts/s"
+    description: "Flow packet rate per second"
+
+  Flow IAT Mean:
+    tier: "direct"
+    source_col: "Flow IAT Mean"
+    description: "Mean flow inter-arrival time"
+
+  Flow IAT Std:
+    tier: "direct"
+    source_col: "Flow IAT Std"
+    description: "Standard deviation of flow inter-arrival time"
+
+  Flow IAT Max:
+    tier: "direct"
+    source_col: "Flow IAT Max"
+    description: "Maximum flow inter-arrival time"
+
+  Flow IAT Min:
+    tier: "direct"
+    source_col: "Flow IAT Min"
+    description: "Minimum flow inter-arrival time"
+
+  Fwd IAT Total:
+    tier: "direct"
+    source_col: "Fwd IAT Tot"
+    description: "Total forward inter-arrival time"
+
+  Fwd IAT Mean:
+    tier: "direct"
+    source_col: "Fwd IAT Mean"
+    description: "Mean forward inter-arrival time"
+
+  Fwd IAT Std:
+    tier: "direct"
+    source_col: "Fwd IAT Std"
+    description: "Standard deviation of forward inter-arrival time"
+
+  Fwd IAT Max:
+    tier: "direct"
+    source_col: "Fwd IAT Max"
+    description: "Maximum forward inter-arrival time"
+
+  Fwd IAT Min:
+    tier: "direct"
+    source_col: "Fwd IAT Min"
+    description: "Minimum forward inter-arrival time"
+
+  Bwd IAT Total:
+    tier: "direct"
+    source_col: "Bwd IAT Tot"
+    description: "Total backward inter-arrival time"
+
+  Bwd IAT Mean:
+    tier: "direct"
+    source_col: "Bwd IAT Mean"
+    description: "Mean backward inter-arrival time"
+
+  Bwd IAT Std:
+    tier: "direct"
+    source_col: "Bwd IAT Std"
+    description: "Standard deviation of backward inter-arrival time"
+
+  Bwd IAT Max:
+    tier: "direct"
+    source_col: "Bwd IAT Max"
+    description: "Maximum backward inter-arrival time"
+
+  Bwd IAT Min:
+    tier: "direct"
+    source_col: "Bwd IAT Min"
+    description: "Minimum backward inter-arrival time"
+
+  Fwd PSH Flags:
+    tier: "direct"
+    source_col: "Fwd PSH Flags"
+    description: "Forward PSH flag counter"
+
+  Bwd PSH Flags:
+    tier: "direct"
+    source_col: "Bwd PSH Flags"
+    description: "Backward PSH flag counter"
+
+  Fwd URG Flags:
+    tier: "direct"
+    source_col: "Fwd URG Flags"
+    description: "Forward URG flag counter"
+
+  Bwd URG Flags:
+    tier: "direct"
+    source_col: "Bwd URG Flags"
+    description: "Backward URG flag counter"
+
+  Fwd Header Length:
+    tier: "direct"
+    source_col: "Fwd Header Len"
+    description: "Forward header length in bytes"
+
+  Bwd Header Length:
+    tier: "direct"
+    source_col: "Bwd Header Len"
+    description: "Backward header length in bytes"
+
+  Fwd Packets/s:
+    tier: "direct"
+    source_col: "Fwd Pkts/s"
+    description: "Forward packets per second"
+
+  Bwd Packets/s:
+    tier: "direct"
+    source_col: "Bwd Pkts/s"
+    description: "Backward packets per second"
+
+  Min Packet Length:
+    tier: "direct"
+    source_col: "Pkt Len Min"
+    description: "Minimum flow packet length"
+
+  Max Packet Length:
+    tier: "direct"
+    source_col: "Pkt Len Max"
+    description: "Maximum flow packet length"
+
+  Packet Length Mean:
+    tier: "direct"
+    source_col: "Pkt Len Mean"
+    description: "Mean flow packet length"
+
+  Packet Length Std:
+    tier: "direct"
+    source_col: "Pkt Len Std"
+    description: "Standard deviation of flow packet length"
+
+  Packet Length Variance:
+    tier: "direct"
+    source_col: "Pkt Len Var"
+    description: "Variance of flow packet length"
+
+  FIN Flag Count:
+    tier: "direct"
+    source_col: "FIN Flag Cnt"
+    description: "FIN flag packet count"
+
+  SYN Flag Count:
+    tier: "direct"
+    source_col: "SYN Flag Cnt"
+    description: "SYN flag packet count"
+
+  RST Flag Count:
+    tier: "direct"
+    source_col: "RST Flag Cnt"
+    description: "RST flag packet count"
+
+  PSH Flag Count:
+    tier: "direct"
+    source_col: "PSH Flag Cnt"
+    description: "PSH flag packet count"
+
+  ACK Flag Count:
+    tier: "direct"
+    source_col: "ACK Flag Cnt"
+    description: "ACK flag packet count"
+
+  URG Flag Count:
+    tier: "direct"
+    source_col: "URG Flag Cnt"
+    description: "URG flag packet count"
+
+  CWE Flag Count:
+    tier: "direct"
+    source_col: "CWE Flag Count"
+    description: "CWE flag packet count"
+
+  ECE Flag Count:
+    tier: "direct"
+    source_col: "ECE Flag Cnt"
+    description: "ECE flag packet count"
+
+  Down/Up Ratio:
+    tier: "direct"
+    source_col: "Down/Up Ratio"
+    description: "Download to upload packet ratio"
+
+  Average Packet Size:
+    tier: "direct"
+    source_col: "Pkt Size Avg"
+    description: "Average packet size"
+
+  Avg Fwd Segment Size:
+    tier: "direct"
+    source_col: "Fwd Seg Size Avg"
+    description: "Average forward segment size"
+
+  Avg Bwd Segment Size:
+    tier: "direct"
+    source_col: "Bwd Seg Size Avg"
+    description: "Average backward segment size"
+
+  Fwd Avg Bytes/Bulk:
+    tier: "direct"
+    source_col: "Fwd Byts/b Avg"
+    description: "Average bytes per forward bulk transaction"
+
+  Fwd Avg Packets/Bulk:
+    tier: "direct"
+    source_col: "Fwd Pkts/b Avg"
+    description: "Average packets per forward bulk transaction"
+
+  Fwd Avg Bulk Rate:
+    tier: "direct"
+    source_col: "Fwd Blk Rate Avg"
+    description: "Average bulk rate in forward direction"
+
+  Bwd Avg Bytes/Bulk:
+    tier: "direct"
+    source_col: "Bwd Byts/b Avg"
+    description: "Average bytes per backward bulk transaction"
+
+  Bwd Avg Packets/Bulk:
+    tier: "direct"
+    source_col: "Bwd Pkts/b Avg"
+    description: "Average packets per backward bulk transaction"
+
+  Bwd Avg Bulk Rate:
+    tier: "direct"
+    source_col: "Bwd Blk Rate Avg"
+    description: "Average bulk rate in backward direction"
+
+  Subflow Fwd Packets:
+    tier: "direct"
+    source_col: "Subflow Fwd Pkts"
+    description: "Subflow forward packet total"
+
+  Subflow Fwd Bytes:
+    tier: "direct"
+    source_col: "Subflow Fwd Byts"
+    description: "Subflow forward bytes total"
+
+  Subflow Bwd Packets:
+    tier: "direct"
+    source_col: "Subflow Bwd Pkts"
+    description: "Subflow backward packet total"
+
+  Subflow Bwd Bytes:
+    tier: "direct"
+    source_col: "Subflow Bwd Byts"
+    description: "Subflow backward bytes total"
+
+  Init_Win_bytes_forward:
+    tier: "direct"
+    source_col: "Init Fwd Win Byts"
+    description: "Initial forward window size in bytes"
+
+  Init_Win_bytes_backward:
+    tier: "direct"
+    source_col: "Init Bwd Win Byts"
+    description: "Initial backward window size in bytes"
+
+  act_data_pkt_fwd:
+    tier: "direct"
+    source_col: "Fwd Act Data Pkts"
+    description: "Forward packets with payload data"
+
+  min_seg_size_forward:
+    tier: "direct"
+    source_col: "Fwd Seg Size Min"
+    description: "Minimum forward segment size"
+
+  Active Mean:
+    tier: "direct"
+    source_col: "Active Mean"
+    description: "Mean active flow time"
+
+  Active Std:
+    tier: "direct"
+    source_col: "Active Std"
+    description: "Standard deviation of active flow time"
+
+  Active Max:
+    tier: "direct"
+    source_col: "Active Max"
+    description: "Maximum active flow time"
+
+  Active Min:
+    tier: "direct"
+    source_col: "Active Min"
+    description: "Minimum active flow time"
+
+  Idle Mean:
+    tier: "direct"
+    source_col: "Idle Mean"
+    description: "Mean idle flow time"
+
+  Idle Std:
+    tier: "direct"
+    source_col: "Idle Std"
+    description: "Standard deviation of idle flow time"
+
+  Idle Max:
+    tier: "direct"
+    source_col: "Idle Max"
+    description: "Maximum idle flow time"
+
+  Idle Min:
+    tier: "direct"
+    source_col: "Idle Min"
+    description: "Minimum idle flow time"
