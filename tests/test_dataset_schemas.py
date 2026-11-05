@@ -17,7 +17,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pytest
 import yaml
 
-from tests.fixtures.synthetic_datasets import generate_mock_unsw_nb15
+from tests.fixtures.synthetic_datasets import (
+    generate_mock_ciciot2023,
+    generate_mock_cic_ids2018,
+    generate_mock_dataset,
+    generate_mock_nsl_kdd,
+    generate_mock_unsw_nb15,
+    save_mock_dataset_to_disk,
+)
 
 CANONICAL_META_CATEGORIES = {
     "Benign",
@@ -140,4 +147,77 @@ def test_schema_files_exist():
             assert mapping["meta_category"] in CANONICAL_META_CATEGORIES, (
                 f"{filename}: meta_category '{mapping['meta_category']}' for {label_name} not in {CANONICAL_META_CATEGORIES}"
             )
+
+
+def test_all_schema_yaml_validity():
+    """Verify that all 4 YAML schemas contain all required metadata keys."""
+    required_keys = {
+        "dataset_name",
+        "source_identifier",
+        "description",
+        "raw_file_format",
+        "target_metadata",
+        "features",
+        "known_feature_gaps",
+    }
+    schema_files = ["unsw_nb15.yaml", "cic_ids2018.yaml", "nsl_kdd.yaml", "ciciot2023.yaml"]
+    for sf in schema_files:
+        path = SCHEMA_DIR / sf
+        assert path.exists()
+        with open(path, "r", encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+        assert required_keys.issubset(data.keys()), f"{sf} missing top-level keys: {required_keys - set(data.keys())}"
+
+
+def test_attack_mapping_meta_categories():
+    """Verify that every attack category across all 4 schemas maps to the 8 standard meta-categories."""
+    schema_files = ["unsw_nb15.yaml", "cic_ids2018.yaml", "nsl_kdd.yaml", "ciciot2023.yaml"]
+    encountered_categories = set()
+
+    for sf in schema_files:
+        with open(SCHEMA_DIR / sf, "r", encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+        attack_map = data["target_metadata"]["attack_mapping"]
+        for cat, mapping in attack_map.items():
+            meta = mapping["meta_category"]
+            assert meta in CANONICAL_META_CATEGORIES, f"{sf} {cat} mapped to invalid {meta}"
+            assert mapping["binary"] in (0, 1)
+            encountered_categories.add(meta)
+
+    # Across all 4 datasets, all 8 canonical meta-categories must be represented
+    assert CANONICAL_META_CATEGORIES.issubset(encountered_categories), (
+        f"Missing canonical meta-categories across datasets: {CANONICAL_META_CATEGORIES - encountered_categories}"
+    )
+
+
+def test_mock_fixtures_generate_conforming_frames():
+    """Verify that synthetic mock generators create valid DataFrames with matching schema columns."""
+    dataset_names = ["unsw_nb15", "cic_ids2018", "nsl_kdd", "ciciot2023"]
+
+    for name in dataset_names:
+        with open(SCHEMA_DIR / f"{name}.yaml", "r", encoding="utf-8") as f:
+            schema = yaml.safe_load(f)
+        expected_cols = list(schema["features"].keys())
+
+        df = generate_mock_dataset(name, n_rows=50)
+        assert len(df) == 50, f"{name}: expected 50 rows, got {len(df)}"
+        assert list(df.columns) == expected_cols, (
+            f"{name}: columns mismatch. Diff: {set(expected_cols) ^ set(df.columns)}"
+        )
+        assert not df.empty
+
+
+def test_mock_fixture_file_persistence(tmp_path: Path):
+    """Verify that save_mock_dataset_to_disk writes mock files in the expected format."""
+    dataset_names = ["unsw_nb15", "cic_ids2018", "nsl_kdd", "ciciot2023"]
+
+    for name in dataset_names:
+        ds_dir = tmp_path / name
+        ds_dir.mkdir(parents=True, exist_ok=True)
+        created_files = save_mock_dataset_to_disk(name, ds_dir, n_rows=30)
+        assert len(created_files) > 0, f"No files created for {name}"
+        for f in created_files:
+            assert f.exists(), f"Created file {f} does not exist"
+            assert f.stat().st_size > 0, f"File {f} is empty"
+
 
