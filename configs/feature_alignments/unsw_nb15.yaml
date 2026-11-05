@@ -1,0 +1,181 @@
+# Declarative Semantic Feature Alignment: UNSW-NB15 -> CIC-IDS2017
+# Complies with ALIGN-01 and D-01, D-02, D-03 contracts for Milestone v1.1.
+
+target_dataset: "CIC-IDS2017"
+source_dataset: "unsw_nb15"
+total_reference_features: 77
+
+mappings:
+  # --- Tier 1: Direct Physical Mappings ---
+  Total Fwd Packets:
+    tier: "direct"
+    source_col: "spkts"
+    description: "Source to destination packet count"
+
+  Total Backward Packets:
+    tier: "direct"
+    source_col: "dpkts"
+    description: "Destination to source packet count"
+
+  Fwd Packets Length Total:
+    tier: "direct"
+    source_col: "sbytes"
+    description: "Total transaction bytes sent by source"
+
+  Bwd Packets Length Total:
+    tier: "direct"
+    source_col: "dbytes"
+    description: "Total transaction bytes sent by destination"
+
+  Fwd Packet Length Mean:
+    tier: "direct"
+    source_col: "smean"
+    description: "Mean packet size transmitted by source"
+
+  Bwd Packet Length Mean:
+    tier: "direct"
+    source_col: "dmean"
+    description: "Mean packet size transmitted by destination"
+
+  Avg Fwd Segment Size:
+    tier: "direct"
+    source_col: "smean"
+    description: "Average segment size observed in forward direction"
+
+  Avg Bwd Segment Size:
+    tier: "direct"
+    source_col: "dmean"
+    description: "Average segment size observed in backward direction"
+
+  Init_Win_bytes_forward:
+    tier: "direct"
+    source_col: "swin"
+    description: "Source initial TCP window advertisement in bytes"
+
+  Init_Win_bytes_backward:
+    tier: "direct"
+    source_col: "dwin"
+    description: "Destination initial TCP window advertisement in bytes"
+
+  Subflow Fwd Packets:
+    tier: "direct"
+    source_col: "spkts"
+    description: "Subflow forward packet count"
+
+  Subflow Bwd Packets:
+    tier: "direct"
+    source_col: "dpkts"
+    description: "Subflow backward packet count"
+
+  Subflow Fwd Bytes:
+    tier: "direct"
+    source_col: "sbytes"
+    description: "Subflow forward bytes total"
+
+  Subflow Bwd Bytes:
+    tier: "direct"
+    source_col: "dbytes"
+    description: "Subflow backward bytes total"
+
+  # --- Tier 2: Derived Mathematical Mappings ---
+  Flow Duration:
+    tier: "derived"
+    formula: "dur * 1e6"
+    description: "Flow record duration converted from seconds to microseconds"
+
+  Flow Packets/s:
+    tier: "derived"
+    formula: "rate"
+    description: "Aggregated packet transfer rate per second"
+
+  Flow Bytes/s:
+    tier: "derived"
+    formula: "(sbytes + dbytes) / dur"
+    description: "Aggregated byte transfer rate per second"
+
+  Fwd Packets/s:
+    tier: "derived"
+    formula: "spkts / dur"
+    description: "Forward direction packet rate"
+
+  Bwd Packets/s:
+    tier: "derived"
+    formula: "dpkts / dur"
+    description: "Backward direction packet rate"
+
+  Average Packet Size:
+    tier: "derived"
+    formula: "(sbytes + dbytes) / (spkts + dpkts)"
+    description: "Overall mean packet size in flow"
+
+  Down/Up Ratio:
+    tier: "derived"
+    formula: "dpkts / spkts"
+    description: "Ratio of download to upload packets"
+
+  # --- Tier 3: Protocol Domain Proxies ---
+  SYN Flag Count:
+    tier: "proxy"
+    proxy_rule:
+      type: "tcp_flag_from_state"
+      positive_states: ["CON", "REQ", "ACC"]
+      fallback_latency_col: "synack"
+    description: "Inferred SYN flag presence from TCP connection handshake state and synack latency"
+
+  FIN Flag Count:
+    tier: "proxy"
+    proxy_rule:
+      type: "tcp_flag_from_state"
+      positive_states: ["FIN"]
+    description: "Inferred FIN flag presence from normal teardown state"
+
+  RST Flag Count:
+    tier: "proxy"
+    proxy_rule:
+      type: "tcp_flag_from_state"
+      positive_states: ["RST", "CLCL"]
+    description: "Inferred RST flag presence from reset/abrupt termination states"
+
+  ACK Flag Count:
+    tier: "proxy"
+    proxy_rule:
+      type: "tcp_flag_from_state"
+      positive_states: ["FIN", "CON"]
+      fallback_latency_col: "ackdat"
+    description: "Inferred ACK flag presence from established/closed states and ackdat latency"
+
+  Fwd IAT Mean:
+    tier: "proxy"
+    proxy_rule:
+      type: "unit_scale"
+      source_col: "sinpkt"
+      scale_factor: 1000.0
+    description: "Forward inter-arrival time mean in microseconds (sinpkt ms * 1000)"
+
+  Bwd IAT Mean:
+    tier: "proxy"
+    proxy_rule:
+      type: "unit_scale"
+      source_col: "dinpkt"
+      scale_factor: 1000.0
+    description: "Backward inter-arrival time mean in microseconds (dinpkt ms * 1000)"
+
+  Flow IAT Mean:
+    tier: "proxy"
+    proxy_rule:
+      type: "weighted_iat"
+      fwd_iat_col: "sinpkt"
+      bwd_iat_col: "dinpkt"
+      fwd_pkt_col: "spkts"
+      bwd_pkt_col: "dpkts"
+      scale_factor: 1000.0
+    description: "Flow aggregated inter-arrival time weighted mean"
+
+  Flow IAT Std:
+    tier: "proxy"
+    proxy_rule:
+      type: "jitter_proxy"
+      source_jitter_col: "sjit"
+      dest_jitter_col: "djit"
+      scale_factor: 1000.0
+    description: "Flow IAT standard deviation approximated from source and dest jitter"
