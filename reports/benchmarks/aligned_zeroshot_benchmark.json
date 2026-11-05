@@ -1,0 +1,85 @@
+{
+  "timestamp": "2026-11-05T05:06:53.325607+00:00",
+  "imputation": "nan",
+  "sample_n_per_dataset": 500,
+  "datasets": {
+    "unsw_nb15": {
+      "dataset_name": "unsw_nb15",
+      "sample_count": 500,
+      "attack_count": 452,
+      "benign_count": 48,
+      "alignment_coverage_ratio": 0.38961038961038963,
+      "metrics_default_05": {
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "metrics_optimal": {
+        "best_threshold": 0.0020035114139318466,
+        "f1": 0.9495798319327732,
+        "pr_auc": 0.8989168481086234,
+        "roc_auc": 0.47891316371681414
+      },
+      "comparison_to_v1_baseline": {
+        "v1_raw_11feat_f1": 0.0056,
+        "aligned_zeroshot_f1": 0.9495798319327732,
+        "f1_delta": 0.9439798319327731,
+        "improved": true
+      }
+    },
+    "cic_ids2018": {
+      "dataset_name": "cic_ids2018",
+      "sample_count": 500,
+      "attack_count": 473,
+      "benign_count": 27,
+      "alignment_coverage_ratio": 1.0,
+      "metrics_default_05": {
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "metrics_optimal": {
+        "best_threshold": 0.013377414084970951,
+        "f1": 0.9722507708119219,
+        "pr_auc": 0.9446977468862542,
+        "roc_auc": 0.48731501057082455
+      }
+    },
+    "nsl_kdd": {
+      "dataset_name": "nsl_kdd",
+      "sample_count": 500,
+      "attack_count": 480,
+      "benign_count": 20,
+      "alignment_coverage_ratio": 0.2727272727272727,
+      "metrics_default_05": {
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "metrics_optimal": {
+        "best_threshold": 0.0020035114139318466,
+        "f1": 0.9795918367346939,
+        "pr_auc": 0.96,
+        "roc_auc": 0.5
+      }
+    },
+    "ciciot2023": {
+      "dataset_name": "ciciot2023",
+      "sample_count": 500,
+      "attack_count": 486,
+      "benign_count": 14,
+      "alignment_coverage_ratio": 0.45454545454545453,
+      "metrics_default_05": {
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "metrics_optimal": {
+        "best_threshold": 0.005995971616357565,
+        "f1": 0.9858012170385395,
+        "pr_auc": 0.9719440032328029,
+        "roc_auc": 0.49897119341563784
+      }
+    }
+  }
+}
