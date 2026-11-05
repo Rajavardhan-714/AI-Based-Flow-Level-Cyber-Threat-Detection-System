@@ -153,3 +153,112 @@ def test_base_loader_subsample_stratified():
     # Majority classes must be sampled down
     assert sub_counts["Normal"] < n_a
     assert sub_counts["Generic"] < n_b
+
+
+def test_unsw_nb15_loader_real_or_mock():
+    """Verify UNSWNB15Loader loads data, preserves 36 features, and adds 5 metadata columns."""
+    from src.data.loaders.unsw_nb15 import UNSWNB15Loader
+
+    loader = UNSWNB15Loader(config_path=SCHEMA_DIR / "unsw_nb15.yaml", mock_fallback=True)
+    df = loader.load(sample_n=200)
+
+    assert len(df) == 200
+    for meta_col in STANDARD_METADATA_COLUMNS:
+        assert meta_col in df.columns, f"Missing standard metadata column: {meta_col}"
+
+    assert df["source_dataset"].iloc[0] == "unsw_nb15"
+    assert set(df["protocol_standard"].unique()).issubset(set(STANDARD_PROTOCOLS))
+    assert set(df["label_multiclass"].unique()).issubset(set(STANDARD_META_CATEGORIES))
+    assert set(df["label_binary"].unique()).issubset({0, 1})
+
+    # Raw features preserved
+    for raw_feature in ["dur", "proto", "service", "state", "spkts", "sbytes", "rate"]:
+        assert raw_feature in df.columns
+
+
+def test_unsw_nb15_loader_mock_fallback_toggle(tmp_path):
+    """Verify mock fallback behavior and exception raising when disabled."""
+    from src.data.loaders.unsw_nb15 import UNSWNB15Loader
+
+    # Empty temp directory with fallback
+    loader_fallback = UNSWNB15Loader(
+        data_dir=tmp_path / "empty",
+        config_path=SCHEMA_DIR / "unsw_nb15.yaml",
+        mock_fallback=True,
+    )
+    df = loader_fallback.load_raw(sample_n=50)
+    assert len(df) == 50
+
+    # Empty temp directory without fallback
+    loader_strict = UNSWNB15Loader(
+        data_dir=tmp_path / "empty",
+        config_path=SCHEMA_DIR / "unsw_nb15.yaml",
+        mock_fallback=False,
+    )
+    # Patch _locate_files to only look at empty data_dir
+    loader_strict._locate_files = lambda: []
+    with pytest.raises(FileNotFoundError):
+        loader_strict.load_raw()
+
+
+def test_cic2018_loader_mock_and_metadata():
+    """Verify CICIDS2018Loader loads, attaches 5 metadata columns, and preserves 80 features."""
+    from src.data.loaders.cic_ids2018 import CICIDS2018Loader
+
+    loader = CICIDS2018Loader(config_path=SCHEMA_DIR / "cic_ids2018.yaml", mock_fallback=True)
+    df = loader.load(sample_n=200)
+
+    assert len(df) == 200
+    for meta_col in STANDARD_METADATA_COLUMNS:
+        assert meta_col in df.columns
+
+    assert df["source_dataset"].iloc[0] == "cic_ids2018"
+    assert set(df["protocol_standard"].unique()).issubset(set(STANDARD_PROTOCOLS))
+    assert set(df["label_multiclass"].unique()).issubset(set(STANDARD_META_CATEGORIES))
+    assert set(df["label_binary"].unique()).issubset({0, 1})
+
+    # Check key CIC-IDS2018 abbreviated columns
+    for col in ["Dst Port", "Protocol", "Timestamp", "Tot Fwd Pkts", "Tot Bwd Pkts", "Flow Byts/s"]:
+        assert col in df.columns
+
+
+def test_cic2018_chunk_sanitization():
+    """Verify chunk sanitization filters duplicate headers, infs, and corrects typos."""
+    from src.data.loaders.cic_ids2018 import CICIDS2018Loader
+
+    loader = CICIDS2018Loader(config_path=SCHEMA_DIR / "cic_ids2018.yaml")
+
+    raw_data = {
+        " Dst Port ": ["80", "Dst Port", "443", "8080"],
+        "Protocol": ["6", "Protocol", "17", "1"],
+        "Flow Duration": ["1000", "Flow Duration", "Infinity", "-Infinity"],
+        "Flow Byts/s": ["50.5", "Flow Byts/s", "Inf", "nan"],
+        "Label": ["Benign", "Label", "Infilteration", "Bot"],
+        "Timestamp": ["14/02/2018 08:31:01", "Timestamp", "14/02/2018 08:31:02", "14/02/2018 08:31:03"],
+    }
+    raw_df = pd.DataFrame(raw_data)
+
+    sanitized = loader.sanitize_chunk(raw_df)
+
+    # 1. Header whitespace stripped
+    assert "Dst Port" in sanitized.columns
+    assert " Dst Port " not in sanitized.columns
+
+    # 2. Duplicate header row filtered (row 1 dropped)
+    assert len(sanitized) == 3
+    assert "Label" not in sanitized["Label"].values
+    assert "Dst Port" not in sanitized["Dst Port"].values
+
+    # 3. Label typo 'Infilteration' -> 'Infiltration'
+    assert "Infilteration" not in sanitized["Label"].values
+    assert "Infiltration" in sanitized["Label"].values
+
+    # 4. Infinity / Inf coerced to NaN
+    assert np.isnan(sanitized.loc[sanitized["Label"] == "Infiltration", "Flow Duration"].iloc[0])
+    assert np.isnan(sanitized.loc[sanitized["Label"] == "Bot", "Flow Duration"].iloc[0])
+    assert np.isnan(sanitized.loc[sanitized["Label"] == "Infiltration", "Flow Byts/s"].iloc[0])
+
+    # 5. Protocol mapping
+    protos = loader._map_protocol(sanitized)
+    assert list(protos) == ["TCP", "UDP", "ICMP"]
+

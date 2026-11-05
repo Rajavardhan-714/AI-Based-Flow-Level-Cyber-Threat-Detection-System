@@ -266,9 +266,14 @@ class BaseDatasetLoader(ABC):
         total_maj = sum(counts[c] for c in majority_classes)
         quotas: dict[Any, int] = {}
 
+        # If remaining_quota is smaller than len(majority_classes) * 50, scale down min_floor
+        max_floor = 50
+        if remaining_quota < len(majority_classes) * max_floor:
+            max_floor = max(1, remaining_quota // len(majority_classes))
+
         for c in majority_classes:
             raw_quota = int(round(remaining_quota * (counts[c] / total_maj)))
-            min_floor = min(50, int(counts[c]))
+            min_floor = min(max_floor, int(counts[c]))
             quota = max(min_floor, raw_quota)
             quotas[c] = min(quota, int(counts[c]))
 
@@ -278,8 +283,7 @@ class BaseDatasetLoader(ABC):
             # Need to reduce quota from largest classes
             sorted_classes = sorted(majority_classes, key=lambda k: quotas[k], reverse=True)
             for c in sorted_classes:
-                min_floor = min(50, int(counts[c]))
-                can_reduce = quotas[c] - min_floor
+                can_reduce = quotas[c] - 1
                 reduction = min(diff, max(0, can_reduce))
                 quotas[c] -= reduction
                 diff -= reduction
