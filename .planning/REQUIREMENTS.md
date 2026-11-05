@@ -10,13 +10,13 @@
 
 ### Dataset Ingestion & Schema Mapping
 
-- [ ] **XDAT-01**: Implement dataset loaders for UNSW-NB15, CIC-IDS2018, NSL-KDD, and CICIOT2023 with consistent output schema (flow record → feature vector).
-- [ ] **XDAT-02**: Document per-dataset schema (feature names, dtypes, label encoding, known gaps) in `configs/dataset_schemas/`.
+- [x] **XDAT-01**: Implement dataset loaders for UNSW-NB15, CIC-IDS2018, NSL-KDD, and CICIOT2023 with consistent output schema (flow record → feature vector).
+- [x] **XDAT-02**: Document per-dataset schema (feature names, dtypes, label encoding, known gaps) in `configs/dataset_schemas/`.
 
 ### Feature Alignment
 
-- [ ] **ALIGN-01**: Extend the common feature set beyond 11 features by engineering semantic equivalents for TCP flags, IAT statistics, and flow duration metrics where possible across all 4 target datasets.
-- [ ] **ALIGN-02**: Implement a `FeatureAligner` class that maps any supported dataset to the extended common feature space, with explicit handling of unmappable features (NaN or derived proxy).
+- [x] **ALIGN-01**: Extend the common feature set beyond 11 features by engineering semantic equivalents for TCP flags, IAT statistics, and flow duration metrics where possible across all 4 target datasets.
+- [x] **ALIGN-02**: Implement a `FeatureAligner` class that maps any supported dataset to the extended common feature space, with explicit handling of unmappable features (NaN or derived proxy).
 
 ### Fine-Tuned Transfer Learning
 
@@ -55,10 +55,10 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| XDAT-01 | Phase 5 | Pending |
-| XDAT-02 | Phase 5 | Pending |
-| ALIGN-01 | Phase 6 | Pending |
-| ALIGN-02 | Phase 6 | Pending |
+| XDAT-01 | Phase 5 | Complete |
+| XDAT-02 | Phase 5 | Complete |
+| ALIGN-01 | Phase 6 | Complete |
+| ALIGN-02 | Phase 6 | Complete |
 | XFER-01 | Phase 7 | Pending |
 | XFER-02 | Phase 7 | Pending |
 | DA-01 | Phase 8 | Pending |

@@ -21,7 +21,7 @@
 ### 🚧 v1.1 Cross-Dataset Generalization (In Progress)
 
 - [x] **Phase 5: Multi-Dataset Ingestion & Schema Standardization** — Ingest UNSW-NB15, CIC-IDS2018, NSL-KDD, and CICIOT2023 with unified flow record schema and documentation
-- [ ] **Phase 6: Semantic Feature Alignment Engine** — Expand common feature set with semantic equivalents and implement flexible `FeatureAligner`
+- [x] **Phase 6: Semantic Feature Alignment Engine** — Expand common feature set with semantic equivalents and implement flexible `FeatureAligner`
 - [ ] **Phase 7: Fine-Tuned Target Transfer Learning** — Retrain XGBoost and fine-tune UEBA Isolation Forest on target dataset distributions
 - [ ] **Phase 8: Unsupervised & Adversarial Domain Adaptation** — Align CIC-IDS2017 source distributions to target domains via CORAL/MMD and DANN (gradient reversal) without target labels
 - [ ] **Phase 9: Multi-Dataset Generalization Benchmark & Evaluation Synthesis** — Cross-dataset comparative benchmark table, multi-seed runs, and synthesis analysis
@@ -53,12 +53,12 @@ Plans:
   2. A reusable `FeatureAligner` class maps any ingested flow dataset into the expanded shared feature space with deterministic column ordering.
   3. Unmappable features are explicitly handled with documented strategies (imputation or domain-derived proxy calculations) without pipeline failures.
   4. Zero-shot baseline evaluation using the expanded aligned feature set is executable and verified, providing updated zero-shot baseline metrics.
-**Plans**: 3 plans
+**Plans**: 3 plans (all complete)
 
 Plans:
-- [ ] 06-01-PLAN.md — Semantic Feature Taxonomy & Declarative Alignment Specifications
-- [ ] 06-02-PLAN.md — Reusable FeatureAligner Engine & Domain Proxy Derivation
-- [ ] 06-03-PLAN.md — Zero-Shot Cross-Dataset Benchmark & Baseline Comparison
+- [x] 06-01-PLAN.md — Semantic Feature Taxonomy & Declarative Alignment Specifications
+- [x] 06-02-PLAN.md — Reusable FeatureAligner Engine & Domain Proxy Derivation
+- [x] 06-03-PLAN.md — Zero-Shot Cross-Dataset Benchmark & Baseline Comparison
 
 ### Phase 7: Fine-Tuned Target Transfer Learning
 **Goal**: Measure transferability and adaptation limits when supervised and unsupervised models are retrained or fine-tuned directly on target network flows.
