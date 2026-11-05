@@ -53,10 +53,12 @@ Plans:
   2. A reusable `FeatureAligner` class maps any ingested flow dataset into the expanded shared feature space with deterministic column ordering.
   3. Unmappable features are explicitly handled with documented strategies (imputation or domain-derived proxy calculations) without pipeline failures.
   4. Zero-shot baseline evaluation using the expanded aligned feature set is executable and verified, providing updated zero-shot baseline metrics.
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 06-01: TBD (refined during planning)
+- [ ] 06-01-PLAN.md — Semantic Feature Taxonomy & Declarative Alignment Specifications
+- [ ] 06-02-PLAN.md — Reusable FeatureAligner Engine & Domain Proxy Derivation
+- [ ] 06-03-PLAN.md — Zero-Shot Cross-Dataset Benchmark & Baseline Comparison
 
 ### Phase 7: Fine-Tuned Target Transfer Learning
 **Goal**: Measure transferability and adaptation limits when supervised and unsupervised models are retrained or fine-tuned directly on target network flows.
