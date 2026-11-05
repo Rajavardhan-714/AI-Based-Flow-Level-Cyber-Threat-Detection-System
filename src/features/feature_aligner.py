@@ -104,6 +104,26 @@ CIC_IDS2017_ORDERED_FEATURES: list[str] = [
 ]
 
 
+FEATURE_NAME_ALIASES: dict[str, list[str]] = {
+    "Protocol": ["Protocol", "protocol_standard"],
+    "Destination Port": ["Destination Port", "Dst Port"],
+    "Min Packet Length": ["Min Packet Length", "Packet Length Min"],
+    "Packet Length Min": ["Packet Length Min", "Min Packet Length"],
+    "Max Packet Length": ["Max Packet Length", "Packet Length Max"],
+    "Packet Length Max": ["Packet Length Max", "Max Packet Length"],
+    "Average Packet Size": ["Average Packet Size", "Avg Packet Size"],
+    "Avg Packet Size": ["Avg Packet Size", "Average Packet Size"],
+    "Init_Win_bytes_forward": ["Init_Win_bytes_forward", "Init Fwd Win Bytes"],
+    "Init Fwd Win Bytes": ["Init Fwd Win Bytes", "Init_Win_bytes_forward"],
+    "Init_Win_bytes_backward": ["Init_Win_bytes_backward", "Init Bwd Win Bytes"],
+    "Init Bwd Win Bytes": ["Init Bwd Win Bytes", "Init_Win_bytes_backward"],
+    "act_data_pkt_fwd": ["act_data_pkt_fwd", "Fwd Act Data Packets"],
+    "Fwd Act Data Packets": ["Fwd Act Data Packets", "act_data_pkt_fwd"],
+    "min_seg_size_forward": ["min_seg_size_forward", "Fwd Seg Size Min"],
+    "Fwd Seg Size Min": ["Fwd Seg Size Min", "min_seg_size_forward"],
+}
+
+
 class FeatureAligner:
     """
     Transforms arbitrary intrusion flow records into the canonical CIC-IDS2017 feature ontology.
@@ -307,8 +327,17 @@ class FeatureAligner:
         mask_data: dict[str, pd.Series] = {}
 
         for feat in self.reference_columns:
+            # Check for direct mapping or alias
+            rule = None
             if feat in mappings:
                 rule = mappings[feat]
+            else:
+                for alias in FEATURE_NAME_ALIASES.get(feat, []):
+                    if alias in mappings:
+                        rule = mappings[alias]
+                        break
+
+            if rule is not None:
                 tier = rule.get("tier", "unmappable")
 
                 if tier == "direct":
@@ -329,6 +358,12 @@ class FeatureAligner:
                 else:
                     aligned_data[feat] = pd.Series(np.nan, index=idx, dtype=np.float32)
                     mask_data[feat] = pd.Series(False, index=idx, dtype=bool)
+
+            elif feat == "Protocol" and "protocol_standard" in df_copy.columns:
+                proto_map = {"TCP": 6.0, "UDP": 17.0, "ICMP": 1.0}
+                series = df_copy["protocol_standard"].astype(str).map(lambda p: proto_map.get(p.upper(), 0.0)).astype(np.float32)
+                aligned_data[feat] = series
+                mask_data[feat] = pd.Series(True, index=idx, dtype=bool)
             else:
                 aligned_data[feat] = pd.Series(np.nan, index=idx, dtype=np.float32)
                 mask_data[feat] = pd.Series(False, index=idx, dtype=bool)
