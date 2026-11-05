@@ -11,8 +11,8 @@ __pycache__/
 *.so
 
 # Data directories (do not commit data)
-data/
-data/**
+/data/
+/data/**
 
 # Saved models and heavy artifacts
 saved_models/
