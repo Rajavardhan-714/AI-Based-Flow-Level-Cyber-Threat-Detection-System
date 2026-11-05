@@ -20,7 +20,7 @@
 
 ### 🚧 v1.1 Cross-Dataset Generalization (In Progress)
 
-- [ ] **Phase 5: Multi-Dataset Ingestion & Schema Standardization** — Ingest UNSW-NB15, CIC-IDS2018, NSL-KDD, and CICIOT2023 with unified flow record schema and documentation
+- [x] **Phase 5: Multi-Dataset Ingestion & Schema Standardization** — Ingest UNSW-NB15, CIC-IDS2018, NSL-KDD, and CICIOT2023 with unified flow record schema and documentation
 - [ ] **Phase 6: Semantic Feature Alignment Engine** — Expand common feature set with semantic equivalents and implement flexible `FeatureAligner`
 - [ ] **Phase 7: Fine-Tuned Target Transfer Learning** — Retrain XGBoost and fine-tune UEBA Isolation Forest on target dataset distributions
 - [ ] **Phase 8: Unsupervised & Adversarial Domain Adaptation** — Align CIC-IDS2017 source distributions to target domains via CORAL/MMD and DANN (gradient reversal) without target labels
@@ -37,12 +37,12 @@
   2. Each dataset loader emits a unified flow record interface with normalized column typings, binary/multi-class label encodings, and verified benign/attack split counts.
   3. Per-dataset schema configurations and data dictionaries exist in `configs/dataset_schemas/` detailing exact feature sets, dtypes, label mappings, and known feature gaps.
   4. An automated audit script or smoke test runs across all 4 loaders verifying row counts, missing values, and column integrity against schema specifications.
-**Plans**: 3 plans
+**Plans**: 3 plans (all complete)
 
 Plans:
-- [ ] 05-01-PLAN.md — Declarative Dataset Schemas & Synthetic Test Fixtures
-- [ ] 05-02-PLAN.md — Unified Dataset Loaders & Memory-Efficient Streaming Ingestion
-- [ ] 05-03-PLAN.md — Automated Acquisition Scripts & Reproducible Split Audits
+- [x] 05-01-PLAN.md — Declarative Dataset Schemas & Synthetic Test Fixtures
+- [x] 05-02-PLAN.md — Unified Dataset Loaders & Memory-Efficient Streaming Ingestion
+- [x] 05-03-PLAN.md — Automated Acquisition Scripts & Reproducible Split Audits
 
 ### Phase 6: Semantic Feature Alignment Engine
 **Goal**: Establish a unified semantic feature space bridging CIC-IDS2017 features to target datasets with automated mapping and proxy derivation.
