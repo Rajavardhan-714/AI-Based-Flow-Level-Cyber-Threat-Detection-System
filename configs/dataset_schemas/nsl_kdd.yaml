@@ -1,0 +1,274 @@
+# Declarative Schema Contract: NSL-KDD
+# Complies with D-04 and D-06 schema standards for Milestone v1.1.
+
+dataset_name: "NSL-KDD"
+source_identifier: "nsl_kdd"
+description: "NSL-KDD refined connection record dataset produced by the University of New Brunswick to solve redundant record issues present in KDD Cup 99."
+raw_file_format: "text_no_header"
+
+target_metadata:
+  raw_label_column: "class"
+  binary_label_column: null
+  protocol_column: "protocol_type"
+  difficulty_column: "difficulty_level"
+  attack_mapping:
+    normal:
+      binary: 0
+      meta_category: "Benign"
+    apache2:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    back:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    land:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    neptune:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    pod:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    processtable:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    smurf:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    teardrop:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    mailbomb:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    udpstorm:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    ipsweep:
+      binary: 1
+      meta_category: "Recon_Probe"
+    nmap:
+      binary: 1
+      meta_category: "Recon_Probe"
+    portsweep:
+      binary: 1
+      meta_category: "Recon_Probe"
+    satan:
+      binary: 1
+      meta_category: "Recon_Probe"
+    mscan:
+      binary: 1
+      meta_category: "Recon_Probe"
+    saint:
+      binary: 1
+      meta_category: "Recon_Probe"
+    ftp_write:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    guess_passwd:
+      binary: 1
+      meta_category: "Brute_Force"
+    multihop:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    phf:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    spy:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    warezclient:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    warezmaster:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    httptunnel:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    imap:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    named:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    sendmail:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    snmpgetattack:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    snmpguess:
+      binary: 1
+      meta_category: "Brute_Force"
+    xlock:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    xsnoop:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    buffer_overflow:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    loadmodule:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    perl:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    rootkit:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    ps:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    sqlattack:
+      binary: 1
+      meta_category: "Web_Attack"
+    xterm:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    worm:
+      binary: 1
+      meta_category: "Botnet"
+
+features:
+  duration:
+    dtype: "float32"
+    description: "Length of connection in seconds"
+  protocol_type:
+    dtype: "category"
+    description: "Connection protocol type (tcp, udp, icmp)"
+  service:
+    dtype: "category"
+    description: "Network service on destination (e.g. http, telnet, private, etc.)"
+  flag:
+    dtype: "category"
+    description: "Normal or error status of the connection (e.g. SF, S0, REJ, etc.)"
+  src_bytes:
+    dtype: "int32"
+    description: "Number of data bytes from source to destination"
+  dst_bytes:
+    dtype: "int32"
+    description: "Number of data bytes from destination to source"
+  land:
+    dtype: "int32"
+    description: "1 if connection is from/to the same host/port; 0 otherwise"
+  wrong_fragment:
+    dtype: "int32"
+    description: "Number of wrong fragments in connection"
+  urgent:
+    dtype: "int32"
+    description: "Number of urgent packets"
+  hot:
+    dtype: "int32"
+    description: "Number of hot indicators (entering system directory, running programs, etc.)"
+  num_failed_logins:
+    dtype: "int32"
+    description: "Number of failed login attempts"
+  logged_in:
+    dtype: "int32"
+    description: "1 if successfully logged in; 0 otherwise"
+  num_compromised:
+    dtype: "int32"
+    description: "Number of compromised conditions"
+  root_shell:
+    dtype: "int32"
+    description: "1 if root shell is obtained; 0 otherwise"
+  su_attempted:
+    dtype: "int32"
+    description: "1 if su root command attempted; 0 otherwise"
+  num_root:
+    dtype: "int32"
+    description: "Number of root accesses"
+  num_file_creations:
+    dtype: "int32"
+    description: "Number of file creation operations"
+  num_shells:
+    dtype: "int32"
+    description: "Number of shell prompts"
+  num_access_files:
+    dtype: "int32"
+    description: "Number of operations on access control files"
+  num_outbound_cmds:
+    dtype: "int32"
+    description: "Number of outbound commands in an ftp session"
+  is_host_login:
+    dtype: "int32"
+    description: "1 if the login belongs to the host list; 0 otherwise"
+  is_guest_login:
+    dtype: "int32"
+    description: "1 if the login is a guest login; 0 otherwise"
+  count:
+    dtype: "int32"
+    description: "Number of connections to the same host as current connection in past 2 seconds"
+  srv_count:
+    dtype: "int32"
+    description: "Number of connections to the same service as current connection in past 2 seconds"
+  serror_rate:
+    dtype: "float32"
+    description: "Percentage of connections that have SYN errors"
+  srv_serror_rate:
+    dtype: "float32"
+    description: "Percentage of connections that have SYN errors for service"
+  rerror_rate:
+    dtype: "float32"
+    description: "Percentage of connections that have REJ errors"
+  srv_rerror_rate:
+    dtype: "float32"
+    description: "Percentage of connections that have REJ errors for service"
+  same_srv_rate:
+    dtype: "float32"
+    description: "Percentage of connections to the same service"
+  diff_srv_rate:
+    dtype: "float32"
+    description: "Percentage of connections to different services"
+  srv_diff_host_rate:
+    dtype: "float32"
+    description: "Percentage of connections to different hosts for service"
+  dst_host_count:
+    dtype: "int32"
+    description: "Number of connections having the same destination host IP"
+  dst_host_srv_count:
+    dtype: "int32"
+    description: "Number of connections having the same destination host IP and same service"
+  dst_host_same_srv_rate:
+    dtype: "float32"
+    description: "Percentage of connections to same host having same service"
+  dst_host_diff_srv_rate:
+    dtype: "float32"
+    description: "Percentage of connections to same host having different service"
+  dst_host_same_src_port_rate:
+    dtype: "float32"
+    description: "Percentage of connections to same host having same source port"
+  dst_host_srv_diff_host_rate:
+    dtype: "float32"
+    description: "Percentage of connections to same service having different destination hosts"
+  dst_host_serror_rate:
+    dtype: "float32"
+    description: "Percentage of connections to same host having SYN errors"
+  dst_host_srv_serror_rate:
+    dtype: "float32"
+    description: "Percentage of connections to same host having SYN errors for service"
+  dst_host_rerror_rate:
+    dtype: "float32"
+    description: "Percentage of connections to same host having REJ errors"
+  dst_host_srv_rerror_rate:
+    dtype: "float32"
+    description: "Percentage of connections to same host having REJ errors for service"
+  class:
+    dtype: "category"
+    description: "Connection class label (normal or specific attack vector)"
+  difficulty_level:
+    dtype: "int32"
+    description: "Consensus difficulty level score (0-21)"
+
+known_feature_gaps:
+  description: "Legacy KDD connection record features differ significantly from modern NetFlow/IPFIX flow statistics."
+  unmappable_features:
+    - "Bidirectional flow IAT distributions (Flow IAT Mean/Std/Max/Min)"
+    - "Forward and backward packet size variance / packet length statistics"
+    - "TCP window advertisement values (Init Fwd/Bwd Win Bytes)"
+    - "Subflow packet and byte aggregations"
+    - "Active and Idle state timers"

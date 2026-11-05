@@ -103,3 +103,41 @@ def test_unsw_nb15_schema():
     assert set(mock_df.columns) == set(features.keys())
     assert all(cat in attack_map for cat in mock_df["attack_cat"].unique())
     assert set(mock_df["label"].unique()).issubset({0, 1})
+
+
+def test_schema_files_exist():
+    """Verify all 4 target dataset YAML schemas exist and satisfy schema contracts."""
+    expected_schemas = {
+        "unsw_nb15.yaml": {"name": "UNSW-NB15", "features_count": 36, "raw_label": "attack_cat"},
+        "cic_ids2018.yaml": {"name": "CSE-CIC-IDS2018", "features_count": 80, "raw_label": "Label"},
+        "nsl_kdd.yaml": {"name": "NSL-KDD", "features_count": 43, "raw_label": "class"},
+        "ciciot2023.yaml": {"name": "CIC-IoT-2023", "features_count": 47, "raw_label": "label"},
+    }
+
+    for filename, meta in expected_schemas.items():
+        path = SCHEMA_DIR / filename
+        assert path.exists(), f"Expected schema file {filename} not found in {SCHEMA_DIR}"
+
+        with open(path, "r", encoding="utf-8") as f:
+            schema = yaml.safe_load(f)
+
+        assert isinstance(schema, dict), f"{filename} did not parse into a dictionary"
+        assert schema["dataset_name"] == meta["name"]
+        assert len(schema["features"]) == meta["features_count"], (
+            f"{filename} expected {meta['features_count']} features, got {len(schema['features'])}"
+        )
+        assert schema["target_metadata"]["raw_label_column"] == meta["raw_label"], (
+            f"{filename} expected raw_label_column '{meta['raw_label']}', got '{schema['target_metadata']['raw_label_column']}'"
+        )
+
+        attack_map = schema["target_metadata"]["attack_mapping"]
+        assert len(attack_map) > 0, f"{filename} attack_mapping must not be empty"
+
+        for label_name, mapping in attack_map.items():
+            assert "binary" in mapping, f"{filename}: Missing binary mapping for {label_name}"
+            assert mapping["binary"] in (0, 1), f"{filename}: binary mapping for {label_name} must be 0 or 1"
+            assert "meta_category" in mapping, f"{filename}: Missing meta_category for {label_name}"
+            assert mapping["meta_category"] in CANONICAL_META_CATEGORIES, (
+                f"{filename}: meta_category '{mapping['meta_category']}' for {label_name} not in {CANONICAL_META_CATEGORIES}"
+            )
+

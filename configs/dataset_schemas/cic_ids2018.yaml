@@ -1,0 +1,316 @@
+# Declarative Schema Contract: CSE-CIC-IDS2018
+# Complies with D-04 and D-06 schema standards for Milestone v1.1.
+
+dataset_name: "CSE-CIC-IDS2018"
+source_identifier: "cic_ids2018"
+description: "CSE-CIC-IDS2018 collaborative dataset created by the Communications Security Establishment (CSE) and the Canadian Institute for Cybersecurity (CIC) on AWS with realistic user profiles and multi-day network traffic."
+raw_file_format: "csv"
+
+target_metadata:
+  raw_label_column: "Label"
+  binary_label_column: null
+  protocol_column: "Protocol"
+  attack_mapping:
+    Benign:
+      binary: 0
+      meta_category: "Benign"
+    FTP-BruteForce:
+      binary: 1
+      meta_category: "Brute_Force"
+    SSH-Bruteforce:
+      binary: 1
+      meta_category: "Brute_Force"
+    DoS attacks-GoldenEye:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DoS attacks-Slowloris:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DoS attacks-SlowHTTPTest:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DoS attacks-Hulk:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS attacks-LOIC-HTTP:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDOS attack-LOIC-UDP:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDOS attack-HOIC:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    Brute Force -Web:
+      binary: 1
+      meta_category: "Web_Attack"
+    Brute Force -XSS:
+      binary: 1
+      meta_category: "Web_Attack"
+    SQL Injection:
+      binary: 1
+      meta_category: "Web_Attack"
+    Infilteration:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    Infiltration:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    Bot:
+      binary: 1
+      meta_category: "Botnet"
+
+ingestion_quirks:
+  - "Embedded duplicate headers: raw CSV files contain repeated header rows where Label == 'Label' or Protocol == 'Protocol'"
+  - "Label typo: Infiltration is spelled 'Infilteration' in raw records"
+  - "Non-numeric values in Flow Byts/s and Flow Pkts/s: contains 'Infinity' and 'nan' strings when Flow Duration == 0"
+  - "Inconsistent timestamp formats across daily CSV files (dd/MM/yyyy HH:mm:ss vs yyyy-MM-dd HH:mm:ss)"
+
+features:
+  Dst Port:
+    dtype: "int32"
+    description: "Destination port number"
+  Protocol:
+    dtype: "int32"
+    description: "IANA protocol number (6=TCP, 17=UDP, 1=ICMP)"
+  Timestamp:
+    dtype: "object"
+    description: "Timestamp of flow observation"
+  Flow Duration:
+    dtype: "float32"
+    description: "Duration of flow in microseconds"
+  Tot Fwd Pkts:
+    dtype: "int32"
+    description: "Total packets in forward direction"
+  Tot Bwd Pkts:
+    dtype: "int32"
+    description: "Total packets in backward direction"
+  TotLen Fwd Pkts:
+    dtype: "float32"
+    description: "Total bytes in forward direction"
+  TotLen Bwd Pkts:
+    dtype: "float32"
+    description: "Total bytes in backward direction"
+  Fwd Pkt Len Max:
+    dtype: "float32"
+    description: "Maximum packet length in forward direction"
+  Fwd Pkt Len Min:
+    dtype: "float32"
+    description: "Minimum packet length in forward direction"
+  Fwd Pkt Len Mean:
+    dtype: "float32"
+    description: "Mean packet length in forward direction"
+  Fwd Pkt Len Std:
+    dtype: "float32"
+    description: "Standard deviation of packet length in forward direction"
+  Bwd Pkt Len Max:
+    dtype: "float32"
+    description: "Maximum packet length in backward direction"
+  Bwd Pkt Len Min:
+    dtype: "float32"
+    description: "Minimum packet length in backward direction"
+  Bwd Pkt Len Mean:
+    dtype: "float32"
+    description: "Mean packet length in backward direction"
+  Bwd Pkt Len Std:
+    dtype: "float32"
+    description: "Standard deviation of packet length in backward direction"
+  Flow Byts/s:
+    dtype: "float32"
+    description: "Flow byte throughput per second"
+  Flow Pkts/s:
+    dtype: "float32"
+    description: "Flow packet rate per second"
+  Flow IAT Mean:
+    dtype: "float32"
+    description: "Mean inter-arrival time of flow packets"
+  Flow IAT Std:
+    dtype: "float32"
+    description: "Standard deviation of flow inter-arrival times"
+  Flow IAT Max:
+    dtype: "float32"
+    description: "Maximum flow inter-arrival time"
+  Flow IAT Min:
+    dtype: "float32"
+    description: "Minimum flow inter-arrival time"
+  Fwd IAT Tot:
+    dtype: "float32"
+    description: "Total inter-arrival time between forward packets"
+  Fwd IAT Mean:
+    dtype: "float32"
+    description: "Mean inter-arrival time between forward packets"
+  Fwd IAT Std:
+    dtype: "float32"
+    description: "Standard deviation of forward inter-arrival times"
+  Fwd IAT Max:
+    dtype: "float32"
+    description: "Maximum forward inter-arrival time"
+  Fwd IAT Min:
+    dtype: "float32"
+    description: "Minimum forward inter-arrival time"
+  Bwd IAT Tot:
+    dtype: "float32"
+    description: "Total inter-arrival time between backward packets"
+  Bwd IAT Mean:
+    dtype: "float32"
+    description: "Mean inter-arrival time between backward packets"
+  Bwd IAT Std:
+    dtype: "float32"
+    description: "Standard deviation of backward inter-arrival times"
+  Bwd IAT Max:
+    dtype: "float32"
+    description: "Maximum backward inter-arrival time"
+  Bwd IAT Min:
+    dtype: "float32"
+    description: "Minimum backward inter-arrival time"
+  Fwd PSH Flags:
+    dtype: "int32"
+    description: "Number of times PSH flag set in forward direction"
+  Bwd PSH Flags:
+    dtype: "int32"
+    description: "Number of times PSH flag set in backward direction"
+  Fwd URG Flags:
+    dtype: "int32"
+    description: "Number of times URG flag set in forward direction"
+  Bwd URG Flags:
+    dtype: "int32"
+    description: "Number of times URG flag set in backward direction"
+  Fwd Header Len:
+    dtype: "int32"
+    description: "Total bytes used for headers in forward direction"
+  Bwd Header Len:
+    dtype: "int32"
+    description: "Total bytes used for headers in backward direction"
+  Fwd Pkts/s:
+    dtype: "float32"
+    description: "Forward packets per second"
+  Bwd Pkts/s:
+    dtype: "float32"
+    description: "Backward packets per second"
+  Pkt Len Min:
+    dtype: "float32"
+    description: "Minimum packet length of flow"
+  Pkt Len Max:
+    dtype: "float32"
+    description: "Maximum packet length of flow"
+  Pkt Len Mean:
+    dtype: "float32"
+    description: "Mean packet length of flow"
+  Pkt Len Std:
+    dtype: "float32"
+    description: "Standard deviation of flow packet length"
+  Pkt Len Var:
+    dtype: "float32"
+    description: "Variance of flow packet length"
+  FIN Flag Cnt:
+    dtype: "int32"
+    description: "Number of packets with FIN flag"
+  SYN Flag Cnt:
+    dtype: "int32"
+    description: "Number of packets with SYN flag"
+  RST Flag Cnt:
+    dtype: "int32"
+    description: "Number of packets with RST flag"
+  PSH Flag Cnt:
+    dtype: "int32"
+    description: "Number of packets with PSH flag"
+  ACK Flag Cnt:
+    dtype: "int32"
+    description: "Number of packets with ACK flag"
+  URG Flag Cnt:
+    dtype: "int32"
+    description: "Number of packets with URG flag"
+  CWE Flag Count:
+    dtype: "int32"
+    description: "Number of packets with CWE flag"
+  ECE Flag Cnt:
+    dtype: "int32"
+    description: "Number of packets with ECE flag"
+  Down/Up Ratio:
+    dtype: "float32"
+    description: "Download and upload ratio"
+  Pkt Size Avg:
+    dtype: "float32"
+    description: "Average size of packets"
+  Fwd Seg Size Avg:
+    dtype: "float32"
+    description: "Average segment size observed in forward direction"
+  Bwd Seg Size Avg:
+    dtype: "float32"
+    description: "Average segment size observed in backward direction"
+  Fwd Byts/b Avg:
+    dtype: "float32"
+    description: "Average number of bytes in forward bulk rate"
+  Fwd Pkts/b Avg:
+    dtype: "float32"
+    description: "Average number of packets in forward bulk rate"
+  Fwd Blk Rate Avg:
+    dtype: "float32"
+    description: "Average bulk rate in forward direction"
+  Bwd Byts/b Avg:
+    dtype: "float32"
+    description: "Average number of bytes in backward bulk rate"
+  Bwd Pkts/b Avg:
+    dtype: "float32"
+    description: "Average number of packets in backward bulk rate"
+  Bwd Blk Rate Avg:
+    dtype: "float32"
+    description: "Average bulk rate in backward direction"
+  Subflow Fwd Pkts:
+    dtype: "int32"
+    description: "Average packets in subflow in forward direction"
+  Subflow Fwd Byts:
+    dtype: "float32"
+    description: "Average bytes in subflow in forward direction"
+  Subflow Bwd Pkts:
+    dtype: "int32"
+    description: "Average packets in subflow in backward direction"
+  Subflow Bwd Byts:
+    dtype: "float32"
+    description: "Average bytes in subflow in backward direction"
+  Init Fwd Win Byts:
+    dtype: "int32"
+    description: "Initial forward window bytes"
+  Init Bwd Win Byts:
+    dtype: "int32"
+    description: "Initial backward window bytes"
+  Fwd Act Data Pkts:
+    dtype: "int32"
+    description: "Number of packets with at least 1 byte of TCP data payload in forward direction"
+  Fwd Seg Size Min:
+    dtype: "int32"
+    description: "Minimum segment size observed in forward direction"
+  Active Mean:
+    dtype: "float32"
+    description: "Mean time a flow was active before becoming idle"
+  Active Std:
+    dtype: "float32"
+    description: "Standard deviation of flow active times"
+  Active Max:
+    dtype: "float32"
+    description: "Maximum time a flow was active before becoming idle"
+  Active Min:
+    dtype: "float32"
+    description: "Minimum time a flow was active before becoming idle"
+  Idle Mean:
+    dtype: "float32"
+    description: "Mean time a flow was idle before becoming active"
+  Idle Std:
+    dtype: "float32"
+    description: "Standard deviation of flow idle times"
+  Idle Max:
+    dtype: "float32"
+    description: "Maximum time a flow was idle before becoming active"
+  Idle Min:
+    dtype: "float32"
+    description: "Minimum time a flow was idle before becoming active"
+  Label:
+    dtype: "category"
+    description: "Attack class name or Benign"
+
+known_feature_gaps:
+  description: "Feature gaps between CSE-CIC-IDS2018 and connection/packet level features."
+  unmappable_features:
+    - "Service / application protocol string (service is derived from port, not explicitly labeled)"
+    - "Connection state flags (SYN/ACK sequence numbers, connection state machines)"
+    - "Application layer content depth (e.g. trans_depth, response_body_len)"

@@ -1,0 +1,274 @@
+# Declarative Schema Contract: CIC-IoT-2023 (CICIOT2023)
+# Complies with D-04 and D-06 schema standards for Milestone v1.1.
+
+dataset_name: "CIC-IoT-2023"
+source_identifier: "ciciot2023"
+description: "CIC-IoT-2023 benchmark dataset developed by the Canadian Institute for Cybersecurity targeting modern Internet-of-Things topologies, containing 33 IoT attacks across 7 classes and benign network activity."
+raw_file_format: "csv"
+
+target_metadata:
+  raw_label_column: "label"
+  binary_label_column: null
+  protocol_column: "Protocol Type"
+  protocol_indicators:
+    - "TCP"
+    - "UDP"
+    - "ICMP"
+    - "HTTP"
+    - "HTTPS"
+    - "DNS"
+  attack_mapping:
+    BenignTraffic:
+      binary: 0
+      meta_category: "Benign"
+    DDoS-ACK_Fragmentation:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-HTTP_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-ICMP_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-ICMP_Fragmentation:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-PSHACK_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-RSTFINFlood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-SlowLoris:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-SYN_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-SynonymousIP_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-TCP_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-UDP_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DDoS-UDP_Fragmentation:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DoS-HTTP_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DoS-SYN_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DoS-TCP_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    DoS-UDP_Flood:
+      binary: 1
+      meta_category: "DoS_DDoS"
+    Mirai-greeth_flood:
+      binary: 1
+      meta_category: "Botnet"
+    Mirai-greip_flood:
+      binary: 1
+      meta_category: "Botnet"
+    Mirai-udpplain:
+      binary: 1
+      meta_category: "Botnet"
+    Recon-HostDiscovery:
+      binary: 1
+      meta_category: "Recon_Probe"
+    Recon-OSScan:
+      binary: 1
+      meta_category: "Recon_Probe"
+    Recon-PingSweep:
+      binary: 1
+      meta_category: "Recon_Probe"
+    Recon-PortScan:
+      binary: 1
+      meta_category: "Recon_Probe"
+    VulnerabilityScan:
+      binary: 1
+      meta_category: "Recon_Probe"
+    DNS_Spoofing:
+      binary: 1
+      meta_category: "Other_Attack"
+    MITM-ArpSpoofing:
+      binary: 1
+      meta_category: "Other_Attack"
+    Backdoor_Malware:
+      binary: 1
+      meta_category: "Exploit_Infiltration"
+    BrowserHijacking:
+      binary: 1
+      meta_category: "Web_Attack"
+    CommandInjection:
+      binary: 1
+      meta_category: "Web_Attack"
+    SqlInjection:
+      binary: 1
+      meta_category: "Web_Attack"
+    Uploading_Attack:
+      binary: 1
+      meta_category: "Web_Attack"
+    XSS:
+      binary: 1
+      meta_category: "Web_Attack"
+    DictionaryBruteForce:
+      binary: 1
+      meta_category: "Brute_Force"
+
+features:
+  flow_duration:
+    dtype: "float32"
+    description: "Flow duration in seconds"
+  Header_Length:
+    dtype: "float32"
+    description: "Header length in bytes"
+  Protocol Type:
+    dtype: "float32"
+    description: "IANA protocol number"
+  Duration:
+    dtype: "float32"
+    description: "Duration of activity"
+  Rate:
+    dtype: "float32"
+    description: "Packets rate per second"
+  Srate:
+    dtype: "float32"
+    description: "Source to destination packet rate"
+  Drate:
+    dtype: "float32"
+    description: "Destination to source packet rate"
+  fin_flag_number:
+    dtype: "float32"
+    description: "FIN flag indicator or count"
+  syn_flag_number:
+    dtype: "float32"
+    description: "SYN flag indicator or count"
+  rst_flag_number:
+    dtype: "float32"
+    description: "RST flag indicator or count"
+  psh_flag_number:
+    dtype: "float32"
+    description: "PSH flag indicator or count"
+  ack_flag_number:
+    dtype: "float32"
+    description: "ACK flag indicator or count"
+  ece_flag_number:
+    dtype: "float32"
+    description: "ECE flag indicator or count"
+  cwr_flag_number:
+    dtype: "float32"
+    description: "CWR flag indicator or count"
+  ack_count:
+    dtype: "float32"
+    description: "Count of ACK packets"
+  syn_count:
+    dtype: "float32"
+    description: "Count of SYN packets"
+  fin_count:
+    dtype: "float32"
+    description: "Count of FIN packets"
+  urg_count:
+    dtype: "float32"
+    description: "Count of URG packets"
+  rst_count:
+    dtype: "float32"
+    description: "Count of RST packets"
+  HTTP:
+    dtype: "float32"
+    description: "HTTP protocol indicator flag"
+  HTTPS:
+    dtype: "float32"
+    description: "HTTPS protocol indicator flag"
+  DNS:
+    dtype: "float32"
+    description: "DNS protocol indicator flag"
+  Telnet:
+    dtype: "float32"
+    description: "Telnet protocol indicator flag"
+  SMTP:
+    dtype: "float32"
+    description: "SMTP protocol indicator flag"
+  SSH:
+    dtype: "float32"
+    description: "SSH protocol indicator flag"
+  IRC:
+    dtype: "float32"
+    description: "IRC protocol indicator flag"
+  TCP:
+    dtype: "float32"
+    description: "TCP protocol indicator flag"
+  UDP:
+    dtype: "float32"
+    description: "UDP protocol indicator flag"
+  DHCP:
+    dtype: "float32"
+    description: "DHCP protocol indicator flag"
+  ARP:
+    dtype: "float32"
+    description: "ARP protocol indicator flag"
+  ICMP:
+    dtype: "float32"
+    description: "ICMP protocol indicator flag"
+  IPv:
+    dtype: "float32"
+    description: "IP protocol indicator flag"
+  LLC:
+    dtype: "float32"
+    description: "Logical Link Control indicator flag"
+  Tot sum:
+    dtype: "float32"
+    description: "Total sum of packet sizes"
+  Min:
+    dtype: "float32"
+    description: "Minimum packet size"
+  Max:
+    dtype: "float32"
+    description: "Maximum packet size"
+  AVG:
+    dtype: "float32"
+    description: "Average packet size"
+  Std:
+    dtype: "float32"
+    description: "Standard deviation of packet sizes"
+  Tot size:
+    dtype: "float32"
+    description: "Total size of packets observed"
+  IAT:
+    dtype: "float32"
+    description: "Inter-arrival time mean"
+  Number:
+    dtype: "float32"
+    description: "Number of packets"
+  Magnitude:
+    dtype: "float32"
+    description: "Flow magnitude metric"
+  Radius:
+    dtype: "float32"
+    description: "Flow radius metric"
+  Covariance:
+    dtype: "float32"
+    description: "Flow covariance metric"
+  Variance:
+    dtype: "float32"
+    description: "Flow variance metric"
+  Weight:
+    dtype: "float32"
+    description: "Flow weight metric"
+  label:
+    dtype: "category"
+    description: "IoT attack vector or BenignTraffic"
+
+known_feature_gaps:
+  description: "CICIOT2023 aggregates flow metrics over fixed time windows with IoT-specific flag profiles."
+  unmappable_features:
+    - "Directional forward vs backward packet counts (Tot Fwd Pkts, Tot Bwd Pkts)"
+    - "Directional forward vs backward byte counts (TotLen Fwd Pkts, TotLen Bwd Pkts)"
+    - "TCP initial window advertisement sizes (Init Fwd Win Byts, Init Bwd Win Byts)"
+    - "Directional IAT metrics (Fwd IAT Mean/Max/Min, Bwd IAT Mean/Max/Min)"
+    - "Subflow level packet and byte aggregations"
