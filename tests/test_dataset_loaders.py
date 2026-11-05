@@ -262,3 +262,114 @@ def test_cic2018_chunk_sanitization():
     protos = loader._map_protocol(sanitized)
     assert list(protos) == ["TCP", "UDP", "ICMP"]
 
+
+def test_nsl_kdd_loader_mock_and_metadata():
+    """Verify NSLKDDLoader loads mock data, preserves 43 columns, and attaches 5 metadata columns."""
+    from src.data.loaders.nsl_kdd import NSLKDDLoader
+
+    loader = NSLKDDLoader(config_path=SCHEMA_DIR / "nsl_kdd.yaml", mock_fallback=True)
+    df = loader.load(sample_n=100)
+
+    assert len(df) == 100
+    for meta_col in STANDARD_METADATA_COLUMNS:
+        assert meta_col in df.columns, f"Missing metadata column: {meta_col}"
+
+    assert df["source_dataset"].iloc[0] == "nsl_kdd"
+    assert set(df["protocol_standard"].unique()).issubset(set(STANDARD_PROTOCOLS))
+    assert set(df["label_multiclass"].unique()).issubset(set(STANDARD_META_CATEGORIES))
+    assert set(df["label_binary"].unique()).issubset({0, 1})
+
+    # Check key NSL-KDD features
+    for col in ["duration", "protocol_type", "service", "flag", "src_bytes", "class", "difficulty_level"]:
+        assert col in df.columns
+
+
+def test_nsl_kdd_loader_headerless_file_reading(tmp_path):
+    """Verify NSLKDDLoader reads real headerless text files with schema column names assigned."""
+    from src.data.loaders.nsl_kdd import NSLKDDLoader
+    from tests.fixtures.synthetic_datasets import save_mock_dataset_to_disk
+
+    # Save mock NSL-KDD headerless files into tmp_path
+    save_mock_dataset_to_disk("nsl_kdd", target_dir=tmp_path, n_rows=60, seed=123)
+
+    loader = NSLKDDLoader(data_dir=tmp_path, config_path=SCHEMA_DIR / "nsl_kdd.yaml", mock_fallback=False)
+    raw_df = loader.load_raw()
+
+    # Verify column count and names from schema
+    assert len(raw_df.columns) == 43
+    assert "class" in raw_df.columns
+    assert "difficulty_level" in raw_df.columns
+    assert len(raw_df) == 90  # 60 train + 30 test
+
+
+def test_ciciot2023_loader_mock_and_metadata():
+    """Verify CICIOT2023Loader loads mock data, preserves 47 columns, and attaches 5 metadata columns."""
+    from src.data.loaders.ciciot2023 import CICIOT2023Loader
+
+    loader = CICIOT2023Loader(config_path=SCHEMA_DIR / "ciciot2023.yaml", mock_fallback=True)
+    df = loader.load(sample_n=150)
+
+    assert len(df) == 150
+    for meta_col in STANDARD_METADATA_COLUMNS:
+        assert meta_col in df.columns
+
+    assert df["source_dataset"].iloc[0] == "ciciot2023"
+    assert set(df["protocol_standard"].unique()).issubset(set(STANDARD_PROTOCOLS))
+    assert set(df["label_multiclass"].unique()).issubset(set(STANDARD_META_CATEGORIES))
+    assert set(df["label_binary"].unique()).issubset({0, 1})
+
+    # Check key CICIOT2023 IoT features
+    for col in ["flow_duration", "Header_Length", "Protocol Type", "Duration", "Rate", "label", "TCP", "UDP", "ICMP"]:
+        assert col in df.columns
+
+
+def test_ciciot2023_protocol_mapping():
+    """Verify CICIOT2023Loader protocol normalization from Protocol Type and binary flags."""
+    from src.data.loaders.ciciot2023 import CICIOT2023Loader
+
+    loader = CICIOT2023Loader(config_path=SCHEMA_DIR / "ciciot2023.yaml")
+
+    sample_df = pd.DataFrame({
+        "Protocol Type": [6.0, 17.0, 1.0, 0.0, 0.0, 0.0],
+        "TCP": [0.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+        "UDP": [0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+        "ICMP": [0.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+        "label": ["BenignTraffic"] * 6,
+    })
+
+    protos = loader._map_protocol(sample_df)
+    assert list(protos) == ["TCP", "UDP", "ICMP", "TCP", "UDP", "ICMP"]
+
+
+def test_all_four_loaders_contract_conformance():
+    """Verify all 4 concrete loaders conform to identical 5-column metadata contract."""
+    from src.data.loaders.unsw_nb15 import UNSWNB15Loader
+    from src.data.loaders.cic_ids2018 import CICIDS2018Loader
+    from src.data.loaders.nsl_kdd import NSLKDDLoader
+    from src.data.loaders.ciciot2023 import CICIOT2023Loader
+
+    loaders = [
+        UNSWNB15Loader(config_path=SCHEMA_DIR / "unsw_nb15.yaml", mock_fallback=True),
+        CICIDS2018Loader(config_path=SCHEMA_DIR / "cic_ids2018.yaml", mock_fallback=True),
+        NSLKDDLoader(config_path=SCHEMA_DIR / "nsl_kdd.yaml", mock_fallback=True),
+        CICIOT2023Loader(config_path=SCHEMA_DIR / "ciciot2023.yaml", mock_fallback=True),
+    ]
+
+    expected_datasets = ["unsw_nb15", "cic_ids2018", "nsl_kdd", "ciciot2023"]
+
+    for loader, expected_source in zip(loaders, expected_datasets):
+        df = loader.load(sample_n=100)
+        assert len(df) == 100, f"{expected_source} returned {len(df)} rows, expected 100"
+
+        # 5 metadata columns
+        for col in STANDARD_METADATA_COLUMNS:
+            assert col in df.columns, f"{expected_source} missing {col}"
+
+        assert df["source_dataset"].iloc[0] == expected_source
+        assert df["label_binary"].dtype == np.int8
+        assert isinstance(df["label_multiclass"].dtype, pd.CategoricalDtype)
+        assert isinstance(df["protocol_standard"].dtype, pd.CategoricalDtype)
+        assert set(df["protocol_standard"].dropna().unique()).issubset(set(STANDARD_PROTOCOLS))
+        assert set(df["label_multiclass"].dropna().unique()).issubset(set(STANDARD_META_CATEGORIES))
+
+
