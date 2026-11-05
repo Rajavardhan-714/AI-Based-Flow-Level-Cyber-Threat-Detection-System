@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThreatRadar — Cupertino Cyber Glass Dashboard</title>
+  <style>
+    /* -------------------------------------------------------------
+       APPLE SYSTEM DESIGN TOKENS & TYPOGRAPHY
+       ------------------------------------------------------------- */
+    :root {
+      --canvas-bg: #07080c;
+      --surface-acrylic: rgba(26, 32, 44, 0.60);
+      --surface-acrylic-hover: rgba(36, 44, 60, 0.78);
+      --surface-acrylic-active: rgba(45, 55, 75, 0.90);
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-specular: rgba(255, 255, 255, 0.18);
+      --text-primary: rgba(255, 255, 255, 0.94);
+      --text-secondary: rgba(255, 255, 255, 0.62);
+      --text-tertiary: rgba(255, 255, 255, 0.40);
+      --apple-blue: #0A84FF;
+      --apple-red: #FF453A;
+      --apple-orange: #FF9F0A;
+      --apple-green: #30D158;
+      --apple-purple: #BF5AF2;
+      --apple-teal: #64D2FF;
+      --apple-yellow: #FFD60A;
+      --spring-physics: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--canvas-bg);
+      background-image: 
+        radial-gradient(at 10% 20%, rgba(10, 132, 255, 0.08) 0px, transparent 40%),
+        radial-gradient(at 90% 10%, rgba(191, 90, 242, 0.06) 0px, transparent 35%),
+        radial-gradient(at 50% 90%, rgba(255, 69, 58, 0.05) 0px, transparent 40%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif;
+      min-height: 100vh;
+      padding: 24px;
+      line-height: 1.45;
+    }
+
+    /* Container */
+    .app-viewport {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* -------------------------------------------------------------
+       APPLE GLASS CHROME NAVIGATION
+       ------------------------------------------------------------- */
+    .apple-nav {
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      border-radius: 20px;
+      background: var(--surface-acrylic);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: inset 0 1px 0 var(--border-specular), 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-symbol {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0A84FF, #5E5CE6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(10, 132, 255, 0.4);
+    }
+
+    .brand-symbol svg {
+      width: 20px;
+      height: 20px;
+      fill: #ffffff;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    /* Segmented Dataset Switcher */
+    .segmented-control {
+      display: flex;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      gap: 4px;
+    }
+
+    .segment-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.22s var(--spring-physics);
+      letter-spacing: -0.01em;
+    }
+
+    .segment-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .segment-tab.active {
+      background: var(--surface-acrylic-active);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 var(--border-specular), 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .segment-tab:active {
+      transform: scale(0.96);
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(48, 209, 88, 0.14);
+      border: 1px solid rgba(48, 209, 88, 0.3);
+      color: var(--apple-green);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--apple-green);
+      box-shadow: 0 0 10px var(--apple-green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    /* -------------------------------------------------------------
+       METRIC HUD CARDS (4-UP)
+       ------------------------------------------------------------- */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .glass-card {
+      background: var(--surface-acrylic);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: inset 0 1px 0 var(--border-specular), 0 8px 24px rgba(0, 0, 0, 0.28);
+      border-radius: 20px;
+      padding: 22px;
+      transition: transform 0.24s var(--spring-physics), background 0.24s ease, border-color 0.24s ease;
+      cursor: default;
+    }
+
+    .glass-card:hover {
+      background: var(--surface-acrylic-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+      transform: translateY(-3px);
+    }
+
+    .glass-card:active {
+      transform: scale(0.985);
+    }
+
+    .card-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .card-metric {
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .pill-red { background: rgba(255, 69, 58, 0.15); color: var(--apple-red); }
+    .pill-orange { background: rgba(255, 159, 10, 0.15); color: var(--apple-orange); }
+    .pill-blue { background: rgba(10, 132, 255, 0.15); color: var(--apple-blue); }
+    .pill-green { background: rgba(48, 209, 88, 0.15); color: var(--apple-green); }
+
+    /* -------------------------------------------------------------
+       TELEMETRY CHARTS SECTION
+       ------------------------------------------------------------- */
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr;
+      gap: 16px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 320px;
+      margin-top: 14px;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Meta Category Pill Grid */
+    .category-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .category-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .category-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .category-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .category-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .category-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .category-count {
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    /* -------------------------------------------------------------
+       INCIDENT TABLE & SHAP DECOMPOSITION
+       ------------------------------------------------------------- */
+    .incidents-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    .table-wrapper {
+      margin-top: 14px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+    }
+
+    th {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+      padding: 8px 14px;
+      text-align: left;
+    }
+
+    td {
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      background: rgba(0, 0, 0, 0.22);
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr td:first-child {
+      border-left: 1px solid var(--border-hairline);
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--apple-blue);
+    }
+
+    tr td:last-child {
+      border-right: 1px solid var(--border-hairline);
+      border-top-right-radius: 10px;
+      border-bottom-right-radius: 10px;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+    }
+
+    /* SHAP Feature Bars */
+    .shap-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .shap-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .shap-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .shap-bar-bg {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .shap-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.6s var(--spring-physics);
+    }
+
+    /* Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .metric-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-layout, .incidents-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-viewport">
+  
+  <!-- Apple Top Glass Navbar -->
+  <header class="apple-nav">
+    <div class="brand-cluster">
+      <div class="brand-symbol">
+        <svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V13H5V8.26l7-3.89v8.62z"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">ThreatRadar Pro</div>
+        <div class="brand-subtitle">Cupertino Cyber Glass Telemetry · Milestone v1.1</div>
+      </div>
+    </div>
+
+    <!-- Multi-Dataset Segmented Picker -->
+    <div class="segmented-control" id="datasetTabs">
+      <button class="segment-tab active" onclick="switchDataset('unsw_nb15')">UNSW-NB15</button>
+      <button class="segment-tab" onclick="switchDataset('cic_ids2018')">CIC-IDS2018</button>
+      <button class="segment-tab" onclick="switchDataset('nsl_kdd')">NSL-KDD</button>
+      <button class="segment-tab" onclick="switchDataset('ciciot2023')">CIC-IoT-2023</button>
+    </div>
+
+    <div class="nav-status">
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        Hybrid Fused
+      </div>
+    </div>
+  </header>
+
+  <!-- 4-Up Metric HUD -->
+  <section class="metric-grid">
+    <div class="glass-card">
+      <div class="card-label">
+        <span>Critical Invasions</span>
+        <span style="color: var(--apple-red);">● Live</span>
+      </div>
+      <div class="card-metric" id="metric-critical">14</div>
+      <div class="card-pill pill-red">􀇿 Risk ≥ 0.75 (Priority 1)</div>
+    </div>
+
+    <div class="glass-card">
+      <div class="card-label">
+        <span>Elevated Anomalies</span>
+        <span style="color: var(--apple-orange);">● Watch</span>
+      </div>
+      <div class="card-metric" id="metric-elevated">42</div>
+      <div class="card-pill pill-orange">􀇾 0.45 – 0.75 Range</div>
+    </div>
+
+    <div class="glass-card">
+      <div class="card-label">
+        <span>Fused Risk Index</span>
+        <span style="color: var(--apple-blue);">● Bayesian</span>
+      </div>
+      <div class="card-metric" id="metric-fused">0.184</div>
+      <div class="card-pill pill-blue">􀁞 35% UEBA / 65% XGB</div>
+    </div>
+
+    <div class="glass-card">
+      <div class="card-label">
+        <span>Clean Traffic Integrity</span>
+        <span style="color: var(--apple-green);">● Nominal</span>
+      </div>
+      <div class="card-metric" id="metric-clean">91.2%</div>
+      <div class="card-pill pill-green">􀅴 500 Audited Flows</div>
+    </div>
+  </section>
+
+  <!-- Dual-Pane Telemetry -->
+  <section class="dashboard-layout">
+    <!-- Live Flow Risk Spectrum -->
+    <div class="glass-card">
+      <div class="card-label">
+        <span>Flow Risk Spectrum Over Time</span>
+        <span id="activeDatasetTag" style="color: var(--apple-blue);">Dataset: UNSW-NB15</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="spectrumChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Threat Meta-Category Breakdown -->
+    <div class="glass-card">
+      <div class="card-label">
+        <span>Canonical 8-Class Distribution</span>
+        <span>Decision D-06</span>
+      </div>
+      <div class="category-grid" id="categoryGrid">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Incident Queue & SHAP Explainer -->
+  <section class="incidents-layout">
+    <!-- Incident Queue -->
+    <div class="glass-card">
+      <div class="card-label">
+        <span>High-Confidence Intrusion Queue</span>
+        <span>Select Row to Explain</span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Flow ID</th>
+              <th>Protocol</th>
+              <th>Meta Category</th>
+              <th>UEBA Risk</th>
+              <th>XGB Risk</th>
+              <th>Fused</th>
+            </tr>
+          </thead>
+          <tbody id="incidentsBody">
+            <!-- Rendered dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SHAP Attribution -->
+    <div class="glass-card">
+      <div class="card-label">
+        <span>SHAP Feature Attribution Vector</span>
+        <span id="shapFlowTarget" style="color: var(--apple-blue);">FLW-UNS-00014</span>
+      </div>
+      <div class="shap-container" id="shapBars">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Chart.js CDN for smooth canvas rendering -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  // Dataset definitions aligning with Phase 5
+  const DATASET_TELEMETRY = {
+    unsw_nb15: {
+      tag: "UNSW-NB15 (Flow Parquet)",
+      critical: 14,
+      elevated: 42,
+      fused: "0.184",
+      clean: "91.2%",
+      categories: [
+        { name: "Benign", count: 412, color: "#30D158" },
+        { name: "DoS_DDoS", count: 32, color: "#FF453A" },
+        { name: "Recon_Probe", count: 18, color: "#FF9F0A" },
+        { name: "Brute_Force", count: 14, color: "#BF5AF2" },
+        { name: "Exploit_Infil", count: 12, color: "#64D2FF" },
+        { name: "Botnet", count: 7, color: "#FFD60A" },
+        { name: "Web_Attack", count: 3, color: "#FF375F" },
+        { name: "Other_Attack", count: 2, color: "#8E8E93" }
+      ],
+      incidents: [
+        { id: "FLW-UNS-00014", proto: "TCP", cat: "DoS_DDoS", ueba: "0.892", xgb: "0.941", fused: "0.924" },
+        { id: "FLW-UNS-00038", proto: "TCP", cat: "Exploit_Infil", ueba: "0.781", xgb: "0.912", fused: "0.866" },
+        { id: "FLW-UNS-00109", proto: "UDP", cat: "Recon_Probe", ueba: "0.642", xgb: "0.840", fused: "0.771" },
+        { id: "FLW-UNS-00155", proto: "TCP", cat: "Brute_Force", ueba: "0.810", xgb: "0.725", fused: "0.755" },
+        { id: "FLW-UNS-00219", proto: "TCP", cat: "Botnet", ueba: "0.710", xgb: "0.690", fused: "0.697" }
+      ],
+      shap: [
+        { feat: "stcpb (Source TCP Base)", val: 0.88, color: "#FF453A" },
+        { feat: "sload (Source Bits/Sec)", val: 0.74, color: "#FF453A" },
+        { feat: "rate (Packet Transfer Rate)", val: 0.61, color: "#FF9F0A" },
+        { feat: "dur (Flow Duration)", val: -0.32, color: "#30D158" },
+        { feat: "tcprtt (TCP Round Trip)", val: 0.45, color: "#0A84FF" },
+        { feat: "synack (SYN to SYN-ACK)", val: 0.38, color: "#0A84FF" }
+      ]
+    },
+    cic_ids2018: {
+      tag: "CSE-CIC-IDS2018 (AWS Open Data)",
+      critical: 28,
+      elevated: 56,
+      fused: "0.245",
+      clean: "84.3%",
+      categories: [
+        { name: "Benign", count: 380, color: "#30D158" },
+        { name: "DoS_DDoS", count: 64, color: "#FF453A" },
+        { name: "Brute_Force", count: 24, color: "#BF5AF2" },
+        { name: "Botnet", count: 16, color: "#FFD60A" },
+        { name: "Exploit_Infil", count: 8, color: "#64D2FF" },
+        { name: "Web_Attack", count: 5, color: "#FF375F" },
+        { name: "Recon_Probe", count: 3, color: "#FF9F0A" }
+      ],
+      incidents: [
+        { id: "FLW-C18-00042", proto: "TCP", cat: "DoS_DDoS", ueba: "0.950", xgb: "0.985", fused: "0.973" },
+        { id: "FLW-C18-00088", proto: "TCP", cat: "Brute_Force", ueba: "0.820", xgb: "0.910", fused: "0.878" },
+        { id: "FLW-C18-00124", proto: "TCP", cat: "Botnet", ueba: "0.770", xgb: "0.860", fused: "0.828" }
+      ],
+      shap: [
+        { feat: "Fwd Pkts/s", val: 0.92, color: "#FF453A" },
+        { feat: "Flow Duration", val: 0.81, color: "#FF453A" },
+        { feat: "Init Fwd Win Byts", val: 0.54, color: "#FF9F0A" },
+        { feat: "TotLen Fwd Pkts", val: 0.42, color: "#0A84FF" }
+      ]
+    },
+    nsl_kdd: {
+      tag: "NSL-KDD (Connection Records)",
+      critical: 19,
+      elevated: 34,
+      fused: "0.210",
+      clean: "88.0%",
+      categories: [
+        { name: "Benign", count: 420, color: "#30D158" },
+        { name: "DoS_DDoS", count: 45, color: "#FF453A" },
+        { name: "Recon_Probe", count: 20, color: "#FF9F0A" },
+        { name: "Brute_Force", count: 10, color: "#BF5AF2" },
+        { name: "Exploit_Infil", count: 5, color: "#64D2FF" }
+      ],
+      incidents: [
+        { id: "FLW-KDD-00008", proto: "ICMP", cat: "DoS_DDoS", ueba: "0.920", xgb: "0.960", fused: "0.946" },
+        { id: "FLW-KDD-00031", proto: "TCP", cat: "Recon_Probe", ueba: "0.780", xgb: "0.820", fused: "0.806" }
+      ],
+      shap: [
+        { feat: "count (Same Host 2s)", val: 0.95, color: "#FF453A" },
+        { feat: "serror_rate", val: 0.78, color: "#FF453A" },
+        { feat: "dst_bytes", val: -0.40, color: "#30D158" }
+      ]
+    },
+    ciciot2023: {
+      tag: "CIC-IoT-2023 (IoT Perimeter)",
+      critical: 35,
+      elevated: 60,
+      fused: "0.290",
+      clean: "81.0%",
+      categories: [
+        { name: "Benign", count: 350, color: "#30D158" },
+        { name: "DoS_DDoS", count: 90, color: "#FF453A" },
+        { name: "Recon_Probe", count: 32, color: "#FF9F0A" },
+        { name: "Botnet", count: 28, color: "#FFD60A" }
+      ],
+      incidents: [
+        { id: "FLW-IOT-00002", proto: "UDP", cat: "DoS_DDoS", ueba: "0.980", xgb: "0.990", fused: "0.986" },
+        { id: "FLW-IOT-00045", proto: "TCP", cat: "Botnet", ueba: "0.840", xgb: "0.890", fused: "0.872" }
+      ],
+      shap: [
+        { feat: "Rate (Flow Packet Rate)", val: 0.96, color: "#FF453A" },
+        { feat: "syn_flag_number", val: 0.72, color: "#FF453A" },
+        { feat: "Duration", val: 0.58, color: "#FF9F0A" }
+      ]
+    }
+  };
+
+  let spectrumChartInstance = null;
+
+  function initSpectrumChart() {
+    const ctx = document.getElementById('spectrumChart').getContext('2d');
+    const points = 45;
+    const labels = Array.from({ length: points }, (_, i) => `+${i * 2}s`);
+    const data = Array.from({ length: points }, () => (Math.random() * 0.35 + 0.05).toFixed(3));
+    
+    // Inject alert spikes
+    data[12] = 0.92;
+    data[28] = 0.86;
+    data[39] = 0.78;
+
+    spectrumChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Fused Risk',
+          data: data,
+          borderColor: '#0A84FF',
+          borderWidth: 2.2,
+          pointRadius: 0,
+          pointHoverRadius: 6,
+          pointHoverBackgroundColor: '#0A84FF',
+          pointHoverBorderColor: '#ffffff',
+          fill: true,
+          backgroundColor: (context) => {
+            const chart = context.chart;
+            const {ctx, chartArea} = chart;
+            if (!chartArea) return null;
+            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+            gradient.addColorStop(0, 'rgba(10, 132, 255, 0.28)');
+            gradient.addColorStop(1, 'rgba(10, 132, 255, 0.00)');
+            return gradient;
+          },
+          tension: 0.35
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(22, 27, 34, 0.90)',
+            titleColor: '#ffffff',
+            bodyColor: '#0A84FF',
+            borderColor: 'rgba(255, 255, 255, 0.1)',
+            borderWidth: 1,
+            padding: 10,
+            displayColors: false,
+            callbacks: {
+              label: (item) => `Fused Risk: ${item.formattedValue}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(255, 255, 255, 0.04)' },
+            ticks: { color: 'rgba(255, 255, 255, 0.4)', font: { size: 10 } }
+          },
+          y: {
+            min: 0,
+            max: 1.0,
+            grid: { color: 'rgba(255, 255, 255, 0.04)' },
+            ticks: { color: 'rgba(255, 255, 255, 0.4)', font: { size: 10 } }
+          }
+        }
+      }
+    });
+  }
+
+  function renderDatasetUI(key) {
+    const data = DATASET_TELEMETRY[key];
+    document.getElementById('activeDatasetTag').textContent = `Dataset: ${data.tag}`;
+    document.getElementById('metric-critical').textContent = data.critical;
+    document.getElementById('metric-elevated').textContent = data.elevated;
+    document.getElementById('metric-fused').textContent = data.fused;
+    document.getElementById('metric-clean').textContent = data.clean;
+
+    // Render Categories
+    const catGrid = document.getElementById('categoryGrid');
+    catGrid.innerHTML = '';
+    data.categories.forEach(c => {
+      const item = document.createElement('div');
+      item.className = 'category-item';
+      item.innerHTML = `
+        <div class="category-left">
+          <div class="category-indicator" style="background: ${c.color};"></div>
+          <div class="category-name">${c.name}</div>
+        </div>
+        <div class="category-count">${c.count}</div>
+      `;
+      catGrid.appendChild(item);
+    });
+
+    // Render Incidents
+    const incBody = document.getElementById('incidentsBody');
+    incBody.innerHTML = '';
+    data.incidents.forEach((inc, idx) => {
+      const row = document.createElement('tr');
+      row.onclick = () => selectIncident(inc.id, data.shap);
+      row.innerHTML = `
+        <td>${inc.id}</td>
+        <td><span style="padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.06); font-size: 0.75rem;">${inc.proto}</span></td>
+        <td>${inc.cat}</td>
+        <td>${inc.ueba}</td>
+        <td>${inc.xgb}</td>
+        <td style="color: ${parseFloat(inc.fused) > 0.8 ? 'var(--apple-red)' : 'var(--apple-orange)'}; font-weight: 700;">${inc.fused}</td>
+      `;
+      incBody.appendChild(row);
+    });
+
+    // Render SHAP
+    renderSHAP(data.incidents[0].id, data.shap);
+  }
+
+  function renderSHAP(flowId, shapList) {
+    document.getElementById('shapFlowTarget').textContent = flowId;
+    const shapContainer = document.getElementById('shapBars');
+    shapContainer.innerHTML = '';
+    shapList.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'shap-row';
+      const widthPct = Math.min(100, Math.abs(item.val) * 100);
+      row.innerHTML = `
+        <div class="shap-label">
+          <span>${item.feat}</span>
+          <span>${item.val > 0 ? '+' : ''}${item.val.toFixed(2)}</span>
+        </div>
+        <div class="shap-bar-bg">
+          <div class="shap-bar-fill" style="width: ${widthPct}%; background: ${item.color};"></div>
+        </div>
+      `;
+      shapContainer.appendChild(row);
+    });
+  }
+
+  function selectIncident(flowId, shapList) {
+    renderSHAP(flowId, shapList);
+  }
+
+  function switchDataset(key) {
+    document.querySelectorAll('.segment-tab').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    renderDatasetUI(key);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initSpectrumChart();
+    renderDatasetUI('unsw_nb15');
+  });
+</script>
+</body>
+</html>
