@@ -69,10 +69,12 @@ Plans:
   2. UEBA Isolation Forest anomaly detectors fine-tune exclusively on benign target network flows for each target dataset.
   3. Benign vs. malicious anomaly score distributions are generated and verified for each target environment, confirming separation quality.
   4. Calibrated risk fusion models combine target-fine-tuned XGBoost and Isolation Forest scores to establish supervised upper-bound transfer benchmarks.
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 07-01: TBD (refined during planning)
+- [ ] 07-01-PLAN.md — Supervised Target Retraining & Warm-Start Booster Continuation
+- [ ] 07-02-PLAN.md — Benign-Only UEBA Behavioral Anomaly Adaptation & Quantile Re-Calibration
+- [ ] 07-03-PLAN.md — Multi-Seed Transfer Benchmark, Negative Transfer Analysis & Reporting
 
 ### Phase 8: Unsupervised & Adversarial Domain Adaptation
 **Goal**: Adapt CIC-IDS2017 source models to unlabeled target network domains using statistical distribution alignment (CORAL/MMD) and adversarial domain adaptation (DANN).
@@ -111,8 +113,8 @@ Plans:
 | 2. Hybrid Detection Engine | v1.0 | 0/0 | Complete | 2026-11-03 |
 | 3. Multi-Seed Statistical Ablations | v1.0 | 2/2 | Complete | 2026-11-03 |
 | 4. Cross-Dataset & Evasion Stress-Testing | v1.0 | 2/2 | Complete | 2026-11-03 |
-| 5. Multi-Dataset Ingestion & Schema Standardization | v1.1 | 0/3 | Ready to execute | - |
-| 6. Semantic Feature Alignment Engine | v1.1 | 0/0 | Not started | - |
-| 7. Fine-Tuned Target Transfer Learning | v1.1 | 0/0 | Not started | - |
+| 5. Multi-Dataset Ingestion & Schema Standardization | v1.1 | 3/3 | Complete | 2026-11-04 |
+| 6. Semantic Feature Alignment Engine | v1.1 | 3/3 | Complete | 2026-11-05 |
+| 7. Fine-Tuned Target Transfer Learning | v1.1 | 0/3 | Ready to execute | - |
 | 8. Unsupervised Domain Adaptation | v1.1 | 0/0 | Not started | - |
 | 9. Multi-Dataset Benchmark & Synthesis | v1.1 | 0/0 | Not started | - |
