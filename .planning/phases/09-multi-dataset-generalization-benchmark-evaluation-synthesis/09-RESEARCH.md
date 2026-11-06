@@ -418,7 +418,7 @@ def extract_dataset_rankings(dataset_key: str, dataset_records: dict[str, Any]) 
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **How should `--live` mode handle execution runtime if full datasets are loaded?**
    - *What we know:* Running multi-seed full DANN training across all 4 datasets on CPU takes several minutes.
