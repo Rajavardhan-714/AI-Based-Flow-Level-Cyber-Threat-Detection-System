@@ -86,10 +86,12 @@ Plans:
   3. Source CIC-IDS2017 representations are transformed to align with each target dataset's distribution in the common feature space.
   4. Domain-adapted classifiers achieve zero-shot attack detection on target datasets with measurable improvement over the raw unadapted baseline ($F_1 > 0.0056$).
   5. Feature distribution discrepancy before and after alignment is quantified using statistical divergence metrics (e.g., Frobenious norm of covariance difference or MMD distance).
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 08-01: TBD (refined during planning)
+- [ ] 08-01-PLAN.md — Statistical Domain Adaptation with Analytical CORAL & Multi-Scale MMD
+- [ ] 08-02-PLAN.md — Adversarial Domain Adaptation with PyTorch DANN & Gradient Reversal Layer
+- [ ] 08-03-PLAN.md — Multi-Seed Domain Adaptation Benchmark, Divergence Reduction & Reporting
 
 ### Phase 9: Multi-Dataset Generalization Benchmark & Evaluation Synthesis
 **Goal**: Synthesize empirical results into a multi-dataset generalization benchmark across alignment, transfer, and adaptation approaches.
@@ -116,5 +118,5 @@ Plans:
 | 5. Multi-Dataset Ingestion & Schema Standardization | v1.1 | 3/3 | Complete | 2026-11-04 |
 | 6. Semantic Feature Alignment Engine | v1.1 | 3/3 | Complete | 2026-11-05 |
 | 7. Fine-Tuned Target Transfer Learning | v1.1 | 3/3 | Complete | 2026-11-06 |
-| 8. Unsupervised Domain Adaptation | v1.1 | 0/0 | Ready to plan | - |
+| 8. Unsupervised Domain Adaptation | v1.1 | 0/3 | Ready to execute | - |
 | 9. Multi-Dataset Benchmark & Synthesis | v1.1 | 0/0 | Not started | - |
