@@ -20,8 +20,8 @@
 
 ### Fine-Tuned Transfer Learning
 
-- [ ] **XFER-01**: Retrain XGBoost on labeled data from each target dataset (using the extended aligned feature set) and evaluate on a held-out test split of that dataset.
-- [ ] **XFER-02**: Fine-tune the UEBA Isolation Forest on benign-only flows from each target dataset and evaluate anomaly score distributions.
+- [x] **XFER-01**: Retrain XGBoost on labeled data from each target dataset (using the extended aligned feature set) and evaluate on a held-out test split of that dataset.
+- [x] **XFER-02**: Fine-tune the UEBA Isolation Forest on benign-only flows from each target dataset and evaluate anomaly score distributions.
 
 ### Unsupervised & Adversarial Domain Adaptation
 

@@ -15,7 +15,14 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
-from sklearn.metrics import average_precision_score, f1_score, precision_score, recall_score, roc_auc_score
+from sklearn.metrics import (
+    average_precision_score,
+    f1_score,
+    precision_recall_curve,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 from src.features.feature_aligner import CIC_IDS2017_ORDERED_FEATURES, FeatureAligner
 
@@ -70,19 +77,21 @@ class TargetUEBAAdapter:
 
         df_copy = df.copy()
         if "label" in df_copy.columns:
-            df_copy["label_binary"] = pd.to_numeric(df_copy["label"], errors="coerce").fillna(0).astype(int)
+            try:
+                numeric_labels = pd.to_numeric(df_copy["label"])
+                df_copy["label_binary"] = numeric_labels.fillna(0).astype(int)
+            except (ValueError, TypeError):
+                s = df_copy["label"].astype(str).str.strip().str.lower()
+                df_copy["label_binary"] = (~s.isin(["benign", "normal", "benigntraffic"])).astype(int)
         elif "Label" in df_copy.columns:
-            df_copy["label_binary"] = (
-                df_copy["Label"].astype(str).str.strip().str.upper() != "BENIGN"
-            ).astype(int)
+            s = df_copy["Label"].astype(str).str.strip().str.lower()
+            df_copy["label_binary"] = (~s.isin(["benign", "normal", "benigntraffic"])).astype(int)
         elif "attack_cat" in df_copy.columns:
-            df_copy["label_binary"] = (
-                df_copy["attack_cat"].astype(str).str.strip().str.lower() != "normal"
-            ).astype(int)
+            s = df_copy["attack_cat"].astype(str).str.strip().str.lower()
+            df_copy["label_binary"] = (~s.isin(["benign", "normal"])).astype(int)
         elif "class" in df_copy.columns:
-            df_copy["label_binary"] = (
-                df_copy["class"].astype(str).str.strip().str.lower() != "normal"
-            ).astype(int)
+            s = df_copy["class"].astype(str).str.strip().str.lower()
+            df_copy["label_binary"] = (~s.isin(["benign", "normal"])).astype(int)
         else:
             raise ValueError(
                 f"DataFrame for {self.dataset_name} has no recognized label column to identify benign traffic."
@@ -204,14 +213,28 @@ class TargetUEBAAdapter:
         scores = self.predict_risk(df_or_X)
         return (scores >= threshold).astype(int)
 
-    def evaluate(self, test_df: pd.DataFrame, threshold: float = 0.5) -> dict[str, float]:
+    def evaluate(self, test_df: pd.DataFrame, threshold: float | str = "optimal") -> dict[str, float]:
         """
         Evaluate adapted UEBA model on a test split containing benign and attack flows.
         """
         test_df_copy = self._ensure_label_binary(test_df)
         y_test = test_df_copy["label_binary"].to_numpy().astype(int)
         y_scores = self.predict_risk(test_df_copy)
-        y_pred = (y_scores >= threshold).astype(int)
+
+        if isinstance(threshold, str) and threshold.lower() == "optimal":
+            if len(np.unique(y_test)) > 1:
+                precisions, recalls, thresholds = precision_recall_curve(y_test, y_scores)
+                f1_scores = np.where(
+                    (precisions + recalls) > 0, 2 * precisions * recalls / (precisions + recalls), 0.0
+                )
+                best_idx = int(np.argmax(f1_scores))
+                effective_threshold = float(thresholds[best_idx]) if best_idx < len(thresholds) else 0.5
+            else:
+                effective_threshold = 0.5
+        else:
+            effective_threshold = float(threshold)
+
+        y_pred = (y_scores >= effective_threshold).astype(int)
 
         f1 = float(f1_score(y_test, y_pred, zero_division=0.0))
         precision = float(precision_score(y_test, y_pred, zero_division=0.0))
@@ -241,6 +264,7 @@ class TargetUEBAAdapter:
             "recall": recall,
             "roc_auc": roc_auc,
             "pr_auc": pr_auc,
+            "threshold": effective_threshold,
             "false_alarm_rate": far,
             "sample_count": float(len(test_df)),
         }

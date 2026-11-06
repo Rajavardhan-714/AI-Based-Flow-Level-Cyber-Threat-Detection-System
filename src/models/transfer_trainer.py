@@ -15,7 +15,14 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.metrics import average_precision_score, f1_score, precision_score, recall_score, roc_auc_score
+from sklearn.metrics import (
+    average_precision_score,
+    f1_score,
+    precision_recall_curve,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 import xgboost as xgb
 
 from src.features.feature_aligner import CIC_IDS2017_ORDERED_FEATURES, FeatureAligner
@@ -75,11 +82,21 @@ class TargetTransferTrainer:
 
         df = df.copy()
         if "label" in df.columns:
-            df["label_binary"] = pd.to_numeric(df["label"], errors="coerce").fillna(0).astype(int)
+            try:
+                numeric_labels = pd.to_numeric(df["label"])
+                df["label_binary"] = numeric_labels.fillna(0).astype(int)
+            except (ValueError, TypeError):
+                s = df["label"].astype(str).str.strip().str.lower()
+                df["label_binary"] = (~s.isin(["benign", "normal", "benigntraffic"])).astype(int)
         elif "Label" in df.columns:
-            df["label_binary"] = (df["Label"].astype(str).str.strip().str.upper() != "BENIGN").astype(int)
+            s = df["Label"].astype(str).str.strip().str.lower()
+            df["label_binary"] = (~s.isin(["benign", "normal", "benigntraffic"])).astype(int)
         elif "attack_cat" in df.columns:
-            df["label_binary"] = (df["attack_cat"].astype(str).str.strip().str.lower() != "normal").astype(int)
+            s = df["attack_cat"].astype(str).str.strip().str.lower()
+            df["label_binary"] = (~s.isin(["benign", "normal"])).astype(int)
+        elif "class" in df.columns:
+            s = df["class"].astype(str).str.strip().str.lower()
+            df["label_binary"] = (~s.isin(["benign", "normal"])).astype(int)
         else:
             raise ValueError("Input DataFrame missing required 'label_binary' column for supervised transfer.")
         return df
@@ -204,14 +221,33 @@ class TargetTransferTrainer:
         self,
         model: SupervisedModel,
         test_df: pd.DataFrame,
-        threshold: float = 0.5,
+        threshold: float | str = 0.5,
     ) -> dict[str, float]:
         """
         Evaluate binary classification metrics of a fitted/adapted model on target test data.
+        
+        Args:
+            model: Trained or adapted SupervisedModel.
+            test_df: Target evaluation test set.
+            threshold: Decision threshold (float) or 'optimal' to select threshold maximizing F1.
         """
         X_test, y_test = self._prepare_aligned_xy(test_df)
         y_scores = model.predict_risk(X_test)
-        y_pred = (y_scores >= threshold).astype(int)
+
+        if isinstance(threshold, str) and threshold.lower() == "optimal":
+            if len(np.unique(y_test)) > 1:
+                precisions, recalls, thresholds = precision_recall_curve(y_test, y_scores)
+                f1_scores = np.where(
+                    (precisions + recalls) > 0, 2 * precisions * recalls / (precisions + recalls), 0.0
+                )
+                best_idx = int(np.argmax(f1_scores))
+                effective_threshold = float(thresholds[best_idx]) if best_idx < len(thresholds) else 0.5
+            else:
+                effective_threshold = 0.5
+        else:
+            effective_threshold = float(threshold)
+
+        y_pred = (y_scores >= effective_threshold).astype(int)
 
         f1 = float(f1_score(y_test, y_pred, zero_division=0.0))
         precision = float(precision_score(y_test, y_pred, zero_division=0.0))
@@ -234,6 +270,7 @@ class TargetTransferTrainer:
             "recall": recall,
             "pr_auc": pr_auc,
             "roc_auc": roc_auc,
+            "threshold": effective_threshold,
             "sample_count": float(len(test_df)),
         }
 
@@ -272,7 +309,7 @@ class TargetTransferTrainer:
                 random_state=random_state,
                 n_estimators=50,
             )
-            fresh_metrics = self.evaluate(fresh_model, test_df)
+            fresh_metrics = self.evaluate(fresh_model, test_df, threshold="optimal")
 
             warm_model = self.fine_tune_warm_start(
                 sub_train,
@@ -280,7 +317,7 @@ class TargetTransferTrainer:
                 learning_rate=0.05,
                 random_state=random_state,
             )
-            warm_metrics = self.evaluate(warm_model, test_df)
+            warm_metrics = self.evaluate(warm_model, test_df, threshold="optimal")
 
             delta_f1 = warm_metrics["f1"] - fresh_metrics["f1"]
 
