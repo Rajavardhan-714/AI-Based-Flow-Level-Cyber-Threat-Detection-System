@@ -102,10 +102,12 @@ Plans:
   2. Multi-seed experiments (≥ 3 seeds) execute for the winning method on each dataset, reporting mean ± standard deviation for all core evaluation metrics.
   3. An evaluation synthesis report documents domain shift bottlenecks, why specific adaptation strategies succeeded or failed per dataset, and actionable architectural recommendations.
   4. An automated benchmark test or runner reproduces the complete comparative evaluation table from cached models or artifacts.
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 09-01: TBD (refined during planning)
+- [ ] 09-01-PLAN.md — Benchmark Cache Ingestion & Cross-Approach Consolidation Matrix (BENCH-01)
+- [ ] 09-02-PLAN.md — Dual-Rank Winner Selection & Multi-Seed Statistical Aggregation (BENCH-02, BENCH-03)
+- [ ] 09-03-PLAN.md — Domain Shift Diagnostics, Report Synthesis & Automated Runner CLI (BENCH-01, BENCH-02, BENCH-03)
 
 ## Progress
 
