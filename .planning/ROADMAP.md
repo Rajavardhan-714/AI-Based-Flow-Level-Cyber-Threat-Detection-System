@@ -3,7 +3,7 @@
 ## Milestones
 
 - ✅ **[v1.0 — Shipped 2026-11-03](.planning/milestones/v1.0-ROADMAP.md)** — Data pipeline, hybrid fusion, SHAP explainability, multi-seed ablation, evasion & cross-dataset evaluation (Phases 1–4, all complete)
-- 🚧 **v1.1 Cross-Dataset Generalization** — Multi-dataset ingestion, semantic feature alignment, transfer learning, unsupervised domain adaptation, and comparative benchmarking (Phases 5–9, in progress)
+- ✅ **[v1.1 — Shipped 2026-11-06](.planning/ROADMAP.md)** — Cross-dataset generalization: multi-dataset ingestion, semantic feature alignment, transfer learning, unsupervised domain adaptation, and comparative benchmarking (Phases 5–9, all complete)
 - 📋 **v1.2 Evasion Hardening & Production Pipeline** — Adversarial training, streaming flow inference, SIEM integration (Phases 10+, planned)
 
 ## Phases
@@ -18,13 +18,13 @@
 
 </details>
 
-### 🚧 v1.1 Cross-Dataset Generalization (In Progress)
+### ✅ v1.1 Cross-Dataset Generalization (Completed 2026-11-06)
 
 - [x] **Phase 5: Multi-Dataset Ingestion & Schema Standardization** — Ingest UNSW-NB15, CIC-IDS2018, NSL-KDD, and CICIOT2023 with unified flow record schema and documentation
 - [x] **Phase 6: Semantic Feature Alignment Engine** — Expand common feature set with semantic equivalents and implement flexible `FeatureAligner`
-- [ ] **Phase 7: Fine-Tuned Target Transfer Learning** — Retrain XGBoost and fine-tune UEBA Isolation Forest on target dataset distributions
-- [ ] **Phase 8: Unsupervised & Adversarial Domain Adaptation** — Align CIC-IDS2017 source distributions to target domains via CORAL/MMD and DANN (gradient reversal) without target labels
-- [ ] **Phase 9: Multi-Dataset Generalization Benchmark & Evaluation Synthesis** — Cross-dataset comparative benchmark table, multi-seed runs, and synthesis analysis
+- [x] **Phase 7: Fine-Tuned Target Transfer Learning** — Retrain XGBoost and fine-tune UEBA Isolation Forest on target dataset distributions
+- [x] **Phase 8: Unsupervised & Adversarial Domain Adaptation** — Align CIC-IDS2017 source distributions to target domains via CORAL/MMD and DANN (gradient reversal) without target labels
+- [x] **Phase 9: Multi-Dataset Generalization Benchmark & Evaluation Synthesis** — Cross-dataset comparative benchmark table, multi-seed runs, and synthesis analysis
 
 ## Phase Details
 
@@ -105,9 +105,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 09-01-PLAN.md — Benchmark Cache Ingestion & Cross-Approach Consolidation Matrix (BENCH-01)
-- [ ] 09-02-PLAN.md — Dual-Rank Winner Selection & Multi-Seed Statistical Aggregation (BENCH-02, BENCH-03)
-- [ ] 09-03-PLAN.md — Domain Shift Diagnostics, Report Synthesis & Automated Runner CLI (BENCH-01, BENCH-02, BENCH-03)
+- [x] 09-01-PLAN.md — Benchmark Cache Ingestion & Cross-Approach Consolidation Matrix (BENCH-01)
+- [x] 09-02-PLAN.md — Dual-Rank Winner Selection & Multi-Seed Statistical Aggregation (BENCH-02, BENCH-03)
+- [x] 09-03-PLAN.md — Domain Shift Diagnostics, Report Synthesis & Automated Runner CLI (BENCH-01, BENCH-02, BENCH-03)
 
 ## Progress
 
@@ -121,4 +121,4 @@ Plans:
 | 6. Semantic Feature Alignment Engine | v1.1 | 3/3 | Complete | 2026-11-05 |
 | 7. Fine-Tuned Target Transfer Learning | v1.1 | 3/3 | Complete | 2026-11-06 |
 | 8. Unsupervised Domain Adaptation | v1.1 | 3/3 | Complete | 2026-11-06 |
-| 9. Multi-Dataset Benchmark & Synthesis | v1.1 | 0/0 | Not started | - |
+| 9. Multi-Dataset Benchmark & Synthesis | v1.1 | 3/3 | Complete | 2026-11-06 |

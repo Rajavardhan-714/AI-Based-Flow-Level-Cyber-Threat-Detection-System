@@ -1,6 +1,6 @@
 # Milestone v1.1 Requirements — Cross-Dataset Generalization
 
-**Status:** IN PROGRESS — Active Milestone v1.1  
+**Status:** COMPLETE — Milestone v1.1 Achieved ✅  
 **Milestone:** v1.1  
 **Core Value:** Build and benchmark a dataset-agnostic generalization pipeline making the CIC-IDS2017-trained detection system work across multiple network capture environments.
 
@@ -31,9 +31,9 @@
 
 ### Benchmarked Comparison
 
-- [ ] **BENCH-01**: Produce a structured results table comparing all 3 approaches (feature alignment zero-shot, fine-tuned transfer, domain adaptation) across all 4 target datasets on F1 and PR-AUC.
-- [ ] **BENCH-02**: Run multi-seed experiments (≥ 3 seeds) for the best-performing approach per dataset and report mean ± std.
-- [ ] **BENCH-03**: Identify and document the winning approach per dataset with an interpretable explanation of why it works (or doesn't).
+- [x] **BENCH-01**: Produce a structured results table comparing all 3 approaches (feature alignment zero-shot, fine-tuned transfer, domain adaptation) across all 4 target datasets on F1 and PR-AUC.
+- [x] **BENCH-02**: Run multi-seed experiments (≥ 3 seeds) for the best-performing approach per dataset and report mean ± std.
+- [x] **BENCH-03**: Identify and document the winning approach per dataset with an interpretable explanation of why it works (or doesn't).
 
 ---
 
@@ -64,7 +64,7 @@
 | DA-01 | Phase 8 | Complete |
 | DA-02 | Phase 8 | Complete |
 | DA-03 | Phase 8 | Complete |
-| BENCH-01 | Phase 9 | Pending |
-| BENCH-02 | Phase 9 | Pending |
-| BENCH-03 | Phase 9 | Pending |
+| BENCH-01 | Phase 9 | Complete |
+| BENCH-02 | Phase 9 | Complete |
+| BENCH-03 | Phase 9 | Complete |
 
