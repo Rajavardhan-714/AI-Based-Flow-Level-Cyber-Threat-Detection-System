@@ -25,9 +25,9 @@
 
 ### Unsupervised & Adversarial Domain Adaptation
 
-- [ ] **DA-01**: Implement statistical domain adaptation methods (CORAL covariance alignment and MMD) that align CIC-IDS2017 source features to each target dataset without using target labels.
-- [ ] **DA-02**: Implement adversarial domain adaptation (Domain-Adversarial Neural Network / DANN with gradient reversal layer) to learn domain-invariant representations across datasets.
-- [ ] **DA-03**: Evaluate zero-shot attack detection performance using domain-adapted features across target datasets, quantifying distribution divergence reduction and comparing directly against the raw baseline ($F_1 = 0.0056$).
+- [x] **DA-01**: Implement statistical domain adaptation methods (CORAL covariance alignment and MMD) that align CIC-IDS2017 source features to each target dataset without using target labels.
+- [x] **DA-02**: Implement adversarial domain adaptation (Domain-Adversarial Neural Network / DANN with gradient reversal layer) to learn domain-invariant representations across datasets.
+- [x] **DA-03**: Evaluate zero-shot attack detection performance using domain-adapted features across target datasets, quantifying distribution divergence reduction and comparing directly against the raw baseline ($F_1 = 0.0056$).
 
 ### Benchmarked Comparison
 
@@ -59,11 +59,11 @@
 | XDAT-02 | Phase 5 | Complete |
 | ALIGN-01 | Phase 6 | Complete |
 | ALIGN-02 | Phase 6 | Complete |
-| XFER-01 | Phase 7 | Pending |
-| XFER-02 | Phase 7 | Pending |
-| DA-01 | Phase 8 | Pending |
-| DA-02 | Phase 8 | Pending |
-| DA-03 | Phase 8 | Pending |
+| XFER-01 | Phase 7 | Complete |
+| XFER-02 | Phase 7 | Complete |
+| DA-01 | Phase 8 | Complete |
+| DA-02 | Phase 8 | Complete |
+| DA-03 | Phase 8 | Complete |
 | BENCH-01 | Phase 9 | Pending |
 | BENCH-02 | Phase 9 | Pending |
 | BENCH-03 | Phase 9 | Pending |
