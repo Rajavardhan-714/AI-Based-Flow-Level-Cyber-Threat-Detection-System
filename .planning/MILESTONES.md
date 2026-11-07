@@ -1,11 +1,36 @@
 # Milestones
 
+## v1.1 — Cross-Dataset Generalization
+
+**Shipped:** 2026-11-07  
+**Phases:** 5–9 (5 total)  
+**GSD Plans:** 15 (15 complete, 100% verified)  
+**Closeout type:** `verified_closeout` (all 5 phases fully verified, audit passed)  
+
+### Accomplishments
+
+- Standardized ingestion pipeline across UNSW-NB15, CSE-CIC-IDS2018, NSL-KDD, and CIC-IoT-2023 with unified 5-column contract (`flow_id`, `timestamp`, `label_binary`, `label_category`, `source_dataset`) and 8 canonical cyber meta-categories.
+- Engineered 4-tier semantic alignment hierarchy (`FeatureAligner`) expanding common feature overlap from 11 raw features to up to 73 features (100% coverage on CIC-IDS2018).
+- Zero-shot attack detection increased from raw v1.0 baseline of $F_1 = 0.0056$ to $F_1 \ge 0.9496$ across enterprise campus LANs.
+- Evaluated supervised target retraining and booster continuation; discovered the **Inductive Bias Trap** on IoT traffic where tree split lock-in caused complete negative transfer ($\Delta F_1 = -1.0$).
+- Implemented unsupervised closed-form CORAL covariance alignment, reducing Frobenius covariance discrepancy by ~70% and MMD divergence by ~95% without target labels.
+- Developed PyTorch Domain-Adversarial Neural Network (DANN with Gradient Reversal Layer), achieving $F_1 = 0.9915 \pm 0.0069$ on NSL-KDD (surpassing supervised transfer) and $F_1 = 0.7944 \pm 0.2789$ on CICIOT2023, overcoming the IoT negative transfer collapse without labels.
+- Published unified comparative generalization matrix and synthesis report detailing domain shift failure modes and operational deployment guidance.
+
+### Archive Files
+
+- [v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md) — Full phase details, decisions, and closeout notes
+- [v1.1-REQUIREMENTS.md](milestones/v1.1-REQUIREMENTS.md) — All 12 requirements with outcome notes
+- [v1.1-MILESTONE-AUDIT.md](v1.1-MILESTONE-AUDIT.md) — Full milestone audit verification report
+
+---
+
 ## v1.0 — AI-Based Flow-Level Cyber Threat Detection System
 
-**Shipped:** 2026-11-03
-**Phases:** 1–4 (4 total)
-**GSD Plans:** 4 (Phases 3–4; Phases 1–2 were pre-GSD onboarding work)
-**Closeout type:** `override_closeout` (Phases 1–2 have no GSD phase directories — pre-existed GSD installation)
+**Shipped:** 2026-11-03  
+**Phases:** 1–4 (4 total)  
+**GSD Plans:** 4 (Phases 3–4; Phases 1–2 were pre-GSD onboarding work)  
+**Closeout type:** `override_closeout` (Phases 1–2 have no GSD phase directories — pre-existed GSD installation)  
 
 ### Accomplishments
 
@@ -19,10 +44,9 @@
 
 ### Archive Files
 
-- [v1.0-ROADMAP.md](v1.0-ROADMAP.md) — Full phase details, decisions, and closeout notes
-- [v1.0-REQUIREMENTS.md](v1.0-REQUIREMENTS.md) — All 13 requirements with outcome notes
+- [v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md) — Full phase details, decisions, and closeout notes
+- [v1.0-REQUIREMENTS.md](milestones/v1.0-REQUIREMENTS.md) — All 13 requirements with outcome notes
 
 ---
 
-_Next milestone: run `/gsd-new-milestone` to begin planning v1.1 or v2.0_
-
+_Next milestone: run `/gsd-new-milestone` to begin planning v1.2_
