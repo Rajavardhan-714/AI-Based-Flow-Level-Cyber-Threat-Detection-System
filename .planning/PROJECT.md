@@ -2,12 +2,14 @@
 
 ## Current Milestone
 
-**Planning Next Milestone: v1.2 — Evasion Hardening & Production Pipeline**
+**v1.2: Evasion Hardening & Production Pipeline** — started 2026-11-07
 
-Following the successful completion of Milestone v1.1 (Cross-Dataset Generalization), v1.2 will focus on:
-1. **Adversarial Training & Robust Regularization (ADV-01):** Mitigating evasion attacks to maintain F1 robustness beyond perturbation budget $\alpha \ge 0.1$.
-2. **Real-Time Streaming Inference (STREAM-01):** Connecting the hybrid calibrated risk fusion model to network interfaces and streaming telemetry (Zeek/Kafka/suricata flow records).
-3. **Production Containerization & SIEM Packaging (PKG-01):** Dockerization, FastAPI microservice, and structured alert feeds.
+Transition the hybrid threat detection engine from research prototypes into an evasion-robust, real-time streaming, and containerized production detection pipeline.
+
+### Core Objectives (v1.2)
+1. **Adversarial Training & Robust Regularization (ADV-01):** Defend the hybrid detection engine (UEBA + XGBoost/DANN fusion) against centroid-directed evasion attacks, ensuring $F_1 \ge 0.85$ at perturbation intensity $\alpha = 0.2$ without degrading clean-data $F_1$ by more than $0.02$.
+2. **Real-Time Streaming Flow Inference (STREAM-01):** Ingest and analyze live network telemetry via PCAP replay and Zeek/Suricata flow logs, achieving a $p_{95}$ per-flow inference latency under $50\text{ ms}$.
+3. **Production Containerization & SIEM Packaging (PKG-01):** Provide a production Dockerfile and docker-compose deployment serving a FastAPI service (`POST /predict`, `GET /health`, `WebSocket /stream`) with validated alert emission in both CEF and JSON formats.
 
 ---
 
@@ -34,21 +36,17 @@ Following the successful completion of Milestone v1.1 (Cross-Dataset Generalizat
 
 ## What This Is
 
-A reproducible ML research and detection system for network intrusion detection across heterogeneous capture environments. It combines an unsupervised anomaly detector (Isolation Forest / UEBA) with a supervised XGBoost classifier, generates per-alert SHAP explanations, utilizes quality-gated synthetic augmentation (SMOTE), and deploys statistical (CORAL) and adversarial (DANN) domain adaptation to generalize across enterprise LAN and IoT networks without target domain labels.
+A reproducible ML research and detection system for network intrusion detection across heterogeneous capture environments. It combines an unsupervised anomaly detector (Isolation Forest / UEBA) with a supervised XGBoost classifier, generates per-alert SHAP explanations, utilizes quality-gated synthetic augmentation (SMOTE), and deploys statistical (CORAL) and adversarial (DANN) domain adaptation to generalize across enterprise LAN and IoT networks without target domain labels. In v1.2, it introduces adversarial evasion hardening, PCAP/Zeek streaming inference, and SIEM-ready microservice packaging.
 
 ## Core Value
 
-Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion, quality-gated synthetic data augmentation, and domain-invariant unsupervised representation learning.
+Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion, quality-gated synthetic data augmentation, domain-invariant unsupervised representation learning, and evasion-hardened streaming telemetry inference.
 
 ## Out of Scope (v1.2)
 
-- Cloud-hosted auto-scaling infrastructure
 - Hardware FPGA/ASIC acceleration
-
-## Out of Scope (Permanent)
-
-- Real-time kernel packet capture driver (system operates strictly at the flow record level)
 - Deep packet inspection / payload extraction (metadata and statistical flow features only)
+- Real-time kernel packet capture driver (operates strictly at flow record/PCAP level)
 
 ---
 
