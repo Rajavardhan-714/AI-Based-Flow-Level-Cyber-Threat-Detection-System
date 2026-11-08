@@ -103,3 +103,4 @@ def test_v11_codebase_integrity():
     diff_output = res.stdout.strip().splitlines()
     assert "src/features/feature_aligner.py" not in diff_output
     assert "src/models/transfer_trainer.py" not in diff_output
+

@@ -151,3 +151,4 @@ def test_robust_risk_fuser_serialization():
         assert loaded.fusion_method == "soft_or"
         assert np.isclose(loaded.threshold, 0.42)
         assert np.isclose(loaded.weights["ueba"], 0.4)
+

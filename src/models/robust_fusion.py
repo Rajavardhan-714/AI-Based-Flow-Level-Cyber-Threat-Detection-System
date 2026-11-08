@@ -192,3 +192,4 @@ class RobustRiskFuser:
         if not isinstance(obj, cls):
             raise TypeError(f"Loaded object is of type {type(obj)}, expected {cls}.")
         return obj
+
