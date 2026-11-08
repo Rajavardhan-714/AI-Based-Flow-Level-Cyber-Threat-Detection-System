@@ -60,6 +60,12 @@ class RawFlowEvent:
     def total_bytes(self) -> int:
         return self.fwd_bytes + self.bwd_bytes
 
+    @property
+    def flow_id(self) -> str:
+        """Canonical 5-tuple identifier for this flow."""
+        return f"{self.src_ip}:{self.src_port}->{self.dst_ip}:{self.dst_port}/{self.protocol}"
+
+
 
 class ZeekConnLogParser:
     """

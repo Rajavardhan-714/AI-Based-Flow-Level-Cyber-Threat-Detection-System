@@ -112,6 +112,12 @@ class FlowRecord:
     fwd_header_len: int = 0
     bwd_header_len: int = 0
 
+    @property
+    def flow_id(self) -> str:
+        """Canonical 5-tuple identifier for this flow."""
+        return f"{self.src_ip}:{self.src_port}->{self.dst_ip}:{self.dst_port}/{self.protocol}"
+
+
 
 class FlowState:
     """Internal running accumulator for an active bidirectional network flow."""
@@ -375,3 +381,9 @@ class FlowAggregator:
             self.active_flows.pop(key, None)
 
         return expired_records
+
+    def flush_all(self) -> list[FlowRecord]:
+        """Flush all remaining active flows unconditionally (e.g. at EOF)."""
+        return self.flush_expired_flows(current_time=0.0, force_all=True)
+
+

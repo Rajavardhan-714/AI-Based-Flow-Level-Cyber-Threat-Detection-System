@@ -66,11 +66,12 @@ class BinaryPcapReader:
     Zero-dependency pure-Python binary PCAP parser and streaming replay generator.
     """
 
-    def __init__(self, filepath: str | Path) -> None:
+    def __init__(self, filepath: str | Path, rate_multiplier: float = 0.0) -> None:
         self.filepath = Path(filepath)
         if not self.filepath.exists():
             raise FileNotFoundError(f"PCAP file not found: {self.filepath}")
 
+        self.rate_multiplier = float(rate_multiplier)
         self.endianness: str = "<"  # Little-endian default
         self.is_nanosecond: bool = False
         self.snaplen: int = 65535
@@ -274,29 +275,66 @@ class BinaryPcapReader:
             if not loop:
                 break
 
+    def read_packets(
+        self,
+        rate_multiplier: float | None = None,
+        loop: bool = False,
+        max_packets: int | None = None,
+    ) -> Generator[PacketRecord, None, None]:
+        """Convenience alias for stream_packets."""
+        mult = self.rate_multiplier if rate_multiplier is None else float(rate_multiplier)
+        return self.stream_packets(rate_multiplier=mult, loop=loop, max_packets=max_packets)
 
-def create_synthetic_pcap(filepath: str | Path, packets: list[dict]) -> Path:
+
+
+def create_synthetic_pcap(
+    filepath: str | Path,
+    packets: list[dict] | None = None,
+    num_packets: int = 100,
+    num_flows: int = 10,
+) -> Path:
     """
     Utility helper to build valid binary PCAP files for deterministic testing.
 
     Args:
         filepath: Target destination file path.
-        packets: List of packet definitions, each containing:
-                 - timestamp: float (epoch timestamp)
-                 - src_ip: str (e.g. "192.168.1.100")
-                 - dst_ip: str (e.g. "10.0.0.1")
-                 - src_port: int
-                 - dst_port: int
-                 - protocol: int (6 for TCP, 17 for UDP)
-                 - payload: bytes | str | None
-                 - tcp_flags: dict[str, bool] | None
-                 - window_size: int | None
+        packets: Optional list of packet definitions. If None, auto-generates
+                 num_packets across num_flows bidirectional TCP connections.
+        num_packets: Number of packets to generate if packets is None.
+        num_flows: Number of distinct flows to generate if packets is None.
 
     Returns:
         Path to generated PCAP file.
     """
     out_p = Path(filepath)
     out_p.parent.mkdir(parents=True, exist_ok=True)
+
+    if packets is None:
+        t0 = 1700000000.0
+        packets = []
+        for i in range(num_packets):
+            flow_idx = i % max(1, num_flows)
+            src_ip = f"192.168.1.{10 + flow_idx}"
+            dst_ip = "10.0.0.1"
+            src_port = 40000 + flow_idx
+            dst_port = 80 if flow_idx % 2 == 0 else 443
+            is_bwd = (i // max(1, num_flows)) % 2 == 1
+            if is_bwd:
+                src_ip, dst_ip = dst_ip, src_ip
+                src_port, dst_port = dst_port, src_port
+            packets.append(
+                {
+                    "timestamp": t0 + (i * 0.001),
+                    "src_ip": src_ip,
+                    "dst_ip": dst_ip,
+                    "src_port": src_port,
+                    "dst_port": dst_port,
+                    "protocol": 6,
+                    "payload": b"GET /index.html HTTP/1.1\r\n" if not is_bwd else b"HTTP/1.1 200 OK\r\n",
+                    "tcp_flags": {"ACK": True, "PSH": True},
+                    "window_size": 29200,
+                }
+            )
 
     with open(out_p, "wb") as f:
         # Write 24-byte global header (Little-endian, microsecond, Ethernet)
@@ -359,3 +397,4 @@ def create_synthetic_pcap(filepath: str | Path, packets: list[dict]) -> Path:
             f.write(full_frame)
 
     return out_p
+

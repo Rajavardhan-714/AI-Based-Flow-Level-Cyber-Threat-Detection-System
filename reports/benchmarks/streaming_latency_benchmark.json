@@ -1,0 +1,35 @@
+{
+  "benchmark_timestamp": "2026-11-08T08:40:15Z",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.13",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel"
+  },
+  "configuration": {
+    "batch_size": 50,
+    "num_packets": 5000,
+    "num_flows": 50,
+    "pcap_source": "tmpw5ui5a9e.pcap",
+    "model_dir": "saved_models",
+    "fusion_threshold": 0.45
+  },
+  "latency_ms": {
+    "p50": 0.7928,
+    "p90": 0.7928,
+    "p95": 0.7928,
+    "p99": 0.7928,
+    "mean": 0.7928,
+    "std": 0.0,
+    "min": 0.7928,
+    "max": 0.7928,
+    "target_p95": 50.0,
+    "passed_p95_gate": true
+  },
+  "throughput": {
+    "total_wall_time_seconds": 0.0911,
+    "flows_per_second": 548.63,
+    "packets_per_second": 54863.24,
+    "threats_detected": 50
+  },
+  "verdict": "PASS"
+}
