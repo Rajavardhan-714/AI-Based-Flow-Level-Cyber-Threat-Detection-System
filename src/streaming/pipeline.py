@@ -209,6 +209,15 @@ class StreamingInferencePipeline:
                 protocol = rec.protocol
                 timestamp = rec.timestamp
                 duration = rec.duration
+            elif isinstance(rec, dict):
+                flow_id = str(rec.get("flow_id", f"unknown-{i}"))
+                src_ip = str(rec.get("src_ip", "0.0.0.0"))
+                dst_ip = str(rec.get("dst_ip", "0.0.0.0"))
+                src_port = int(rec.get("src_port", 0))
+                dst_port = int(rec.get("dst_port", 0))
+                protocol = int(rec.get("protocol", 6))
+                timestamp = float(rec.get("timestamp", 0.0))
+                duration = float(rec.get("duration", 0.0))
             else:
                 flow_id = str(getattr(rec, "flow_id", f"unknown-{i}"))
                 src_ip = str(getattr(rec, "src_ip", "0.0.0.0"))

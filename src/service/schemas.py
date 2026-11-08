@@ -1,0 +1,108 @@
+"""
+Pydantic v2 Request, Response, and Health Schemas for Threat Detection Microservice
+(Phase 12 — PKG-02, D-02)
+"""
+
+from __future__ import annotations
+
+import time
+import uuid
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class FlowInputRecord(BaseModel):
+    """Single network flow event representation for REST & WebSocket scoring."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    flow_id: str = Field(
+        default_factory=lambda: str(uuid.uuid4()),
+        description="Unique identifier for this network flow",
+    )
+    src_ip: str = Field(default="127.0.0.1", description="Source IPv4 address")
+    dst_ip: str = Field(default="127.0.0.1", description="Destination IPv4 address")
+    src_port: int = Field(default=0, ge=0, le=65535, description="Source port number")
+    dst_port: int = Field(default=0, ge=0, le=65535, description="Destination port number")
+    protocol: int = Field(default=6, ge=0, le=255, description="IANA Protocol (6=TCP, 17=UDP)")
+    timestamp: float = Field(
+        default_factory=time.time,
+        description="Epoch timestamp in seconds",
+    )
+    duration: float = Field(
+        default=0.0,
+        ge=0.0,
+        description="Flow duration in seconds",
+    )
+    features: dict[str, float] = Field(
+        default_factory=dict,
+        description="Optional dictionary of raw or canonical flow features",
+    )
+
+    def to_record_dict(self) -> dict[str, Any]:
+        """Merge 5-tuple metrics and features dictionary for pipeline normalization."""
+        rec: dict[str, Any] = {
+            "flow_id": self.flow_id,
+            "src_ip": self.src_ip,
+            "dst_ip": self.dst_ip,
+            "src_port": self.src_port,
+            "dst_port": self.dst_port,
+            "protocol": self.protocol,
+            "timestamp": self.timestamp,
+            "duration": self.duration,
+        }
+        # Overlay explicitly provided flow features if present
+        if self.features:
+            rec.update(self.features)
+        return rec
+
+
+class BatchPredictRequest(BaseModel):
+    """Request payload containing a micro-batch of flow records."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    flows: list[FlowInputRecord] = Field(
+        ...,
+        min_length=1,
+        max_length=1000,
+        description="List of flow records to score (1 to 1000 items)",
+    )
+
+
+class PredictionResponse(BaseModel):
+    """Enriched scoring and threat verdict for an individual flow."""
+
+    flow_id: str
+    src_ip: str
+    dst_ip: str
+    src_port: int
+    dst_port: int
+    protocol: int
+    timestamp: float
+    duration: float
+    xgb_prob: float
+    ueba_risk: float
+    fused_risk: float
+    is_threat: bool
+    latency_ms: float
+
+
+class BatchPredictResponse(BaseModel):
+    """Enriched response for a batch of scored flows."""
+
+    predictions: list[PredictionResponse]
+    count: int
+    batch_latency_ms: float
+
+
+class HealthResponse(BaseModel):
+    """Microservice health, model readiness, and operational status payload."""
+
+    status: str
+    model_readiness: bool
+    models_loaded: dict[str, bool]
+    uptime_seconds: float
+    timestamp: str
+

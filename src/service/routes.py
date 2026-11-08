@@ -1,0 +1,219 @@
+"""
+FastAPI REST and WebSocket Endpoint Route Handlers
+(Phase 12 — PKG-02, D-01, D-02, T-12-03, T-12-04, T-12-05)
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import time
+from typing import Any
+
+import anyio
+from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect, status
+
+from src.service.schemas import (
+    BatchPredictRequest,
+    BatchPredictResponse,
+    FlowInputRecord,
+    HealthResponse,
+    PredictionResponse,
+)
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter()
+
+
+@router.get(
+    "/health",
+    response_model=HealthResponse,
+    summary="Service Health & Model Readiness Probe",
+    status_code=status.HTTP_200_OK,
+)
+async def health_probe(request: Request) -> HealthResponse:
+    """
+    Check microservice operational status and pre-trained model readiness.
+    Fails with HTTP 503 if models are not loaded or pipeline is not ready.
+    """
+    is_ready = getattr(request.app.state, "ready", False)
+    pipeline = getattr(request.app.state, "pipeline", None)
+
+    models_loaded = {
+        "xgboost_supervised": bool(pipeline and getattr(pipeline, "xgb_model", None) is not None),
+        "ueba_isolation_forest": bool(pipeline and getattr(pipeline, "ueba_model", None) is not None),
+        "robust_risk_fuser": bool(pipeline and getattr(pipeline, "fuser", None) is not None),
+    }
+
+    all_models_ready = all(models_loaded.values())
+    overall_healthy = is_ready and all_models_ready
+
+    uptime = time.time() - getattr(request.app.state, "start_time", time.time())
+
+    resp = HealthResponse(
+        status="healthy" if overall_healthy else "degraded",
+        model_readiness=overall_healthy,
+        models_loaded=models_loaded,
+        uptime_seconds=round(uptime, 2),
+        timestamp=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    )
+
+    if not overall_healthy:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=resp.model_dump(),
+        )
+
+    return resp
+
+
+@router.post(
+    "/predict",
+    summary="Score Network Flows for Cyber Threat Indicators",
+    status_code=status.HTTP_200_OK,
+)
+async def predict_flows(
+    payload: BatchPredictRequest | FlowInputRecord | list[FlowInputRecord],
+    request: Request,
+) -> BatchPredictResponse | PredictionResponse:
+    """
+    Evaluate single or micro-batch flow telemetry records through the hybrid ensemble.
+    Offloads CPU-bound gradient-boosted tree and Isolation Forest calculations
+    to worker threads via anyio.to_thread.run_sync per T-12-04.
+    """
+    pipeline = getattr(request.app.state, "pipeline", None)
+    if not pipeline:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Inference pipeline not initialized.",
+        )
+
+    is_single = False
+    records: list[dict[str, Any]] = []
+
+    if isinstance(payload, BatchPredictRequest):
+        records = [f.to_record_dict() for f in payload.flows]
+    elif isinstance(payload, FlowInputRecord):
+        is_single = True
+        records = [payload.to_record_dict()]
+    elif isinstance(payload, list):
+        records = [item.to_record_dict() for item in payload]
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Unsupported payload format.",
+        )
+
+    if not records:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="No flow records provided for prediction.",
+        )
+
+    if len(records) > 1000:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Batch size {len(records)} exceeds maximum allowed limit of 1000 flows.",
+        )
+
+    t0 = time.perf_counter()
+    # Offload CPU inference to worker threadpool to preserve async event-loop responsiveness (T-12-04)
+    raw_predictions = await anyio.to_thread.run_sync(pipeline.process_batch, records)
+    total_batch_latency_ms = (time.perf_counter() - t0) * 1000.0
+
+    prediction_responses = [
+        PredictionResponse(
+            flow_id=p.flow_id,
+            src_ip=p.src_ip,
+            dst_ip=p.dst_ip,
+            src_port=p.src_port,
+            dst_port=p.dst_port,
+            protocol=p.protocol,
+            timestamp=p.timestamp,
+            duration=p.duration,
+            xgb_prob=round(p.xgb_prob, 5),
+            ueba_risk=round(p.ueba_risk, 5),
+            fused_risk=round(p.fused_risk, 5),
+            is_threat=p.is_threat,
+            latency_ms=round(p.latency_ms, 4),
+        )
+        for p in raw_predictions
+    ]
+
+    if is_single and len(prediction_responses) == 1:
+        return prediction_responses[0]
+
+    return BatchPredictResponse(
+        predictions=prediction_responses,
+        count=len(prediction_responses),
+        batch_latency_ms=round(total_batch_latency_ms, 3),
+    )
+
+
+@router.websocket("/stream")
+async def stream_telemetry_endpoint(websocket: WebSocket) -> None:
+    """
+    Full-duplex WebSocket endpoint for continuous real-time telemetry streaming and threat alerting.
+    Handles malformed JSON without closing connection (T-12-05) and cleanly exits on disconnect.
+    """
+    await websocket.accept()
+    pipeline = getattr(websocket.app.state, "pipeline", None)
+
+    if not pipeline:
+        await websocket.send_json({"error": "Inference pipeline not initialized", "status": 503})
+        await websocket.close(code=status.WS_1011_INTERNAL_ERROR)
+        return
+
+    logger.info("Client connected to /stream WebSocket.")
+
+    try:
+        while True:
+            try:
+                raw_text = await websocket.receive_text()
+            except WebSocketDisconnect:
+                logger.info("Client disconnected from /stream.")
+                break
+
+            # Handle malformed JSON frames with 400 error message without dropping socket (T-12-05)
+            try:
+                data = json.loads(raw_text)
+            except json.JSONDecodeError as err:
+                logger.warning("Received malformed JSON frame: %s", err)
+                await websocket.send_json(
+                    {"error": f"Invalid JSON payload: {str(err)}", "status": 400}
+                )
+                continue
+
+            # Parse incoming items into normalized flow records
+            records: list[dict[str, Any]] = []
+            if isinstance(data, list):
+                records = [item if isinstance(item, dict) else {} for item in data]
+            elif isinstance(data, dict):
+                if "flows" in data and isinstance(data["flows"], list):
+                    records = [item if isinstance(item, dict) else {} for item in data["flows"]]
+                else:
+                    records = [data]
+
+            if not records:
+                await websocket.send_json(
+                    {"error": "Empty or unrecognized flow payload", "status": 400}
+                )
+                continue
+
+            # Offload CPU scoring to threadpool
+            try:
+                predictions = await anyio.to_thread.run_sync(pipeline.process_batch, records)
+                response_payload = [p.to_dict() for p in predictions]
+                await websocket.send_json(response_payload)
+            except Exception as exc:
+                logger.error("Error evaluating stream batch: %s", exc)
+                await websocket.send_json(
+                    {"error": f"Inference execution error: {str(exc)}", "status": 500}
+                )
+
+    except Exception as exc:
+        logger.error("Unexpected WebSocket exception: %s", exc)
+    finally:
+        logger.info("/stream WebSocket connection closed.")
+
