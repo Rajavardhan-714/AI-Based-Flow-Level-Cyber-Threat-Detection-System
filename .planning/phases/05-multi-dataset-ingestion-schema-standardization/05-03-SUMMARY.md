@@ -79,3 +79,4 @@ Completed deterministic 70/15/15 stratified partitioning, cryptographic SHA-256 
 4. **Reproducibility Test Suite (`tests/test_audit_reproducibility.py`)**:
    - 9 comprehensive tests verifying split disjointness, singleton safety, audit schema adherence, deterministic bit-for-bit reproducibility, and CLI mock execution.
    - All 9 tests passing.
+

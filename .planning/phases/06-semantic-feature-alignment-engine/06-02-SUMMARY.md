@@ -71,3 +71,4 @@ Completed the implementation and verification of the `FeatureAligner` engine for
 4. **Unit Test Suite (`tests/test_feature_aligner.py`)**:
    - 7 comprehensive unit tests verifying metadata passthrough, formula evaluation, proxy rules, imputation policies, and multi-dataset alignment across all 4 datasets.
    - All 7 tests passing.
+

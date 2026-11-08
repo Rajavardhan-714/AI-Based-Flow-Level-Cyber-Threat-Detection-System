@@ -20,6 +20,7 @@ if hasattr(sys.stderr, "reconfigure"):
 import os
 os.environ["PYTHONIOENCODING"] = "utf-8"
 
+import hashlib
 import json
 import time
 import warnings
@@ -78,6 +79,12 @@ TARGET_COUNTS = {
     "Web Attack - XSS": 2543,
     "Web Attack - Brute Force": 1971
 }
+
+def get_paired_benign_subsample(seed):
+    benign_sub = train_df[train_df["Label"] == "Benign"].sample(n=BENIGN_SUBSAMPLE, random_state=seed)
+    sub_sha = hashlib.sha256(np.sort(benign_sub.index.values).tobytes()).hexdigest()
+    print(f"  [Paired Benign Subsample] Seed {seed}: N={len(benign_sub):,}, Sorted-Index SHA256={sub_sha}")
+    return benign_sub, sub_sha
 
 def postprocess(synth_raw_arr, real_raw_df):
     df = pd.DataFrame(synth_raw_arr, columns=feat_cols)
@@ -262,8 +269,8 @@ for cond in CONDITIONS:
         print(f"\n--- Preparing [{cond}] Seed {seed} ---")
         t_prep = time.time()
         
-        # 1. Sample benign with seed
-        benign_sub = train_df[train_df["Label"] == "Benign"].sample(n=BENIGN_SUBSAMPLE, random_state=seed)
+        # 1. Sample benign with seed (paired design)
+        benign_sub, sub_sha = get_paired_benign_subsample(seed)
         attack_sub = train_df[train_df["Label"] != "Benign"]
         train_base = pd.concat([benign_sub, attack_sub], ignore_index=True)
         
@@ -342,6 +349,7 @@ for cond in CONDITIONS:
             p_enc = rf.predict(X_va_sc)
             p_lbl = le.inverse_transform(p_enc)
             m_rf = evaluate_preds(y_va, p_lbl)
+            m_rf["benign_subsample_sha256"] = sub_sha
             results_store[cond]["RF"][seed_k] = m_rf
             save_results()
             print(f"  [RF] Seed {seed} ({time.time()-t0:.1f}s): "
@@ -359,6 +367,7 @@ for cond in CONDITIONS:
             p_enc_x = xgb.predict(X_va_sc)
             p_lbl_x = le.inverse_transform(p_enc_x)
             m_xgb = evaluate_preds(y_va, p_lbl_x)
+            m_xgb["benign_subsample_sha256"] = sub_sha
             results_store[cond]["XGB"][seed_k] = m_xgb
             save_results()
             print(f"  [XGB] Seed {seed} ({time.time()-t0:.1f}s): "

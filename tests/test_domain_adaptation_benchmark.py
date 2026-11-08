@@ -112,3 +112,4 @@ def test_adaptation_artifacts_integrity(tmp_path: Path) -> None:
     assert "1. Executive Summary & Comparative Matrix" in md_text
     assert "2. Statistical Distribution Divergence Reduction" in md_text
     assert "3. Baseline Comparison & Generalization Assessment" in md_text
+

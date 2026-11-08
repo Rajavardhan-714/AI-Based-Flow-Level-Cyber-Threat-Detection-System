@@ -37,3 +37,4 @@
 ### Requirements Fulfilled
 - **BENCH-02**: Multi-seed replication, mean ± std (ddof=1) across seeds [42, 123, 456] ✅
 - **BENCH-03**: Dual-rank winner selection per dataset ✅
+

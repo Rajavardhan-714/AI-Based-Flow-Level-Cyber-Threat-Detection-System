@@ -71,3 +71,4 @@ Completed declarative feature alignment contracts across all 4 target datasets f
 
 5. **Schema Test Suite (`tests/test_feature_alignment_schemas.py`)**:
    - 17 unit tests validating schema syntax, tier declarations, target feature validity against CIC-IDS2017 ontology, and coverage thresholds per Decision D-05.
+

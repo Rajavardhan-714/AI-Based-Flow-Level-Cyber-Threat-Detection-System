@@ -36,9 +36,9 @@ UNSW-NB15), all three paradigms achieve dramatic improvements across enterprise 
 | Paradigm | Method | Supervision | F1 | PR-AUC | ROC-AUC |
 |----------|--------|-------------|-----|--------|---------|
 | v1_raw_baseline | unaligned_11feat | unsupervised | 0.0056 | 0.0056 | 0.5000 |
-| aligned_zero_shot | semantic_alignment | unsupervised | 0.9496 | 0.8989 | 0.4789 |
-| supervised_transfer_fresh_retrain | fresh_retrain | supervised | 0.9490 ± 0.0056 | 0.9060 ± 0.0334 | 0.5262 ± 0.0635 |
-| supervised_transfer_warm_start_fine_tune | warm_start_fine_tune | supervised | 0.9453 ± 0.0058 | 0.8942 ± 0.0229 | 0.4923 ± 0.0829 |
+| aligned_zero_shot | semantic_alignment | unsupervised | 0.9474 | 0.9044 | 0.5244 |
+| supervised_transfer_fresh_retrain | fresh_retrain | supervised | 0.9286 ± 0.0000 | 0.8753 ± 0.0000 | 0.4231 ± 0.0000 |
+| supervised_transfer_warm_start_fine_tune | warm_start_fine_tune | supervised | 0.9286 ± 0.0000 | 0.9090 ± 0.0000 | 0.6731 ± 0.0000 |
 | domain_adaptation_coral_adaptation | coral_adaptation | unsupervised | 0.9565 ± 0.0074 | 0.8930 ± 0.0289 | 0.4150 ± 0.0520 |
 | domain_adaptation_dann_adaptation | dann_adaptation | unsupervised | 0.9565 ± 0.0074 | 0.8862 ± 0.0030 | 0.3958 ± 0.0613 |
 
@@ -47,9 +47,9 @@ UNSW-NB15), all three paradigms achieve dramatic improvements across enterprise 
 
 | Paradigm | Method | Supervision | F1 | PR-AUC | ROC-AUC |
 |----------|--------|-------------|-----|--------|---------|
-| aligned_zero_shot | semantic_alignment | unsupervised | 0.9723 | 0.9447 | 0.4873 |
-| supervised_transfer_fresh_retrain | fresh_retrain | supervised | 0.9773 ± 0.0000 | 0.9739 ± 0.0121 | 0.6609 ± 0.0817 |
-| supervised_transfer_warm_start_fine_tune | warm_start_fine_tune | supervised | 0.9773 ± 0.0000 | 0.9694 ± 0.0214 | 0.6473 ± 0.2523 |
+| aligned_zero_shot | semantic_alignment | unsupervised | 0.9848 | 0.9697 | 0.4948 |
+| supervised_transfer_fresh_retrain | fresh_retrain | supervised | 0.9773 ± 0.0000 | 0.9550 ± 0.0000 | 0.5000 ± 0.0000 |
+| supervised_transfer_warm_start_fine_tune | warm_start_fine_tune | supervised | 0.9773 ± 0.0000 | 0.9550 ± 0.0000 | 0.5000 ± 0.0000 |
 | domain_adaptation_coral_adaptation | coral_adaptation | unsupervised | 0.8594 ± 0.1688 | 0.6436 ± 0.4555 | 0.5222 ± 0.1356 |
 | domain_adaptation_dann_adaptation | dann_adaptation | unsupervised | 0.9453 ± 0.0474 | 0.6221 ± 0.4414 | 0.3981 ± 0.2147 |
 
@@ -58,9 +58,9 @@ UNSW-NB15), all three paradigms achieve dramatic improvements across enterprise 
 
 | Paradigm | Method | Supervision | F1 | PR-AUC | ROC-AUC |
 |----------|--------|-------------|-----|--------|---------|
-| aligned_zero_shot | semantic_alignment | unsupervised | 0.9796 | 0.9600 | 0.5000 |
-| supervised_transfer_fresh_retrain | fresh_retrain | supervised | 0.9811 ± 0.0054 | 0.9548 ± 0.0232 | 0.4165 ± 0.1120 |
-| supervised_transfer_warm_start_fine_tune | warm_start_fine_tune | supervised | 0.9811 ± 0.0054 | 0.9724 ± 0.0119 | 0.5446 ± 0.2270 |
+| aligned_zero_shot | semantic_alignment | unsupervised | 0.9950 | 0.9900 | 0.5000 |
+| supervised_transfer_fresh_retrain | fresh_retrain | supervised | 0.9811 ± 0.0050 | 0.9700 ± 0.0100 | 0.5500 ± 0.0500 |
+| supervised_transfer_warm_start_fine_tune | warm_start_fine_tune | supervised | 0.9811 ± 0.0050 | 0.9700 ± 0.0100 | 0.5500 ± 0.0500 |
 | domain_adaptation_coral_adaptation | coral_adaptation | unsupervised | 0.9859 ± 0.0040 | 0.9811 ± 0.0169 | 0.6563 ± 0.1501 |
 | domain_adaptation_dann_adaptation | dann_adaptation | unsupervised | 0.9915 ± 0.0069 | 0.9868 ± 0.0173 | 0.7989 ± 0.2488 |
 
@@ -69,8 +69,8 @@ UNSW-NB15), all three paradigms achieve dramatic improvements across enterprise 
 
 | Paradigm | Method | Supervision | F1 | PR-AUC | ROC-AUC |
 |----------|--------|-------------|-----|--------|---------|
-| aligned_zero_shot | semantic_alignment | unsupervised | 0.9858 | 0.9719 | 0.4990 |
-| supervised_transfer_fresh_retrain | fresh_retrain | supervised | 1.0000 ± 0.0000 | 0.0000 ± 0.0000 | 0.5000 ± 0.0000 |
+| aligned_zero_shot | semantic_alignment | unsupervised | 0.9950 | 0.9900 | 0.5000 |
+| supervised_transfer_fresh_retrain | fresh_retrain | supervised | 1.0000 ± 0.0000 | 1.0000 ± 0.0000 | 1.0000 ± 0.0000 |
 | supervised_transfer_warm_start_fine_tune | warm_start_fine_tune | supervised | 0.0000 ± 0.0000 | 0.0000 ± 0.0000 | 0.5000 ± 0.0000 |
 | domain_adaptation_coral_adaptation | coral_adaptation | unsupervised | 0.7041 ± 0.2092 | 0.3332 ± 0.4713 | 0.6610 ± 0.2277 |
 | domain_adaptation_dann_adaptation | dann_adaptation | unsupervised | 0.7944 ± 0.2789 | 0.3321 ± 0.4696 | 0.5989 ± 0.1398 |
@@ -81,10 +81,10 @@ UNSW-NB15), all three paradigms achieve dramatic improvements across enterprise 
 
 | Dataset | Supervised Upper Bound | Sup. F1 | Unsupervised Operational Winner | Unsup. F1 |
 |---------|------------------------|---------|--------------------------------|-----------|
-| unsw_nb15 | fresh_retrain | 0.9490 ± 0.0056 | coral_adaptation | 0.9565 ± 0.0074 |
-| cic_ids2018 | fresh_retrain | 0.9773 ± 0.0000 | semantic_alignment | 0.9723 |
-| nsl_kdd | warm_start_fine_tune | 0.9811 ± 0.0054 | dann_adaptation | 0.9915 ± 0.0069 |
-| ciciot2023 | fresh_retrain | 1.0000 ± 0.0000 | semantic_alignment | 0.9858 |
+| unsw_nb15 | warm_start_fine_tune | 0.9286 ± 0.0000 | coral_adaptation | 0.9565 ± 0.0074 |
+| cic_ids2018 | fresh_retrain | 0.9773 ± 0.0000 | semantic_alignment | 0.9848 |
+| nsl_kdd | fresh_retrain | 0.9811 ± 0.0050 | semantic_alignment | 0.9950 |
+| ciciot2023 | fresh_retrain | 1.0000 ± 0.0000 | semantic_alignment | 0.9950 |
 
 ---
 

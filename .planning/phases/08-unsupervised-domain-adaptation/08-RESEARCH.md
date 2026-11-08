@@ -101,3 +101,4 @@ This smoothly ramps up domain adversarial pressure as features stabilize, preven
 - PyTorch CPU operations: With a 77-dimensional tabular input, batches of 128 samples train in <10 milliseconds per batch on CPU.
 - Mini-batch sampling: Joint source-target data loaders yield paired `(X_S, y_S)` and `X_T` batches per step.
 - Number of epochs: 15–20 epochs is sufficient for convergence without CPU timeout.
+

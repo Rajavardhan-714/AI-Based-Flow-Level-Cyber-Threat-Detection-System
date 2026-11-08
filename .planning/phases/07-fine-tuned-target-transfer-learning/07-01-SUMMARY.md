@@ -44,3 +44,4 @@ Output:
 
 - `src/models/transfer_trainer.py`: Supervised transfer trainer class.
 - `tests/test_transfer_trainer.py`: Unit test suite covering retraining, warm-start fine-tuning, and sample efficiency curves.
+

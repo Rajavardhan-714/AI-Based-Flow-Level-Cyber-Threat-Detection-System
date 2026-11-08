@@ -139,6 +139,7 @@ Each task was committed atomically:
 ### Auto-fixed Issues
 
 **1. [Rule 3 - Blocking] Added workspace root path to test suite sys.path**
+
 - **Found during:** Task 1 (Verification run)
 - **Issue:** Running pytest directly on `tests/test_dataset_schemas.py` failed with `ModuleNotFoundError: No module named 'tests'`.
 - **Fix:** Added `sys.path.insert(0, str(Path(__file__).resolve().parent.parent))` and created `tests/__init__.py`.

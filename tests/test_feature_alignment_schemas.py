@@ -138,3 +138,4 @@ class TestFeatureAlignmentSchemas:
                 assert "formula" in rule, f"Derived mapping '{target_feat}' missing formula"
             elif tier == "proxy":
                 assert "proxy_rule" in rule, f"Proxy mapping '{target_feat}' missing proxy_rule"
+

@@ -780,3 +780,4 @@ def generate_synthesis_report(
         fh.write("\n".join(sections))
 
     return opath.resolve()
+

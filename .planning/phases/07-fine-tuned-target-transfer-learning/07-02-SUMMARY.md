@@ -43,3 +43,4 @@ Output:
 
 - `src/models/ueba_adapter.py`: Benign-only UEBA anomaly adapter with quantile re-calibration.
 - `tests/test_ueba_adapter.py`: Unit test suite covering benign isolation, calibration bounds, and multi-dataset execution.
+

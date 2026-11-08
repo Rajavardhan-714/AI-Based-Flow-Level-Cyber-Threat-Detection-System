@@ -1,144 +1,236 @@
-import json
+"""
+Cross-Dataset Feature Mapping and Schema Alignment.
+
+Maps UNSW-NB15 network flow records to the CIC-IDS2017 77-feature schema
+based on declarative mappings defined in configs/cross_dataset_mapping.yaml.
+Unmappable features are explicitly tracked and left as NaN without silent imputation.
+"""
+
 import logging
 from pathlib import Path
+from typing import Any
+
+import joblib
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import precision_score, recall_score, f1_score, roc_auc_score, average_precision_score, confusion_matrix
-from xgboost import XGBClassifier
-from src.data_generation.load_real_data import load_cic_ids2017, load_unsw_nb15
+import yaml
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
-def prepare_cross_dataset():
-    logger.info("Loading D1 (CIC-IDS2017)...")
-    d1 = load_cic_ids2017(Path('Data Sets/CIC-IDS2017'))
-    
-    logger.info("Loading D2 (UNSW-NB15)...")
-    d2 = load_unsw_nb15(Path('Data Sets/UNSW-NB15'))
-    
-    # Selected mapped features
-    mapped_features = ['proto_mapped', 'duration_s', 'fwd_pkts', 'bwd_pkts', 'packets_per_sec', 'fwd_pkt_share', 'no_reply', 'mean_iat_s']
-    
-    logger.info(f"D1 total rows after filter: {len(d1)}")
-    logger.info(f"D2 total rows after filter: {len(d2)}")
-    
-    # One-hot encode proto_mapped
-    d1 = pd.get_dummies(d1, columns=['proto_mapped'], dtype=float)
-    d2 = pd.get_dummies(d2, columns=['proto_mapped'], dtype=float)
-    
-    # Ensure both have same proto_mapped columns
-    proto_cols = ['proto_mapped_tcp', 'proto_mapped_udp', 'proto_mapped_icmp', 'proto_mapped_other']
-    for col in proto_cols:
-        if col not in d1.columns: d1[col] = 0.0
-        if col not in d2.columns: d2[col] = 0.0
-        
-    final_features = ['duration_s', 'fwd_pkts', 'bwd_pkts', 'packets_per_sec', 'fwd_pkt_share', 'no_reply', 'mean_iat_s'] + proto_cols
-    
-    # Split D1
-    train_val_df, test_df = train_test_split(d1, test_size=0.15, stratify=d1['Label'], random_state=42)
-    train_df, val_df = train_test_split(train_val_df, test_size=0.15/0.85, stratify=train_val_df['Label'], random_state=42)
-    
-    logger.info(f"D1 Train Rows: {len(train_df)}")
-    logger.info(f"D1 Val Rows: {len(val_df)}")
-    logger.info(f"D1 Test Rows: {len(test_df)}")
-    
-    # Log1p transforms
-    log1p_cols = ['packets_per_sec', 'duration_s', 'mean_iat_s', 'fwd_pkts', 'bwd_pkts']
-    for df in [train_df, val_df, test_df, d2]:
-        for col in log1p_cols:
-            df[col] = np.log1p(df[col])
-            
-    # Scaler
-    scaler = StandardScaler()
-    train_df[final_features] = scaler.fit_transform(train_df[final_features])
-    val_df[final_features] = scaler.transform(val_df[final_features])
-    test_df[final_features] = scaler.transform(test_df[final_features])
-    d2[final_features] = scaler.transform(d2[final_features])
-    
-    # Output Table
-    counts_df = pd.DataFrame({
-        'Train': train_df['Label'].value_counts(),
-        'Val': val_df['Label'].value_counts(),
-        'Test': test_df['Label'].value_counts()
-    }).fillna(0).astype(int)
-    
-    rare_classes = ['Heartbleed', 'Sql Injection', 'Infiltration', 'Web Attack - Sql Injection']
-    rare_train = counts_df.loc[counts_df.index.isin(rare_classes), 'Train'].sum()
-    rare_val = counts_df.loc[counts_df.index.isin(rare_classes), 'Val'].sum()
-    rare_test = counts_df.loc[counts_df.index.isin(rare_classes), 'Test'].sum()
-    counts_df.loc['--- RARE GROUP TOTAL ---'] = [rare_train, rare_val, rare_test]
-    
-    print("\n--- FINAL PER-CLASS SPLIT TABLE ---")
-    print(counts_df.to_string())
-    
-    print("\n--- FINAL MAPPED FEATURE LIST ---")
-    print(final_features)
-    
-    print("\n--- ROW COUNTS AFTER FILTERING ---")
-    print(f"D1: {len(d1)}")
-    print(f"D2: {len(d2)}")
 
-    # ── Evaluation: Zero-Shot Transfer on UNSW-NB15 (D2) ──
-    logger.info("Training cross-dataset model on D1 mapped features...")
-    X_tr = train_df[final_features].values
-    y_tr = train_df['is_attack'].values
-    X_te = test_df[final_features].values
-    y_te = test_df['is_attack'].values
-    X_d2 = d2[final_features].values
-    y_d2 = d2['is_attack'].values
+def load_mapping_config(config_path: str | Path = "configs/cross_dataset_mapping.yaml") -> dict[str, Any]:
+    """
+    Load the cross-dataset YAML mapping specification.
 
-    def compute_metrics(y_true, y_pred, y_prob):
-        prec = float(precision_score(y_true, y_pred, zero_division=0))
-        rec = float(recall_score(y_true, y_pred, zero_division=0))
-        f1 = float(f1_score(y_true, y_pred, zero_division=0))
-        pr_auc = float(average_precision_score(y_true, y_prob)) if y_prob is not None else 0.0
-        roc_auc = float(roc_auc_score(y_true, y_prob)) if y_prob is not None else 0.0
-        tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
-        fpr = float(fp / (fp + tn)) if (fp + tn) > 0 else 0.0
-        return {
-            "precision": prec,
-            "recall": rec,
-            "f1": f1,
-            "roc_auc": roc_auc,
-            "pr_auc": pr_auc,
-            "fpr": fpr,
-            "tp": int(tp), "fp": int(fp), "fn": int(fn), "tn": int(tn)
-        }
+    Args:
+        config_path: Path to the YAML mapping configuration file.
 
-    xgb = XGBClassifier(n_estimators=100, max_depth=6, learning_rate=0.05, random_state=42, eval_metric="auc", n_jobs=-1)
-    xgb.fit(X_tr, y_tr)
+    Returns:
+        dict: Parsed mapping configuration dictionary.
 
-    d1_preds = xgb.predict(X_te)
-    d1_probs = xgb.predict_proba(X_te)[:, 1]
-    d1_metrics = compute_metrics(y_te, d1_preds, d1_probs)
+    Raises:
+        FileNotFoundError: If configuration file does not exist.
+    """
+    path = Path(config_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Mapping configuration not found at {path.resolve()}")
 
-    d2_preds = xgb.predict(X_d2)
-    d2_probs = xgb.predict_proba(X_d2)[:, 1]
-    d2_metrics = compute_metrics(y_d2, d2_preds, d2_probs)
+    with open(path, "r", encoding="utf-8") as f:
+        config = yaml.safe_load(f)
+    return config
 
-    results = {
-        "aligned_features": final_features,
-        "d1_train_samples": int(len(train_df)),
-        "d1_test_samples": int(len(test_df)),
-        "d2_unsw_samples": int(len(d2)),
-        "models": {
-            "XGBoost": {
-                "d1_test": d1_metrics,
-                "d2_zero_shot_unsw": d2_metrics
-            }
-        }
-    }
 
-    eval_dir = Path("evaluation_results")
-    eval_dir.mkdir(exist_ok=True)
-    with open(eval_dir / "cross_dataset_results.json", "w") as f:
-        json.dump(results, f, indent=2)
+def map_protocol_value(val: Any, proto_map: dict[str, int]) -> int:
+    """
+    Map protocol field to standard numeric IANA protocol ID.
 
-    logger.info(f"Cross-dataset evaluation complete. Saved to {eval_dir / 'cross_dataset_results.json'}")
-    logger.info(f"D1 Test F1: {d1_metrics['f1']:.4f}, D2 Zero-Shot UNSW-NB15 F1: {d2_metrics['f1']:.4f}")
-    
-if __name__ == "__main__":
-    prepare_cross_dataset()
+    Args:
+        val: Protocol value (string, integer, or category).
+        proto_map: Dictionary mapping protocol names to integer IDs.
+
+    Returns:
+        int: Mapped protocol number.
+    """
+    if pd.isna(val):
+        return proto_map.get("other", 0)
+
+    val_str = str(val).strip().lower()
+    if val_str in proto_map:
+        return proto_map[val_str]
+    if val_str.isdigit():
+        return int(val_str)
+    return proto_map.get("other", 0)
+
+
+def map_unsw_to_cic(
+    df: pd.DataFrame,
+    config_path: str | Path = "configs/cross_dataset_mapping.yaml",
+    expected_columns_path: str | Path = "saved_models/full_feature_cols.joblib",
+) -> tuple[pd.DataFrame, list[str], list[str]]:
+    """
+    Map UNSW-NB15 features into the CIC-IDS2017 schema.
+
+    Genuinely equivalent features are calculated and mapped into the target
+    schema. All unmappable features are explicitly assigned NaN values and
+    tracked in the unmapped list. Never silently imputes missing values.
+
+    Args:
+        df: Input DataFrame containing UNSW-NB15 records.
+        config_path: Path to YAML mapping configuration.
+        expected_columns_path: Path to serialized list of 77 target features.
+
+    Returns:
+        tuple containing:
+            - aligned_df (pd.DataFrame): 77-column DataFrame with NaNs for unmapped features.
+            - mapped_columns (list[str]): Names of successfully mapped features.
+            - unmapped_columns (list[str]): Names of unmappable features explicitly left as NaN.
+
+    Raises:
+        ValueError: If input DataFrame is empty or missing required base columns.
+    """
+    if df.empty:
+        raise ValueError("Input DataFrame is empty.")
+
+    config = load_mapping_config(config_path)
+    mappings = config.get("mappings", {})
+    proto_map = config.get("protocol_number_map", {"tcp": 6, "udp": 17, "icmp": 1, "other": 0})
+
+    # Load canonical 77-feature column ordering
+    cols_path = Path(expected_columns_path)
+    if cols_path.exists():
+        target_columns: list[str] = joblib.load(cols_path)
+    else:
+        # Fallback to configured target columns or keys
+        logger.warning(f"Target columns file {cols_path} not found. Constructing from config.")
+        target_columns = list(mappings.keys()) + config.get("unmappable_features", [])
+
+    aligned = pd.DataFrame(index=df.index)
+    mapped_columns: list[str] = []
+
+    # Map direct and derived genuine features
+    for target_col, spec in mappings.items():
+        source_type = spec.get("source_type")
+        try:
+            if source_type == "direct":
+                src_col = spec["source_col"]
+                if src_col in df.columns:
+                    aligned[target_col] = pd.to_numeric(df[src_col], errors="coerce").astype(float)
+                    mapped_columns.append(target_col)
+                else:
+                    logger.warning(f"Source column '{src_col}' not found for '{target_col}'.")
+                    aligned[target_col] = np.nan
+
+            elif source_type == "derived":
+                formula = spec["formula"]
+                if formula == "dur * 1e6":
+                    aligned[target_col] = (pd.to_numeric(df["dur"], errors="coerce") * 1e6).astype(float)
+                    mapped_columns.append(target_col)
+                elif formula == "rate":
+                    aligned[target_col] = pd.to_numeric(df["rate"], errors="coerce").astype(float)
+                    mapped_columns.append(target_col)
+                elif formula == "(sbytes + dbytes) / dur":
+                    tot_bytes = pd.to_numeric(df["sbytes"], errors="coerce") + pd.to_numeric(df["dbytes"], errors="coerce")
+                    dur = pd.to_numeric(df["dur"], errors="coerce")
+                    aligned[target_col] = np.where(dur > 0, tot_bytes / dur, 0.0)
+                    mapped_columns.append(target_col)
+                elif formula == "(sbytes + dbytes) / (spkts + dpkts)":
+                    tot_bytes = pd.to_numeric(df["sbytes"], errors="coerce") + pd.to_numeric(df["dbytes"], errors="coerce")
+                    tot_pkts = pd.to_numeric(df["spkts"], errors="coerce") + pd.to_numeric(df["dpkts"], errors="coerce")
+                    aligned[target_col] = np.where(tot_pkts > 0, tot_bytes / tot_pkts, 0.0)
+                    mapped_columns.append(target_col)
+                elif formula == "dpkts / spkts":
+                    spkts = pd.to_numeric(df["spkts"], errors="coerce")
+                    dpkts = pd.to_numeric(df["dpkts"], errors="coerce")
+                    aligned[target_col] = np.where(spkts > 0, dpkts / spkts, 0.0)
+                    mapped_columns.append(target_col)
+                else:
+                    logger.warning(f"Unrecognized formula '{formula}' for '{target_col}'.")
+                    aligned[target_col] = np.nan
+
+            elif source_type == "protocol_mapping":
+                src_col = spec.get("source_col", "proto")
+                if src_col in df.columns:
+                    aligned[target_col] = df[src_col].apply(lambda p: map_protocol_value(p, proto_map)).astype(float)
+                    mapped_columns.append(target_col)
+                else:
+                    logger.warning(f"Protocol source column '{src_col}' not found.")
+                    aligned[target_col] = np.nan
+
+        except Exception as err:
+            logger.error(f"Error mapping feature '{target_col}': {err}")
+            aligned[target_col] = np.nan
+
+    # Identify all unmapped target features
+    unmapped_columns = [col for col in target_columns if col not in mapped_columns]
+    for col in unmapped_columns:
+        aligned[col] = np.nan
+
+    # Reorder columns to exactly match expected target schema
+    aligned = aligned[target_columns].copy()
+
+    # Retain ground truth label if present
+    lbl_cfg = config.get("label_mapping", {})
+    src_lbl = lbl_cfg.get("source_col", "label")
+    tgt_lbl = lbl_cfg.get("target_col", "is_attack")
+    if src_lbl in df.columns:
+        aligned[tgt_lbl] = pd.to_numeric(df[src_lbl], errors="coerce").fillna(0).astype(int)
+
+    logger.info(
+        f"Mapped {len(mapped_columns)} features to CIC-IDS2017 schema. "
+        f"{len(unmapped_columns)} features left as NaN (unmappable)."
+    )
+    return aligned, mapped_columns, unmapped_columns
+
+
+def load_unsw_dataset(data_dir: Path | str | None = None) -> pd.DataFrame:
+    """
+    Load UNSW-NB15 dataset files from raw or standard directory paths.
+
+    Checks data_dir if provided, then data/raw/UNSW-NB15, then Data Sets/UNSW-NB15.
+    Degrades gracefully by returning an empty DataFrame if no files are found.
+
+    Args:
+        data_dir: Optional specific directory path to inspect.
+
+    Returns:
+        pd.DataFrame: Concatenated UNSW-NB15 data, or empty DataFrame if missing.
+    """
+    search_dirs: list[Path] = []
+    if data_dir is not None:
+        search_dirs.append(Path(data_dir))
+    else:
+        search_dirs.extend([
+            Path("data/raw/UNSW-NB15"),
+            Path("Data Sets/UNSW-NB15"),
+            Path("data/raw"),
+        ])
+
+    found_files: list[Path] = []
+    for directory in search_dirs:
+        if directory.exists() and directory.is_dir():
+            parquet_files = sorted(directory.glob("*.parquet"))
+            csv_files = sorted(directory.glob("*.csv"))
+            all_files = parquet_files if parquet_files else csv_files
+            if all_files:
+                found_files = all_files
+                logger.info(f"Located UNSW-NB15 data in {directory} ({len(found_files)} files)")
+                break
+
+    if not found_files:
+        logger.warning("No UNSW-NB15 data files found across candidate directories.")
+        return pd.DataFrame()
+
+    dfs = []
+    for filepath in found_files:
+        logger.info(f"Reading {filepath.name}...")
+        if filepath.suffix == ".parquet":
+            dfs.append(pd.read_parquet(filepath))
+        elif filepath.suffix == ".csv":
+            dfs.append(pd.read_csv(filepath))
+
+    if not dfs:
+        return pd.DataFrame()
+
+    combined = pd.concat(dfs, ignore_index=True)
+    logger.info(f"Loaded UNSW-NB15 dataset with {len(combined)} rows, {len(combined.columns)} columns.")
+    return combined

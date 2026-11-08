@@ -94,3 +94,4 @@ class TestAlignedZeroShot:
             assert 0.0 <= opt["pr_auc"] <= 1.0
             assert 0.0 <= opt["roc_auc"] <= 1.0
             assert opt["f1"] >= 0.0
+

@@ -44,3 +44,4 @@
   - Unsupervised/adversarial domain adaptation without target labels (CORAL, MMD, DANN — Phase 8).
   - Final cross-approach multi-milestone synthesis (Phase 9).
   - Streaming inference / live capture endpoints (Milestone v1.2).
+

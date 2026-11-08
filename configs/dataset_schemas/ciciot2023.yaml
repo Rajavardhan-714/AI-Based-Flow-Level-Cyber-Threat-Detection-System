@@ -272,3 +272,4 @@ known_feature_gaps:
     - "TCP initial window advertisement sizes (Init Fwd Win Byts, Init Bwd Win Byts)"
     - "Directional IAT metrics (Fwd IAT Mean/Max/Min, Bwd IAT Mean/Max/Min)"
     - "Subflow level packet and byte aggregations"
+

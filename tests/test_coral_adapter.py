@@ -92,3 +92,4 @@ def test_coral_divergence_reduction() -> None:
     assert 0.0 <= eval_res["f1"] <= 1.0
     assert 0.0 <= eval_res["pr_auc"] <= 1.0
     assert len(clf.predict_risk(Xt_test)) == len(Xt_test)
+

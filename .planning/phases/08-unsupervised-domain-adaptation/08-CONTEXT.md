@@ -50,3 +50,4 @@
   - Cross-approach final evaluation synthesis and Pareto frontier generation (Phase 9).
   - Online streaming adaptation / live network interfaces (Milestone v1.2).
   - Multi-class domain adaptation (binary intrusion vs benign is standard for cross-dataset domain adaptation).
+

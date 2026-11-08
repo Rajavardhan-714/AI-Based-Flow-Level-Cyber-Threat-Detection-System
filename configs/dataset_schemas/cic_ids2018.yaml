@@ -314,3 +314,4 @@ known_feature_gaps:
     - "Service / application protocol string (service is derived from port, not explicitly labeled)"
     - "Connection state flags (SYN/ACK sequence numbers, connection state machines)"
     - "Application layer content depth (e.g. trans_depth, response_body_len)"
+

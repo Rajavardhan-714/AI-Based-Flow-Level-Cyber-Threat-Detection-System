@@ -67,3 +67,4 @@ Completed the zero-shot cross-dataset evaluation pipeline and baseline benchmark
 
 3. **Integration Test Suite (`tests/test_aligned_zeroshot.py`)**:
    - 3 integration tests verifying CLI execution, statistical improvement over v1.0 baseline, and benchmark report schema integrity.
+

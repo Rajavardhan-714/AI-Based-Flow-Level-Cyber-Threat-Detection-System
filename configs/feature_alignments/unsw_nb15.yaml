@@ -179,3 +179,4 @@ mappings:
       dest_jitter_col: "djit"
       scale_factor: 1000.0
     description: "Flow IAT standard deviation approximated from source and dest jitter"
+

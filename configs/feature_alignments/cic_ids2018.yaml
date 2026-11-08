@@ -390,3 +390,4 @@ mappings:
     tier: "direct"
     source_col: "Idle Min"
     description: "Minimum idle flow time"
+

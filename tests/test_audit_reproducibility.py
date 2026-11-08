@@ -222,3 +222,4 @@ class TestDownloader:
         assert (target_dir / "cic_ids2018" / "02-14-2018.csv").exists()
         assert (target_dir / "nsl_kdd" / "KDDTrain+.txt").exists()
         assert (target_dir / "ciciot2023" / "part-00000.csv").exists()
+

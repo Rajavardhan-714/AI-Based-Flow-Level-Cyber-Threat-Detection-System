@@ -124,3 +124,4 @@ class TestFeatureAligner:
 
         coverage = aligner.get_coverage_ratio(mask_df)
         assert coverage > 0.20, f"{dataset_name} coverage ratio unexpectedly low: {coverage}"
+

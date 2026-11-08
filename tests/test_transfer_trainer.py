@@ -91,3 +91,4 @@ def test_sample_efficiency_curve(unsw_train_test_data: tuple[pd.DataFrame, pd.Da
         assert "warm_start" in curve
         assert "delta_f1" in curve
         assert isinstance(curve["delta_f1"], float)
+

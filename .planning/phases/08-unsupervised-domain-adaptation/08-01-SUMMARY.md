@@ -47,3 +47,4 @@ Output:
 
 - `src/models/coral_adapter.py`: Analytical CORAL whitening/coloring transformer, multi-scale MMD metric engine, and `CORALThreatClassifier`.
 - `tests/test_coral_adapter.py`: Unit test suite verifying covariance alignment, MMD calculations, and zero-shot evaluation.
+

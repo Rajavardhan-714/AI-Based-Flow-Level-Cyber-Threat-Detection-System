@@ -91,3 +91,4 @@ def test_benchmark_artifacts_integrity(tmp_path: Path) -> None:
     assert "# Multi-Seed Target Transfer Learning Benchmark Report" in md_text
     assert "Executive Summary & Comparative Matrix" in md_text
     assert "Sample-Efficiency Scaling Trajectory" in md_text
+

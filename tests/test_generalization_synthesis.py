@@ -518,3 +518,4 @@ class TestSynthesisRunnerExecution:
         assert result.returncode == 0
         assert "from-cache" in result.stdout or "from-cache" in result.stderr
         assert "output-dir" in result.stdout or "output-dir" in result.stderr
+

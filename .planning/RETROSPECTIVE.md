@@ -48,3 +48,4 @@
 ### Key Lessons
 - Deep generative models (CTGAN/TVAE) can fail discriminator AUC quality gates and risk memorization on network flow tabular data; classical interpolation (SMOTE) proved superior.
 - Cross-dataset generalization drops to near-zero ($F_1 = 0.0056$) without explicit semantic feature alignment.
+
