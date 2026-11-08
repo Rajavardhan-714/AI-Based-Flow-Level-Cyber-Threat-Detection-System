@@ -233,3 +233,86 @@ def test_websocket_graceful_disconnect(client):
     with client.websocket_connect("/stream") as websocket:
         websocket.close()
 
+
+# ==============================================================================
+# Task 4: SIEM Export Format Switching Tests (PKG-03, D-03)
+# ==============================================================================
+
+
+def test_predict_cef_format_query_param(client, sample_flow_dict):
+    """Verify POST /predict?format=cef returns text/plain media type containing CEF strings."""
+    # Single flow with CEF format
+    response = client.post("/predict?format=cef", json=sample_flow_dict)
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/plain")
+    assert "CEF:0|AI-IDS|HybridThreatDetector|1.2|" in response.text
+    assert "cs1Label=FusedRisk" in response.text
+    assert "externalId=test_flow_001" in response.text
+
+    # Batch flows with CEF format
+    batch_payload = {"flows": [sample_flow_dict, sample_flow_dict]}
+    batch_resp = client.post("/predict?format=cef", json=batch_payload)
+    assert batch_resp.status_code == 200
+    lines = [line for line in batch_resp.text.strip().split("\n") if line.strip()]
+    assert len(lines) == 2
+    for line in lines:
+        assert line.startswith("CEF:0|AI-IDS|HybridThreatDetector|1.2|")
+
+
+def test_predict_json_siem_format_query_param(client, sample_flow_dict):
+    """Verify POST /predict?format=json (or format=siem) returns ECS-formatted alert events."""
+    # Test format=json
+    response_json = client.post("/predict?format=json", json=sample_flow_dict)
+    assert response_json.status_code == 200
+    assert response_json.headers["content-type"].startswith("application/json")
+    records = response_json.json()
+    assert isinstance(records, list)
+    assert len(records) == 1
+    assert "@timestamp" in records[0]
+    assert records[0]["ecs"] == {"version": "8.11.0"}
+    assert records[0]["ai_ids"]["flow_id"] == "test_flow_001"
+
+    # Test format=siem
+    response_siem = client.post("/predict?format=siem", json=sample_flow_dict)
+    assert response_siem.status_code == 200
+    records_siem = response_siem.json()
+    assert isinstance(records_siem, list)
+    assert records_siem[0]["threat"]["tactic"]["name"] == "Evasion-Resilient Defense"
+
+
+def test_websocket_stream_cef_format(client, sample_flow_dict):
+    """Verify WebSocket client requesting CEF format receives streamed CEF text frames."""
+    # 1. Via query param /stream?format=cef
+    with client.websocket_connect("/stream?format=cef") as websocket:
+        websocket.send_json(sample_flow_dict)
+        raw_cef = websocket.receive_text()
+        assert raw_cef.startswith("CEF:0|AI-IDS|HybridThreatDetector|1.2|")
+        assert "cs1Label=FusedRisk" in raw_cef
+        assert "externalId=test_flow_001" in raw_cef
+
+    # 2. Via frame payload format override
+    with client.websocket_connect("/stream") as websocket:
+        websocket.send_json({"format": "cef", "flows": [sample_flow_dict]})
+        raw_cef = websocket.receive_text()
+        assert raw_cef.startswith("CEF:0|AI-IDS|HybridThreatDetector|1.2|")
+
+
+def test_websocket_stream_json_format(client, sample_flow_dict):
+    """Verify WebSocket client requesting JSON SIEM format receives streamed ECS JSON frames."""
+    # 1. Via query param /stream?format=json
+    with client.websocket_connect("/stream?format=json") as websocket:
+        websocket.send_json(sample_flow_dict)
+        data = websocket.receive_json()
+        assert isinstance(data, list)
+        assert len(data) == 1
+        assert "@timestamp" in data[0]
+        assert data[0]["ecs"] == {"version": "8.11.0"}
+
+    # 2. Via frame payload format override (siem)
+    with client.websocket_connect("/stream") as websocket:
+        websocket.send_json({"format": "siem", "flows": [sample_flow_dict]})
+        data = websocket.receive_json()
+        assert isinstance(data, list)
+        assert data[0]["ai_ids"]["flow_id"] == "test_flow_001"
+
+

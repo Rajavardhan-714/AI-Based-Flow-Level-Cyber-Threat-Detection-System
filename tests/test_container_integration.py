@@ -5,12 +5,17 @@ Unit and Integration Tests for Container Packaging & Docker Compose Orchestratio
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 import yaml
+from fastapi.testclient import TestClient
+
+from src.service.app import app
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -40,6 +45,27 @@ def docker_compose_config() -> dict:
     assert dc_path.exists(), f"docker-compose.yml not found at {dc_path}"
     with open(dc_path, "r", encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+@pytest.fixture
+def sample_e2e_attack_flow() -> dict:
+    """Simulated malicious flow telemetry for end-to-end alert verification."""
+    return {
+        "flow_id": "attack_flow_e2e_01",
+        "src_ip": "192.168.1.100",
+        "dst_ip": "10.0.0.1",
+        "src_port": 54321,
+        "dst_port": 80,
+        "protocol": 6,
+        "timestamp": 1700000500.0,
+        "duration": 1.5,
+        "features": {
+            "Total Fwd Packets": 10.0,
+            "Total Backward Packets": 8.0,
+            "Total Length of Fwd Packets": 1500.0,
+            "Total Length of Bwd Packets": 4000.0,
+        },
+    }
 
 
 def test_dockerfile_multi_stage_structure(dockerfile_content):
@@ -132,4 +158,86 @@ def test_docker_compose_cli_validation():
         if "daemon" in result.stderr.lower() or "connect" in result.stderr.lower():
             pytest.skip(f"Docker daemon not running: {result.stderr.strip()}")
         pytest.fail(f"docker compose config failed: {result.stderr}")
+
+
+# ==============================================================================
+# End-to-End Pipeline & Security Hardening Verification (PKG-04, D-01, D-04)
+# ==============================================================================
+
+
+def test_e2e_flow_to_cef_alert(sample_e2e_attack_flow):
+    """Verify feeding simulated attack flow telemetry yields compliant ArcSight CEF alert matching regex."""
+    with TestClient(app) as client:
+        response = client.post("/predict?format=cef", json=sample_e2e_attack_flow)
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/plain")
+        cef_pattern = re.compile(
+            r"CEF:0\|AI-IDS\|HybridThreatDetector\|1\.2\|THREAT-HYBRID\|.+cs1Label=FusedRisk"
+        )
+        assert cef_pattern.search(response.text) is not None, f"CEF output failed regex: {response.text}"
+        assert "externalId=attack_flow_e2e_01" in response.text
+        assert "src=192.168.1.100" in response.text
+        assert "dst=10.0.0.1" in response.text
+
+
+def test_e2e_flow_to_ecs_json_alert(sample_e2e_attack_flow):
+    """Verify feeding simulated attack flow telemetry yields valid ECS JSON alert events."""
+    with TestClient(app) as client:
+        response = client.post("/predict?format=json", json=sample_e2e_attack_flow)
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("application/json")
+        records = response.json()
+        assert isinstance(records, list)
+        assert len(records) == 1
+        event = records[0]
+
+        # Validate required ECS top-level keys
+        for key in ("@timestamp", "ecs", "event", "source", "destination", "network", "threat", "ai_ids"):
+            assert key in event, f"Missing required ECS top-level key: {key}"
+
+        # Validate ISO 8601 UTC timestamp format
+        ts = datetime.fromisoformat(event["@timestamp"])
+        assert ts.tzinfo is not None
+
+        # Validate threat classification
+        assert event["event"]["kind"] == "alert"
+        assert event["threat"]["indicator"]["confidence"] in ("low", "medium", "high")
+        assert event["threat"]["indicator"]["score"] >= 0.0
+        assert event["threat"]["tactic"]["name"] == "Evasion-Resilient Defense"
+
+        # Validate AI-IDS enriched telemetry
+        assert event["ai_ids"]["flow_id"] == "attack_flow_e2e_01"
+        assert event["ai_ids"]["is_threat"] is True
+        assert event["ai_ids"]["fused_risk"] > 0.5
+
+
+def test_e2e_compose_configuration_and_ports(docker_compose_config):
+    """Verify docker-compose configuration contains threat-detector, port 8000, ro volume, and healthcheck."""
+    assert "services" in docker_compose_config
+    assert "threat-detector" in docker_compose_config["services"]
+    service = docker_compose_config["services"]["threat-detector"]
+
+    # Port mapping 8000:8000
+    ports = service.get("ports", [])
+    assert any("8000:8000" in str(p) for p in ports)
+
+    # Read-only model mount ./saved_models:/app/saved_models:ro
+    volumes = service.get("volumes", [])
+    assert any("saved_models" in str(v) and ":ro" in str(v) for v in volumes)
+
+    # Healthcheck configuration
+    assert "healthcheck" in service
+    hc = service["healthcheck"]
+    assert any("health" in str(elem) for elem in hc.get("test", []))
+
+
+def test_e2e_dockerfile_security_hardened(dockerfile_content):
+    """Verify Dockerfile enforces non-root UID 10001, curl healthcheck, and multi-stage build."""
+    assert "FROM python:3.12-slim AS builder" in dockerfile_content
+    assert "FROM python:3.12-slim AS runner" in dockerfile_content
+    assert "USER 10001:10001" in dockerfile_content or "USER 10001" in dockerfile_content
+    assert "HEALTHCHECK" in dockerfile_content
+    assert "curl" in dockerfile_content
+    assert "saved_models" in dockerfile_content
+
 

@@ -11,7 +11,17 @@ import time
 from typing import Any
 
 import anyio
-from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect, status
+from fastapi import (
+    APIRouter,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    WebSocket,
+    WebSocketDisconnect,
+    status,
+)
+from fastapi.responses import JSONResponse
 
 from src.service.schemas import (
     BatchPredictRequest,
@@ -20,6 +30,7 @@ from src.service.schemas import (
     HealthResponse,
     PredictionResponse,
 )
+from src.service.siem_serializers import SIEMAlertSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -76,11 +87,13 @@ async def health_probe(request: Request) -> HealthResponse:
 async def predict_flows(
     payload: BatchPredictRequest | FlowInputRecord | list[FlowInputRecord],
     request: Request,
-) -> BatchPredictResponse | PredictionResponse:
+    format: str = Query(default="standard", pattern="^(standard|cef|json|siem)$"),
+) -> Any:
     """
     Evaluate single or micro-batch flow telemetry records through the hybrid ensemble.
     Offloads CPU-bound gradient-boosted tree and Isolation Forest calculations
     to worker threads via anyio.to_thread.run_sync per T-12-04.
+    Supports format selection: standard, cef, json/siem (PKG-03).
     """
     pipeline = getattr(request.app.state, "pipeline", None)
     if not pipeline:
@@ -141,6 +154,15 @@ async def predict_flows(
         for p in raw_predictions
     ]
 
+    # Handle SIEM export format requests (PKG-03, D-03)
+    if format == "cef":
+        cef_body = "\n".join(SIEMAlertSerializer.to_cef(p) for p in prediction_responses)
+        return Response(content=cef_body, media_type="text/plain")
+
+    if format in ("json", "siem"):
+        ecs_records = [SIEMAlertSerializer.to_json(p) for p in prediction_responses]
+        return JSONResponse(content=ecs_records)
+
     if is_single and len(prediction_responses) == 1:
         return prediction_responses[0]
 
@@ -152,10 +174,14 @@ async def predict_flows(
 
 
 @router.websocket("/stream")
-async def stream_telemetry_endpoint(websocket: WebSocket) -> None:
+async def stream_telemetry_endpoint(
+    websocket: WebSocket,
+    format: str = "standard",
+) -> None:
     """
     Full-duplex WebSocket endpoint for continuous real-time telemetry streaming and threat alerting.
     Handles malformed JSON without closing connection (T-12-05) and cleanly exits on disconnect.
+    Supports standard JSON, ArcSight CEF, and ECS/Splunk CIM output formats (PKG-03).
     """
     await websocket.accept()
     pipeline = getattr(websocket.app.state, "pipeline", None)
@@ -165,7 +191,7 @@ async def stream_telemetry_endpoint(websocket: WebSocket) -> None:
         await websocket.close(code=status.WS_1011_INTERNAL_ERROR)
         return
 
-    logger.info("Client connected to /stream WebSocket.")
+    logger.info("Client connected to /stream WebSocket with default format: %s.", format)
 
     try:
         while True:
@@ -185,6 +211,11 @@ async def stream_telemetry_endpoint(websocket: WebSocket) -> None:
                 )
                 continue
 
+            current_format = format
+            # Allow frame payload to specify or override format
+            if isinstance(data, dict) and "format" in data:
+                current_format = str(data["format"]).lower()
+
             # Parse incoming items into normalized flow records
             records: list[dict[str, Any]] = []
             if isinstance(data, list):
@@ -193,7 +224,9 @@ async def stream_telemetry_endpoint(websocket: WebSocket) -> None:
                 if "flows" in data and isinstance(data["flows"], list):
                     records = [item if isinstance(item, dict) else {} for item in data["flows"]]
                 else:
-                    records = [data]
+                    flow_dict = {k: v for k, v in data.items() if k != "format"}
+                    if flow_dict:
+                        records = [flow_dict]
 
             if not records:
                 await websocket.send_json(
@@ -204,8 +237,15 @@ async def stream_telemetry_endpoint(websocket: WebSocket) -> None:
             # Offload CPU scoring to threadpool
             try:
                 predictions = await anyio.to_thread.run_sync(pipeline.process_batch, records)
-                response_payload = [p.to_dict() for p in predictions]
-                await websocket.send_json(response_payload)
+                if current_format == "cef":
+                    cef_output = "\n".join(SIEMAlertSerializer.to_cef(p) for p in predictions)
+                    await websocket.send_text(cef_output)
+                elif current_format in ("json", "siem"):
+                    ecs_output = [SIEMAlertSerializer.to_json(p) for p in predictions]
+                    await websocket.send_json(ecs_output)
+                else:
+                    response_payload = [p.to_dict() for p in predictions]
+                    await websocket.send_json(response_payload)
             except Exception as exc:
                 logger.error("Error evaluating stream batch: %s", exc)
                 await websocket.send_json(
