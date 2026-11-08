@@ -70,9 +70,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 11-01-PLAN.md — Streaming PCAP Replay Reader & Micro-Batch Window Aggregator (STREAM-01)
-- [ ] 11-02-PLAN.md — Zeek / Suricata Event Ingestion Parser & Unified Flow Normalizer (STREAM-02, STREAM-03)
-- [ ] 11-03-PLAN.md — End-to-End Streaming Inference Pipeline & $p_{95}$ Latency Benchmark (STREAM-03, STREAM-04)
+- [x] 11-01-PLAN.md — Streaming PCAP Replay Reader & Micro-Batch Window Aggregator (STREAM-01)
+- [x] 11-02-PLAN.md — Zeek / Suricata Event Ingestion Parser & Unified Flow Normalizer (STREAM-02, STREAM-03)
+- [x] 11-03-PLAN.md — End-to-End Streaming Inference Pipeline & $p_{95}$ Latency Benchmark (STREAM-03, STREAM-04)
 
 ---
 
@@ -107,6 +107,6 @@ Plans:
 | 7. Fine-Tuned Target Transfer Learning | v1.1 | 3/3 | Complete | 2026-11-06 |
 | 8. Unsupervised Domain Adaptation | v1.1 | 3/3 | Complete | 2026-11-06 |
 | 9. Multi-Dataset Benchmark & Synthesis | v1.1 | 3/3 | Complete | 2026-11-06 |
-| 10. Adversarial Evasion Hardening | v1.2 | 0/3 | Ready to plan | - |
-| 11. Streaming Flow Inference Engine | v1.2 | 0/3 | Pending | - |
-| 12. Production Packaging & SIEM | v1.2 | 0/3 | Pending | - |
+| 10. Adversarial Evasion Hardening | v1.2 | 3/3 | Complete | 2026-11-08 |
+| 11. Streaming Flow Inference Engine | v1.2 | 3/3 | Complete | 2026-11-08 |
+| 12. Production Packaging & SIEM | v1.2 | 0/3 | Ready to plan | - |

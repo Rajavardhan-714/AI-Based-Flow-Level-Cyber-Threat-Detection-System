@@ -17,10 +17,10 @@
 
 ### Pillar 2: Real-Time Streaming Flow Inference (STREAM-01)
 
-- [ ] **STREAM-01**: Implement streaming flow reader supporting PCAP replay as the primary source with configurable packet replay rates and streaming buffer windows.
-- [ ] **STREAM-02**: Implement streaming flow log ingestion parser supporting Zeek (`conn.log`) and Suricata (`eve.json`) flow event formats.
-- [ ] **STREAM-03**: Implement end-to-end streaming inference pipeline feeding flow records into the pre-trained hybrid fusion detector without model retraining.
-- [ ] **STREAM-04**: Execute automated latency benchmark: measure and log $p_{95}$ per-flow inference latency strictly under $50\text{ ms}$ on PCAP replay streams.
+- [x] **STREAM-01**: Implement streaming flow reader supporting PCAP replay as the primary source with configurable packet replay rates and streaming buffer windows.
+- [x] **STREAM-02**: Implement streaming flow log ingestion parser supporting Zeek (`conn.log`) and Suricata (`eve.json`) flow event formats.
+- [x] **STREAM-03**: Implement end-to-end streaming inference pipeline feeding flow records into the pre-trained hybrid fusion detector without model retraining.
+- [x] **STREAM-04**: Execute automated latency benchmark: measure and log $p_{95}$ per-flow inference latency strictly under $50\text{ ms}$ on PCAP replay streams.
 
 ### Pillar 3: Production Packaging & SIEM Integration (PKG-01)
 
@@ -39,10 +39,10 @@
 | **ADV-02** | Phase 10 | 10-02, 10-03 | Completed |
 | **ADV-03** | Phase 10 | 10-03 | Completed |
 | **ADV-04** | Phase 10 | 10-01, 10-03 | Completed |
-| **STREAM-01** | Phase 11 | 11-01 | Pending |
-| **STREAM-02** | Phase 11 | 11-01, 11-02 | Pending |
-| **STREAM-03** | Phase 11 | 11-02, 11-03 | Pending |
-| **STREAM-04** | Phase 11 | 11-03 | Pending |
+| **STREAM-01** | Phase 11 | 11-01 | Completed |
+| **STREAM-02** | Phase 11 | 11-01, 11-02 | Completed |
+| **STREAM-03** | Phase 11 | 11-02, 11-03 | Completed |
+| **STREAM-04** | Phase 11 | 11-03 | Completed |
 | **PKG-01** | Phase 12 | 12-01 | Pending |
 | **PKG-02** | Phase 12 | 12-02 | Pending |
 | **PKG-03** | Phase 12 | 12-02, 12-03 | Pending |
