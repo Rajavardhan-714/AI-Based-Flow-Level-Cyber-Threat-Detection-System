@@ -43,67 +43,49 @@ def escape_cef_extension(val: Any) -> str:
 def calculate_cef_severity(fused_risk: float) -> int:
     """
     Map continuous threat fused risk score in [0.0, 1.0] to CEF integer severity [1, 10].
-
-    Quantization thresholds:
+    Applies standard half-up quantization:
     - [0.0, 0.1) -> 1
-    - [0.1, 0.3) -> 2 - 3
-    - [0.3, 0.6) -> 4 - 6
-    - [0.6, 0.85) -> 7 - 8
-    - [0.85, 1.0] -> 9 - 10
-    Clamped strictly to [1, 10].
+    - [0.1, 0.3) -> 2 - 3 (e.g. 0.25 -> 3)
+    - [0.3, 0.6) -> 4 - 6 (e.g. 0.50 -> 5)
+    - [0.6, 0.85) -> 7 - 8 (e.g. 0.80 -> 8)
+    - [0.85, 1.0] -> 9 - 10 (e.g. 1.0 -> 10)
+    Clamped strictly to integer [1, 10].
     """
     try:
         val = float(fused_risk)
     except (TypeError, ValueError):
         val = 0.0
-    return min(10, max(1, int(round(val * 10.0 + 1e-9))))
+    clamped = max(0.0, min(1.0, val))
+    return min(10, max(1, int(round(clamped * 10.0 + 1e-9))))
 
 
 def _extract_prediction_fields(pred: StreamPrediction | PredictionResponse | dict[str, Any]) -> dict[str, Any]:
     """Uniformly unpack threat prediction fields across dataclass, Pydantic model, or dict."""
-    if isinstance(pred, dict):
-        flow_id = str(pred.get("flow_id", ""))
-        src_ip = str(pred.get("src_ip", "127.0.0.1"))
-        dst_ip = str(pred.get("dst_ip", "127.0.0.1"))
-        src_port = int(pred.get("src_port", 0))
-        dst_port = int(pred.get("dst_port", 0))
-        protocol = int(pred.get("protocol", pred.get("proto", 6)))
-        timestamp = float(pred.get("timestamp", 0.0))
-        duration = float(pred.get("duration", 0.0))
-        xgb_prob = float(pred.get("xgb_prob", 0.0))
-        ueba_risk = float(pred.get("ueba_risk", 0.0))
-        fused_risk = float(pred.get("fused_risk", 0.0))
-        is_threat = bool(pred.get("is_threat", False))
-        latency_ms = float(pred.get("latency_ms", 0.0))
-    else:
-        flow_id = str(getattr(pred, "flow_id", ""))
-        src_ip = str(getattr(pred, "src_ip", "127.0.0.1"))
-        dst_ip = str(getattr(pred, "dst_ip", "127.0.0.1"))
-        src_port = int(getattr(pred, "src_port", 0))
-        dst_port = int(getattr(pred, "dst_port", 0))
-        protocol = int(getattr(pred, "protocol", getattr(pred, "proto", 6)))
-        timestamp = float(getattr(pred, "timestamp", 0.0))
-        duration = float(getattr(pred, "duration", 0.0))
-        xgb_prob = float(getattr(pred, "xgb_prob", 0.0))
-        ueba_risk = float(getattr(pred, "ueba_risk", 0.0))
-        fused_risk = float(getattr(pred, "fused_risk", 0.0))
-        is_threat = bool(getattr(pred, "is_threat", False))
-        latency_ms = float(getattr(pred, "latency_ms", 0.0))
+    def get_attr(key: str, default: Any, alt_key: str | None = None) -> Any:
+        if isinstance(pred, dict):
+            val = pred.get(key)
+            if val is None and alt_key:
+                val = pred.get(alt_key)
+            return val if val is not None else default
+        val = getattr(pred, key, None)
+        if val is None and alt_key:
+            val = getattr(pred, alt_key, None)
+        return val if val is not None else default
 
     return {
-        "flow_id": flow_id,
-        "src_ip": src_ip,
-        "dst_ip": dst_ip,
-        "src_port": src_port,
-        "dst_port": dst_port,
-        "protocol": protocol,
-        "timestamp": timestamp,
-        "duration": duration,
-        "xgb_prob": xgb_prob,
-        "ueba_risk": ueba_risk,
-        "fused_risk": fused_risk,
-        "is_threat": is_threat,
-        "latency_ms": latency_ms,
+        "flow_id": str(get_attr("flow_id", "")),
+        "src_ip": str(get_attr("src_ip", "127.0.0.1")),
+        "dst_ip": str(get_attr("dst_ip", "127.0.0.1")),
+        "src_port": int(get_attr("src_port", 0)),
+        "dst_port": int(get_attr("dst_port", 0)),
+        "protocol": int(get_attr("protocol", 6, alt_key="proto")),
+        "timestamp": float(get_attr("timestamp", 0.0)),
+        "duration": float(get_attr("duration", 0.0)),
+        "xgb_prob": float(get_attr("xgb_prob", 0.0)),
+        "ueba_risk": float(get_attr("ueba_risk", 0.0)),
+        "fused_risk": float(get_attr("fused_risk", 0.0)),
+        "is_threat": bool(get_attr("is_threat", False)),
+        "latency_ms": float(get_attr("latency_ms", 0.0)),
     }
 
 
@@ -118,13 +100,13 @@ class SIEMAlertSerializer:
         Format:
         CEF:0|AI-IDS|HybridThreatDetector|1.2|{sig_id}|{name}|{severity}|{extensions}
         """
-        f = _extract_prediction_fields(pred)
-        severity = calculate_cef_severity(f["fused_risk"])
+        fields = _extract_prediction_fields(pred)
+        severity = calculate_cef_severity(fields["fused_risk"])
 
-        sig_id = "THREAT-HYBRID" if f["is_threat"] else "FLOW-BENIGN"
+        sig_id = "THREAT-HYBRID" if fields["is_threat"] else "FLOW-BENIGN"
         name = (
             "High-Confidence Malicious Traffic Flow"
-            if f["is_threat"]
+            if fields["is_threat"]
             else "Normal Flow Telemetry"
         )
 
@@ -138,20 +120,20 @@ class SIEMAlertSerializer:
         header = f"CEF:0|{h_vendor}|{h_product}|{h_version}|{h_sig}|{h_name}|{h_sev}|"
 
         ext_pairs = [
-            f"src={escape_cef_extension(f['src_ip'])}",
-            f"dst={escape_cef_extension(f['dst_ip'])}",
-            f"spt={f['src_port']}",
-            f"dpt={f['dst_port']}",
-            f"proto={escape_cef_extension(str(f['protocol']))}",
-            f"cs1={f['fused_risk']:.4f}",
+            f"src={escape_cef_extension(fields['src_ip'])}",
+            f"dst={escape_cef_extension(fields['dst_ip'])}",
+            f"spt={fields['src_port']}",
+            f"dpt={fields['dst_port']}",
+            f"proto={escape_cef_extension(str(fields['protocol']))}",
+            f"cs1={fields['fused_risk']:.4f}",
             "cs1Label=FusedRisk",
-            f"cs2={f['xgb_prob']:.4f}",
+            f"cs2={fields['xgb_prob']:.4f}",
             "cs2Label=XGBProb",
-            f"cs3={f['ueba_risk']:.4f}",
+            f"cs3={fields['ueba_risk']:.4f}",
             "cs3Label=UEBARisk",
-            f"cn1={f['latency_ms']:.3f}",
+            f"cn1={fields['latency_ms']:.3f}",
             "cn1Label=InferenceLatencyMs",
-            f"externalId={escape_cef_extension(f['flow_id'])}",
+            f"externalId={escape_cef_extension(fields['flow_id'])}",
         ]
 
         return f"{header}{' '.join(ext_pairs)}"
@@ -163,11 +145,11 @@ class SIEMAlertSerializer:
 
         Formats UTC timestamps in ISO 8601 format per T-12-07.
         """
-        f = _extract_prediction_fields(pred)
-        severity = calculate_cef_severity(f["fused_risk"])
+        fields = _extract_prediction_fields(pred)
+        severity = calculate_cef_severity(fields["fused_risk"])
 
         # Timestamp in ISO 8601 UTC
-        ts_val = f["timestamp"]
+        ts_val = fields["timestamp"]
         if ts_val > 0.0:
             dt = datetime.fromtimestamp(ts_val, tz=timezone.utc)
         else:
@@ -175,7 +157,7 @@ class SIEMAlertSerializer:
         iso_timestamp = dt.isoformat()
 
         # Protocol mapping
-        proto_num = f["protocol"]
+        proto_num = fields["protocol"]
         if proto_num == 6:
             transport = "tcp"
         elif proto_num == 17:
@@ -184,7 +166,7 @@ class SIEMAlertSerializer:
             transport = str(proto_num)
 
         # Threat confidence band
-        fused = f["fused_risk"]
+        fused = fields["fused_risk"]
         if fused >= 0.8:
             confidence = "high"
         elif fused >= 0.5:
@@ -198,20 +180,20 @@ class SIEMAlertSerializer:
                 "version": "8.11.0",
             },
             "event": {
-                "kind": "alert" if f["is_threat"] else "event",
+                "kind": "alert" if fields["is_threat"] else "event",
                 "category": ["network", "intrusion_detection"],
-                "type": ["indicator"] if f["is_threat"] else ["info"],
-                "outcome": "failure" if f["is_threat"] else "success",
-                "duration": int(f["duration"] * 1_000_000_000),
+                "type": ["indicator"] if fields["is_threat"] else ["info"],
+                "outcome": "failure" if fields["is_threat"] else "success",
+                "duration": int(fields["duration"] * 1_000_000_000),
                 "severity": severity,
             },
             "source": {
-                "ip": f["src_ip"],
-                "port": f["src_port"],
+                "ip": fields["src_ip"],
+                "port": fields["src_port"],
             },
             "destination": {
-                "ip": f["dst_ip"],
-                "port": f["dst_port"],
+                "ip": fields["dst_ip"],
+                "port": fields["dst_port"],
             },
             "network": {
                 "transport": transport,
@@ -227,12 +209,12 @@ class SIEMAlertSerializer:
                 },
             },
             "ai_ids": {
-                "flow_id": f["flow_id"],
+                "flow_id": fields["flow_id"],
                 "fused_risk": round(fused, 4),
-                "xgb_prob": round(f["xgb_prob"], 4),
-                "ueba_risk": round(f["ueba_risk"], 4),
-                "is_threat": f["is_threat"],
-                "latency_ms": round(f["latency_ms"], 3),
+                "xgb_prob": round(fields["xgb_prob"], 4),
+                "ueba_risk": round(fields["ueba_risk"], 4),
+                "is_threat": fields["is_threat"],
+                "latency_ms": round(fields["latency_ms"], 3),
             },
         }
 
@@ -240,3 +222,4 @@ class SIEMAlertSerializer:
     def to_ecs_json(cls, pred: StreamPrediction | PredictionResponse | dict[str, Any]) -> dict[str, Any]:
         """Convenience alias for to_json matching Elastic Common Schema naming convention."""
         return cls.to_json(pred)
+

@@ -9,13 +9,23 @@ import time
 import uuid
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class FlowDict(dict):
+    """Dictionary supporting attribute access for pipeline compatibility."""
+
+    def __getattr__(self, name: str) -> Any:
+        try:
+            return self[name]
+        except KeyError:
+            raise AttributeError(f"'FlowDict' object has no attribute '{name}'")
 
 
 class FlowInputRecord(BaseModel):
     """Single network flow event representation for REST & WebSocket scoring."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="allow")
 
     flow_id: str = Field(
         default_factory=lambda: str(uuid.uuid4()),
@@ -40,7 +50,15 @@ class FlowInputRecord(BaseModel):
         description="Optional dictionary of raw or canonical flow features",
     )
 
-    def to_record_dict(self) -> dict[str, Any]:
+    @model_validator(mode="before")
+    @classmethod
+    def check_not_batch(cls, data: Any) -> Any:
+        """Prevent greedy union matching on batch payloads with 'flows'."""
+        if isinstance(data, dict) and "flows" in data:
+            raise ValueError("Payload with 'flows' key must be processed as a batch request.")
+        return data
+
+    def to_record_dict(self) -> FlowDict:
         """Merge 5-tuple metrics and features dictionary for pipeline normalization."""
         rec: dict[str, Any] = {
             "flow_id": self.flow_id,
@@ -55,7 +73,10 @@ class FlowInputRecord(BaseModel):
         # Overlay explicitly provided flow features if present
         if self.features:
             rec.update(self.features)
-        return rec
+        # Overlay any extra top-level flow features provided
+        if self.__pydantic_extra__:
+            rec.update(self.__pydantic_extra__)
+        return FlowDict(rec)
 
 
 class BatchPredictRequest(BaseModel):

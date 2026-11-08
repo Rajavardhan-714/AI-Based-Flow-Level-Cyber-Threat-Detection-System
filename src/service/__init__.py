@@ -2,6 +2,8 @@
 Production Packaging & SIEM Microservice Package (Phase 12)
 """
 
+from __future__ import annotations
+
 from src.service.app import app, create_app
 from src.service.schemas import (
     BatchPredictRequest,

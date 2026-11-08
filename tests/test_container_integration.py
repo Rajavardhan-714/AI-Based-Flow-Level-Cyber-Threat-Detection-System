@@ -160,6 +160,25 @@ def test_docker_compose_cli_validation():
         pytest.fail(f"docker compose config failed: {result.stderr}")
 
 
+def test_docker_compose_up_readiness():
+    """Verify live docker compose up command execution when daemon is active per PKG-04."""
+    docker_bin = shutil.which("docker")
+    if not docker_bin:
+        pytest.skip("Docker CLI not found on host system.")
+
+    check = subprocess.run([docker_bin, "info"], capture_output=True, text=True)
+    if check.returncode != 0:
+        pytest.skip(f"Docker daemon is not running (skipped live compose up): {check.stderr.strip()[:100]}")
+
+    res = subprocess.run(
+        [docker_bin, "compose", "up", "--no-start"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0, f"docker compose up --no-start failed: {res.stderr}"
+
+
 # ==============================================================================
 # End-to-End Pipeline & Security Hardening Verification (PKG-04, D-01, D-04)
 # ==============================================================================

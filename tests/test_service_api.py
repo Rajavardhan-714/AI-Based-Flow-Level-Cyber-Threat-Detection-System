@@ -180,6 +180,26 @@ def test_predict_invalid_payload_returns_422(client):
     assert response.status_code == 422
 
 
+def test_predict_top_level_raw_features(client):
+    """Verify POST /predict accepts raw top-level feature dictionaries per 12-CONTEXT.md."""
+    flat_payload = {
+        "flow_id": "flat_flow_01",
+        "src_ip": "10.0.0.1",
+        "dst_ip": "10.0.0.2",
+        "src_port": 5000,
+        "dst_port": 80,
+        "protocol": 6,
+        "Destination Port": 80.0,
+        "Total Fwd Packets": 12.0,
+        "Total Backward Packets": 10.0,
+    }
+    response = client.post("/predict", json=flat_payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["flow_id"] == "flat_flow_01"
+    assert "fused_risk" in data
+
+
 
 # ==============================================================================
 # Task 3: WebSocket Streaming Endpoint Tests
@@ -226,6 +246,22 @@ def test_websocket_malformed_json_resilience(client):
         valid_response = websocket.receive_json()
         assert isinstance(valid_response, list)
         assert len(valid_response) == 1
+
+
+def test_websocket_invalid_item_boundary_validation(client):
+    """Verify WebSocket validates frame items against boundary schema returning 422 without dropping socket."""
+    with client.websocket_connect("/stream") as websocket:
+        # Invalid port number
+        websocket.send_json({"src_port": 99999})
+        error_frame = websocket.receive_json()
+        assert error_frame["status"] == 422
+        assert "Validation failed" in error_frame["error"]
+
+        # Socket still alive and accepts subsequent valid frame
+        websocket.send_json({"src_port": 80})
+        valid_res = websocket.receive_json()
+        assert isinstance(valid_res, list)
+        assert len(valid_res) == 1
 
 
 def test_websocket_graceful_disconnect(client):

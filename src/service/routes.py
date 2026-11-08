@@ -26,6 +26,7 @@ from fastapi.responses import JSONResponse
 from src.service.schemas import (
     BatchPredictRequest,
     BatchPredictResponse,
+    FlowDict,
     FlowInputRecord,
     HealthResponse,
     PredictionResponse,
@@ -35,6 +36,21 @@ from src.service.siem_serializers import SIEMAlertSerializer
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+def serialize_predictions(
+    predictions: list[Any],
+    fmt: str,
+) -> tuple[Any, str]:
+    """Serialize predictions into the requested SIEM or standard format."""
+    normalized_fmt = fmt.lower().strip()
+    if normalized_fmt == "cef":
+        cef_lines = "\n".join(SIEMAlertSerializer.to_cef(p) for p in predictions)
+        return cef_lines, "text/plain"
+    if normalized_fmt in ("json", "siem"):
+        ecs_events = [SIEMAlertSerializer.to_json(p) for p in predictions]
+        return ecs_events, "application/json"
+    return [p.to_dict() if hasattr(p, "to_dict") else p for p in predictions], "application/json"
 
 
 @router.get(
@@ -156,11 +172,11 @@ async def predict_flows(
 
     # Handle SIEM export format requests (PKG-03, D-03)
     if format == "cef":
-        cef_body = "\n".join(SIEMAlertSerializer.to_cef(p) for p in prediction_responses)
-        return Response(content=cef_body, media_type="text/plain")
+        cef_body, media_type = serialize_predictions(prediction_responses, "cef")
+        return Response(content=cef_body, media_type=media_type)
 
     if format in ("json", "siem"):
-        ecs_records = [SIEMAlertSerializer.to_json(p) for p in prediction_responses]
+        ecs_records, _ = serialize_predictions(prediction_responses, "json")
         return JSONResponse(content=ecs_records)
 
     if is_single and len(prediction_responses) == 1:
@@ -216,32 +232,53 @@ async def stream_telemetry_endpoint(
             if isinstance(data, dict) and "format" in data:
                 current_format = str(data["format"]).lower()
 
-            # Parse incoming items into normalized flow records
-            records: list[dict[str, Any]] = []
+            # Parse and validate incoming items through boundary schema FlowInputRecord
+            raw_items: list[Any] = []
             if isinstance(data, list):
-                records = [item if isinstance(item, dict) else {} for item in data]
+                raw_items = data
             elif isinstance(data, dict):
                 if "flows" in data and isinstance(data["flows"], list):
-                    records = [item if isinstance(item, dict) else {} for item in data["flows"]]
+                    raw_items = data["flows"]
                 else:
                     flow_dict = {k: v for k, v in data.items() if k != "format"}
                     if flow_dict:
-                        records = [flow_dict]
+                        raw_items = [flow_dict]
 
-            if not records:
+            if not raw_items:
                 await websocket.send_json(
                     {"error": "Empty or unrecognized flow payload", "status": 400}
                 )
+                continue
+
+            records: list[Any] = []
+            validation_failed = False
+            for idx, item in enumerate(raw_items):
+                try:
+                    if isinstance(item, FlowInputRecord):
+                        rec = item.to_record_dict()
+                    elif isinstance(item, dict):
+                        rec = FlowInputRecord(**item).to_record_dict()
+                    else:
+                        raise ValueError(f"Flow item at index {idx} must be a dictionary or flow record.")
+                    records.append(rec)
+                except Exception as val_err:
+                    validation_failed = True
+                    await websocket.send_json(
+                        {"error": f"Validation failed at index {idx}: {str(val_err)}", "status": 422}
+                    )
+                    break
+
+            if validation_failed:
                 continue
 
             # Offload CPU scoring to threadpool
             try:
                 predictions = await anyio.to_thread.run_sync(pipeline.process_batch, records)
                 if current_format == "cef":
-                    cef_output = "\n".join(SIEMAlertSerializer.to_cef(p) for p in predictions)
+                    cef_output, _ = serialize_predictions(predictions, "cef")
                     await websocket.send_text(cef_output)
                 elif current_format in ("json", "siem"):
-                    ecs_output = [SIEMAlertSerializer.to_json(p) for p in predictions]
+                    ecs_output, _ = serialize_predictions(predictions, "json")
                     await websocket.send_json(ecs_output)
                 else:
                     response_payload = [p.to_dict() for p in predictions]

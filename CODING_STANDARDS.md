@@ -34,8 +34,8 @@ This document defines architecture, API, and code quality standards enforced dur
 - **ArcSight CEF (v0.1):**
   - Headers must strictly escape `\` as `\\` and `|` as `\|`.
   - Extension values must strictly escape `\` as `\\`, `=` as `\=`, and `\n` as `\n`.
-  - Severity must be quantized monotonically between 1 and 10 based on fused risk score:
-    `min(10, max(1, int(round(fused_risk * 10))))`.
+  - Severity must be quantized monotonically between 1 and 10 based on fused risk score (half-up rounding):
+    `min(10, max(1, int(round(clamped_risk * 10.0 + 1e-9))))`.
 - **Elastic Common Schema (ECS v8) / Splunk CIM:**
   - Timestamps must always be UTC formatted in RFC 3339 / ISO 8601 (`@timestamp`).
 
@@ -46,3 +46,4 @@ This document defines architecture, API, and code quality standards enforced dur
 - **File Size:** Target files under 500 lines. Split distinct capabilities into cohesive submodules.
 - **Imports:** Group standard library, third-party, and first-party imports with `from __future__ import annotations` enabled.
 - **Testing:** Every new endpoint, serializer, or model pipeline must have unit tests with zero deprecation noise. Run `.\.venv\Scripts\pytest -v -p no:cov`.
+
