@@ -1,0 +1,41 @@
+# Git and VCS
+.git/
+.gitignore
+.gitattributes
+
+# Python virtual environment and caches
+.venv/
+env/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Raw and benchmark datasets
+datasets/
+data/
+*.parquet
+*.csv
+*.pcap
+*.pcapng
+
+# Planning and development artifacts
+.planning/graphs/
+.planning/codebase/
+.planning/intel/
+.agents/
+.gemini/
+reports/aug_checkpoints/
+
+# System and IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
