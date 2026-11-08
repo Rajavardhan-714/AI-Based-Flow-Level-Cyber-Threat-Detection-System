@@ -89,8 +89,8 @@ Plans:
 
 Plans:
 - [ ] 12-01-PLAN.md — Containerization & Environment Isolation with Docker & Docker Compose (PKG-01)
-- [ ] 12-02-PLAN.md — High-Throughput FastAPI Service with REST & WebSocket Endpoints (PKG-02, PKG-03)
-- [ ] 12-03-PLAN.md — SIEM CEF / JSON Alert Serializers & End-to-End Container Verification (PKG-03, PKG-04)
+- [ ] 12-02-PLAN.md — High-Throughput FastAPI REST & WebSocket Service (PKG-02)
+- [ ] 12-03-PLAN.md — Dual-Format SIEM Alert Serializers & End-to-End Verification (PKG-03, PKG-04)
 
 ---
 
