@@ -10,10 +10,10 @@
 
 ### Pillar 1: Adversarial Evasion Hardening (ADV-01)
 
-- [ ] **ADV-01**: Implement adversarial data generation simulating centroid-directed evasion perturbations ($\alpha \in [0.0, 0.5]$) and integrate adversarial training / robust feature regularization into the classifier pipeline.
-- [ ] **ADV-02**: Validate evasion robustness using `src/evaluation/evasion_test.py`: ensure fused model $F_1 \ge 0.85$ at perturbation intensity $\alpha = 0.2$ on test data.
-- [ ] **ADV-03**: Bound clean-data performance degradation: clean-data ($\alpha = 0.0$) test $F_1$ drop must not exceed $0.02$ compared to the unperturbed baseline ($F_1 \ge 0.9735$).
-- [ ] **ADV-04**: Maintain codebase integrity: do not modify `FeatureAligner` or v1.1 transfer learning code except where strictly required for adversarial hardening inference.
+- [x] **ADV-01**: Implement adversarial data generation simulating centroid-directed evasion perturbations ($\alpha \in [0.0, 0.5]$) and integrate adversarial training / robust feature regularization into the classifier pipeline.
+- [x] **ADV-02**: Validate evasion robustness using `src/evaluation/evasion_test.py`: ensure fused model $F_1 \ge 0.85$ at perturbation intensity $\alpha = 0.2$ on test data.
+- [x] **ADV-03**: Bound clean-data performance degradation: clean-data ($\alpha = 0.0$) test $F_1$ drop must not exceed $0.02$ compared to the unperturbed baseline ($F_1 \ge 0.9735$).
+- [x] **ADV-04**: Maintain codebase integrity: do not modify `FeatureAligner` or v1.1 transfer learning code except where strictly required for adversarial hardening inference.
 
 ### Pillar 2: Real-Time Streaming Flow Inference (STREAM-01)
 
@@ -35,10 +35,10 @@
 
 | Requirement | Phase | Plans | Status |
 |---|:---:|:---:|:---:|
-| **ADV-01** | Phase 10 | 10-01, 10-02 | Pending |
-| **ADV-02** | Phase 10 | 10-02, 10-03 | Pending |
-| **ADV-03** | Phase 10 | 10-03 | Pending |
-| **ADV-04** | Phase 10 | 10-01, 10-03 | Pending |
+| **ADV-01** | Phase 10 | 10-01, 10-02 | Completed |
+| **ADV-02** | Phase 10 | 10-02, 10-03 | Completed |
+| **ADV-03** | Phase 10 | 10-03 | Completed |
+| **ADV-04** | Phase 10 | 10-01, 10-03 | Completed |
 | **STREAM-01** | Phase 11 | 11-01 | Pending |
 | **STREAM-02** | Phase 11 | 11-01, 11-02 | Pending |
 | **STREAM-03** | Phase 11 | 11-02, 11-03 | Pending |

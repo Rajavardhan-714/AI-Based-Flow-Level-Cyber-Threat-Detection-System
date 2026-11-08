@@ -22,3 +22,4 @@
 - **ADV-02**: Confirmed $F_1 \ge 0.85$ at $\alpha = 0.2$ (measured 0.9822).
 - **ADV-03**: Confirmed clean drop $\le 0.02$ (measured 0.0149, clean $F_1 = 0.9799$).
 - **ADV-04**: Zero changes to FeatureAligner or transfer-learning contracts.
+

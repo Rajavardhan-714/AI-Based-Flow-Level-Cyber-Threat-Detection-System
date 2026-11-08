@@ -19,3 +19,4 @@
 ## Requirements Verified
 - **ADV-01**: Centroid-directed adversarial data generation pipeline implemented and operational.
 - **ADV-04**: Codebase boundary preserved; zero modifications to FeatureAligner or v1.1 transfer-learning code.
+

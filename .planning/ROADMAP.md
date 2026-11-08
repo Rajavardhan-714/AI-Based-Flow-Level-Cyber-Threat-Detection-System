@@ -31,7 +31,7 @@
 
 ### 🚧 v1.2 Evasion Hardening & Production Pipeline (In Progress)
 
-- [ ] **Phase 10: Adversarial Evasion Hardening & Robust Regularization** — Defend hybrid detection engine against centroid-directed evasion perturbations, ensuring $F_1 \ge 0.85$ at $\alpha = 0.2$ with $\le 0.02$ clean drop.
+- [x] **Phase 10: Adversarial Evasion Hardening & Robust Regularization** — Defend hybrid detection engine against centroid-directed evasion perturbations, ensuring $F_1 \ge 0.85$ at $\alpha = 0.2$ with $\le 0.02$ clean drop.
 - [ ] **Phase 11: Real-Time Streaming Flow Inference Engine** — Ingest and score PCAP replays and Zeek/Suricata flow logs with $p_{95}$ latency $< 50\text{ ms}$.
 - [ ] **Phase 12: Production Packaging & SIEM Integration** — Docker, docker-compose, FastAPI (`/health`, `/predict`, `/stream`), and CEF/JSON alert formatting.
 
@@ -52,9 +52,9 @@
 **Plans**: 3 plans
 
 Plans:
-- [ ] 10-01-PLAN.md — Centroid Adversarial Data Augmentation & Perturbation Generator (ADV-01, ADV-04)
-- [ ] 10-02-PLAN.md — Adversarially Regularized XGBoost & Robust Risk Fusion Retraining (ADV-01, ADV-02)
-- [ ] 10-03-PLAN.md — Comprehensive Evasion Benchmark Verification & Clean Degradation Audit (ADV-02, ADV-03, ADV-04)
+- [x] 10-01-PLAN.md — Centroid Adversarial Data Augmentation & Perturbation Generator (ADV-01, ADV-04)
+- [x] 10-02-PLAN.md — Adversarially Regularized XGBoost & Robust Risk Fusion Retraining (ADV-01, ADV-02)
+- [x] 10-03-PLAN.md — Comprehensive Evasion Benchmark Verification & Clean Degradation Audit (ADV-02, ADV-03, ADV-04)
 
 ---
 
