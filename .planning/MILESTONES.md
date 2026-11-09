@@ -1,5 +1,31 @@
 # Milestones
 
+## v1.2 — Evasion Hardening & Production Pipeline
+
+**Shipped:** 2026-11-09  
+**Phases:** 10–12 (3 total)  
+**GSD Plans:** 9 (9 complete, 100% verified)  
+**Closeout type:** `verified_closeout` (all 3 phases fully verified, audit passed)  
+
+### Accomplishments
+
+- Implemented centroid-directed adversarial data generator ($\alpha \in [0.0, 0.5]$) and robust training pipeline, achieving hardened $F_1 = 0.9822$ at $\alpha = 0.2$ (+0.1322 over target; unhardened baseline $0.0000$) while bounding clean performance degradation to $0.0149 \le 0.02$.
+- Developed high-performance pure-Python binary PCAP replay reader and sliding-window `FlowAggregator` capturing bidirectional 5-tuples, byte distributions, and TCP flag dynamics.
+- Implemented Zeek (`conn.log`) and Suricata (`eve.json`) streaming flow log parsers with canonical 77-column feature normalizer for live telemetry ingestion.
+- Engineered zero-retraining `StreamingInferencePipeline` delivering sub-millisecond per-flow inference ($p_{95} = 0.7928\text{ ms}$, 98.4% headroom below $50\text{ ms}$ threshold) and over 54,000 packets/sec throughput.
+- Authored production multi-stage `Dockerfile` (Python 3.12-slim, non-root UID 10001, curl healthcheck) and `docker-compose.yml` with read-only model artifact mounts (`./saved_models:/app/saved_models:ro`).
+- Built production FastAPI microservice providing `GET /health` model readiness probes, `POST /predict` micro-batch flow scoring offloaded via AnyIO threadpools, and full-duplex `WebSocket /stream` resilient to malformed frames.
+- Implemented enterprise `SIEMAlertSerializer` emitting ArcSight CEF v0.1 format with strict delimiter escaping and monotonic 1-10 severity scaling alongside Elastic Common Schema (ECS v8.11.0) and Splunk CIM JSON events.
+- Created automated integration test suite (37 tests total, 36 passed, 1 skipped) validating container composition, REST/WebSocket routes, SIEM schemas, and end-to-end telemetry flows.
+
+### Archive Files
+
+- [v1.2-ROADMAP.md](milestones/v1.2-ROADMAP.md) — Full phase details, decisions, and closeout notes
+- [v1.2-REQUIREMENTS.md](milestones/v1.2-REQUIREMENTS.md) — All 12 requirements with outcome notes
+- [v1.2-MILESTONE-AUDIT.md](v1.2-MILESTONE-AUDIT.md) — Full milestone audit verification report
+
+---
+
 ## v1.1 — Cross-Dataset Generalization
 
 **Shipped:** 2026-11-07  
@@ -49,4 +75,4 @@
 
 ---
 
-_Next milestone: run `/gsd-new-milestone` to begin planning v1.2_
+_Next milestone: run `/gsd-new-milestone` to begin planning v1.3_

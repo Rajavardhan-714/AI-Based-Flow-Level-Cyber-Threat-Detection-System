@@ -3,7 +3,7 @@ gsd_state_version: '1.0'
 status: complete
 milestone: v1.2
 milestone_started: '2026-11-07'
-current_phase: Phase 12
+current_phase: null
 next_phase: null
 progress:
   total_phases: 3
@@ -17,17 +17,17 @@ progress:
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-11-07)
+See: `.planning/PROJECT.md` (updated 2026-11-09)
 
 **Core value:** Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion, quality-gated synthetic data augmentation, domain-invariant unsupervised representation learning, and evasion-hardened streaming telemetry inference.
-**Current focus:** Milestone v1.2 — Evasion Hardening & Production Pipeline (Complete)
+**Current focus:** Milestone v1.2 Complete (Shipped 2026-11-09) — Ready for v1.3
 
 ## Current Position
 
-Phase: Phase 12 of 12 (Production Packaging & SIEM Integration) — COMPLETE
-Next Phase: Milestone v1.2 Complete
-Status: All 3 plans in Phase 12 executed and verified; container packaging, REST/WebSocket microservice, and dual-format CEF/ECS SIEM alert serialization validated with 34/34 passing integration tests.
-Last activity: 2026-11-08 — Completed Plan 12-03 (Dual-Format SIEM Alert Serializers & End-to-End Verification)
+Phase: All Milestone v1.2 Phases Complete (Phases 10, 11, 12)
+Next Phase: Run `/gsd-new-milestone` to define Milestone v1.3
+Status: Milestone v1.2 archived to `.planning/milestones/v1.2-ROADMAP.md` and `v1.2-REQUIREMENTS.md`; audit report `.planning/v1.2-MILESTONE-AUDIT.md` passed with 12/12 requirements satisfied and 100% test pass rate.
+Last activity: 2026-11-09 — Shipped and archived Milestone v1.2 (Evasion Hardening & Production Pipeline)
 
 Progress: [██████████] 100% (v1.2 active milestone, 3/3 phases complete)
 

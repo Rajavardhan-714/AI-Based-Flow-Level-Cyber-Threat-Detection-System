@@ -2,18 +2,21 @@
 
 ## Current Milestone
 
-**v1.2: Evasion Hardening & Production Pipeline** — started 2026-11-07
-
-Transition the hybrid threat detection engine from research prototypes into an evasion-robust, real-time streaming, and containerized production detection pipeline.
-
-### Core Objectives (v1.2)
-1. **Adversarial Training & Robust Regularization (ADV-01):** Defend the hybrid detection engine (UEBA + XGBoost/DANN fusion) against centroid-directed evasion attacks, ensuring $F_1 \ge 0.85$ at perturbation intensity $\alpha = 0.2$ without degrading clean-data $F_1$ by more than $0.02$.
-2. **Real-Time Streaming Flow Inference (STREAM-01):** Ingest and analyze live network telemetry via PCAP replay and Zeek/Suricata flow logs, achieving a $p_{95}$ per-flow inference latency under $50\text{ ms}$.
-3. **Production Containerization & SIEM Packaging (PKG-01):** Provide a production Dockerfile and docker-compose deployment serving a FastAPI service (`POST /predict`, `GET /health`, `WebSocket /stream`) with validated alert emission in both CEF and JSON formats.
+**Milestone v1.2 Complete** — Shipped 2026-11-09. System is production-packaged and evasion-hardened. Ready for v1.3 milestone planning.
 
 ---
 
 ## Shipped Milestones
+
+### ✅ v1.2: Evasion Hardening & Production Pipeline (Shipped: 2026-11-09)
+
+- **Adversarial Evasion Hardening:** Centroid-directed perturbation generator ($\alpha \in [0.0, 0.5]$) and robust training pipeline. Hardened hybrid detector achieved $F_1 = 0.9822$ at $\alpha = 0.2$ (+0.1322 over $\ge 0.85$ target; unhardened baseline collapsed to $0.0000$). Clean test degradation bounded to $0.0149 \le 0.02$ ($F_1 = 0.9799$).
+- **Streaming Telemetry Ingestion:** Pure-Python binary PCAP replay reader, bidirectional sliding-window `FlowAggregator`, and Zeek (`conn.log`) / Suricata (`eve.json`) log ingestion parsers standardizing to canonical 77-column arrays.
+- **Sub-Millisecond Inference Pipeline:** Zero-retraining streaming inference pipeline evaluated across XGBoost, UEBA Isolation Forest, and Robust Risk Fuser, achieving $p_{95}$ per-flow inference latency of **0.7928 ms** (98.4% headroom under the $50\text{ ms}$ requirement).
+- **Production Packaging & Orchestration:** Multi-stage hardened `Dockerfile` (unprivileged UID 10001, curl healthcheck) and `docker-compose.yml` with read-only model artifact mounts (`./saved_models:/app/saved_models:ro`).
+- **High-Performance FastAPI Service:** `GET /health` model readiness probe, `POST /predict` micro-batch flow scoring offloaded to worker threads via AnyIO, and full-duplex `WebSocket /stream` resilient to malformed frames.
+- **Enterprise SIEM Integration:** Dual-format `SIEMAlertSerializer` emitting RFC-compliant ArcSight CEF v0.1 strings with strict delimiter escaping and monotonic 1-10 severity scaling alongside Elastic Common Schema (ECS v8.11.0) / Splunk CIM JSON events.
+- **Integration Test Suite:** 37 automated tests (36 passed, 1 skipped) validating container composition, API endpoints, WebSocket streaming, and SIEM schema conformance.
 
 ### ✅ v1.1: Cross-Dataset Generalization (Shipped: 2026-11-07)
 
@@ -49,6 +52,26 @@ Accurate, low-latency, and explainable detection of rare network intrusion attac
 - Real-time kernel packet capture driver (operates strictly at flow record/PCAP level)
 
 ---
+
+<details>
+<summary>v1.2 Requirements (all 12 satisfied — archived)</summary>
+
+- `ADV-01`: Adversarial centroid-directed perturbation generation ($\alpha \in [0.0, 0.5]$) and robust training
+- `ADV-02`: Evasion robustness target: Fused model $F_1 \ge 0.85$ at $\alpha = 0.2$ ($F_1 = 0.9822$)
+- `ADV-03`: Bound clean degradation: drop $\le 0.02$ vs unperturbed baseline (drop $= 0.0149$, floor $\ge 0.9735$)
+- `ADV-04`: Maintain codebase boundary integrity (`FeatureAligner` untouched)
+- `STREAM-01`: Pure-Python binary PCAP replay reader with sliding flow aggregation
+- `STREAM-02`: Flow log ingestion parsers for Zeek (`conn.log`) and Suricata (`eve.json`)
+- `STREAM-03`: Streaming inference pipeline with pre-trained models and zero retraining
+- `STREAM-04`: Latency benchmark: $p_{95}$ per-flow inference latency $< 50.0\text{ ms}$ ($0.7928\text{ ms}$)
+- `PKG-01`: Multi-stage production `Dockerfile` and `docker-compose.yml`
+- `PKG-02`: FastAPI service with `GET /health`, `POST /predict`, and `WebSocket /stream`
+- `PKG-03`: Dual-format ArcSight CEF and ECS/Splunk CIM JSON alert serializers
+- `PKG-04`: Automated integration test suite validating container, endpoints, and schemas
+
+See: [`.planning/milestones/v1.2-REQUIREMENTS.md`](milestones/v1.2-REQUIREMENTS.md)
+
+</details>
 
 <details>
 <summary>v1.1 Requirements (all 12 satisfied — archived)</summary>
