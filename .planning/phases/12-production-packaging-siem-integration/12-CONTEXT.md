@@ -12,6 +12,7 @@
 Package the hybrid evasion-hardened threat detection engine and streaming pipeline into a production-ready, containerized microservice running FastAPI with dual-format CEF/JSON alert logging and Docker Compose orchestration.
 
 ### Target Requirements
+
 - **`PKG-01`**: Production-grade `Dockerfile` and `docker-compose.yml` encapsulating runtime dependencies, environment isolation, and pre-trained models.
 - **`PKG-02`**: High-performance FastAPI service providing `GET /health`, `POST /predict`, and `WebSocket /stream`.
 - **`PKG-03`**: SIEM alert serialization emitting threat alerts in both Common Event Format (CEF) and Elastic/Splunk-compatible JSON.
@@ -36,4 +37,3 @@ Package the hybrid evasion-hardened threat detection engine and streaming pipeli
 - Telemetry inputs to `POST /predict` can be submitted as raw flow feature dictionaries, 5-tuple flow metrics, or micro-batches.
 - `WebSocket /stream` endpoint supports bidirectional client sessions: clients can send flow records and receive real-time predictions / alerts.
 - Testing includes `TestClient` API tests that execute in CI/local environment without requiring a running Docker daemon, plus Docker configuration validation (`docker compose config`).
-

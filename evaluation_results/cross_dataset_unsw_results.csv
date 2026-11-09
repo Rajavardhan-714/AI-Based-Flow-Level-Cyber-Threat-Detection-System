@@ -1,0 +1,4 @@
+Model,Precision,Recall,F1,PR-AUC,FPR
+Supervised_XGBoost,0.0,0.0,0.0,0.7283678705661274,0.0
+UEBA_IsolationForest,0.0,0.0,0.0,0.6655870513955457,0.0
+Calibrated_Fusion,0.0,0.0,0.0,0.7283678705661274,0.0

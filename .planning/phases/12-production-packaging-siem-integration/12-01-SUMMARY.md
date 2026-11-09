@@ -55,3 +55,4 @@
 ## 4. Next Steps
 
 Wave 1 (Plan 12-01) is complete. Ready to proceed to Wave 2 (Plan 12-02: High-Throughput FastAPI REST & WebSocket Service) to implement `src/service/schemas.py`, `src/service/app.py`, and `src/service/routes.py`.
+

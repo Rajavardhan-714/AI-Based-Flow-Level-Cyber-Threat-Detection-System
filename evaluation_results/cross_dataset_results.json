@@ -1,0 +1,46 @@
+{
+  "aligned_features": [
+    "duration_s",
+    "fwd_pkts",
+    "bwd_pkts",
+    "packets_per_sec",
+    "fwd_pkt_share",
+    "no_reply",
+    "mean_iat_s",
+    "proto_mapped_tcp",
+    "proto_mapped_udp",
+    "proto_mapped_icmp",
+    "proto_mapped_other"
+  ],
+  "d1_train_samples": 1561828,
+  "d1_test_samples": 334678,
+  "d2_unsw_samples": 257673,
+  "models": {
+    "XGBoost": {
+      "d1_test": {
+        "precision": 0.9463238331268071,
+        "recall": 0.9085519401978863,
+        "f1": 0.9270533013666757,
+        "roc_auc": 0.9934139031251895,
+        "pr_auc": 0.9682513835486273,
+        "fpr": 0.009143520554451265,
+        "tp": 45821,
+        "fp": 2599,
+        "fn": 4612,
+        "tn": 281646
+      },
+      "d2_zero_shot_unsw": {
+        "precision": 0.33694866232827186,
+        "recall": 0.0028298506737595114,
+        "f1": 0.005612564436093848,
+        "roc_auc": 0.3742917269931306,
+        "pr_auc": 0.5773715287404788,
+        "fpr": 0.00986021505376344,
+        "tp": 466,
+        "fp": 917,
+        "fn": 164207,
+        "tn": 92083
+      }
+    }
+  }
+}

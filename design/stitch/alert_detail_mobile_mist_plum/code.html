@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Alert Detail (Mobile) - Sentinel AI</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "tertiary": "#1f3600",
+          "surface-container-high": "#e2e8fa",
+          "primary-fixed": "#ffd7f1",
+          "on-tertiary": "#ffffff",
+          "hairline": "rgba(29, 35, 48, 0.10)",
+          "surface-tint": "#8a467d",
+          "surface-container-low": "#f1f3ff",
+          "on-tertiary-fixed-variant": "#304f01",
+          "outline": "#82737c",
+          "surface-dim": "#d4daec",
+          "secondary": "#555f73",
+          "on-error": "#ffffff",
+          "primary": "#53164b",
+          "safe": "#1F7A5A",
+          "surface": "#FFFFFF",
+          "outline-variant": "#d4c2cc",
+          "on-tertiary-fixed": "#102000",
+          "on-secondary-fixed": "#111c2d",
+          "tertiary-container": "#304f01",
+          "on-tertiary-container": "#9bc169",
+          "suspicious-text": "#8A5200",
+          "ink": "#1D2330",
+          "threat-fill": "#FDE7E4",
+          "suspicious": "#9A5B00",
+          "on-accent": "#FFFFFF",
+          "secondary-fixed-dim": "#bdc7de",
+          "on-secondary": "#ffffff",
+          "error-container": "#ffdad6",
+          "inverse-on-surface": "#edf0ff",
+          "surface-container-highest": "#dde2f4",
+          "inverse-surface": "#2a303e",
+          "accent-soft": "#F3E8F1",
+          "inverse-primary": "#feacea",
+          "surface-bright": "#f9f9ff",
+          "on-primary-container": "#eb9bd7",
+          "surface-container-lowest": "#ffffff",
+          "hairline-strong": "rgba(29, 35, 48, 0.18)",
+          "threat": "#C4281C",
+          "safe-fill": "#E3F3EC",
+          "focus-ring": "rgba(110, 46, 99, 0.40)",
+          "surface-variant": "#dde2f4",
+          "tertiary-fixed": "#c7f092",
+          "threat-text": "#B3221A",
+          "primary-fixed-dim": "#feacea",
+          "primary-container": "#6e2e63",
+          "on-primary-fixed-variant": "#6e2e63",
+          "on-secondary-container": "#596377",
+          "suspicious-fill": "#FFF1D6",
+          "surface-glass": "rgba(255, 255, 255, 0.85)",
+          "surface-container": "#e9edff",
+          "safe-text": "#1A6B4E",
+          "background": "#EEF2F4",
+          "on-error-container": "#93000a",
+          "on-secondary-fixed-variant": "#3d475a",
+          "on-primary-fixed": "#390034",
+          "ink-muted": "#566074",
+          "surface-sunken": "#E4EAED",
+          "tertiary-fixed-dim": "#acd379",
+          "threat-stroke": "#F4B9B3",
+          "safe-stroke": "#BFE3D2",
+          "on-surface-variant": "#50434b",
+          "secondary-fixed": "#d9e3fa",
+          "accent": "#6E2E63",
+          "suspicious-stroke": "#F2D79B",
+          "error": "#ba1a1a",
+          "secondary-container": "#d6e0f8",
+          "accent-hover": "#5A234F",
+          "on-background": "#151c28",
+          "on-primary": "#ffffff",
+          "on-surface": "#151c28"
+        },
+        fontFamily: {
+          display: ['Manrope', 'sans-serif'],
+          body: ['Geist', 'sans-serif'],
+          mono: ['"Geist Mono"', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+body { font-family: 'Geist', sans-serif; }
+.font-mono-data { font-family: 'Geist Mono', monospace; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body class="min-h-screen bg-background flex items-center justify-center p-0 sm:p-4">
+<!-- Mobile Frame (375px) with Background Screen & Dimming Scrim -->
+<div class="relative w-full max-w-[375px] h-[812px] bg-background shadow-2xl overflow-hidden flex flex-col justify-end sm:rounded-[40px] sm:border-[8px] sm:border-[#1D2330]">
+<!-- Simulated Background Dashboard Screen (Dimmed Under Scrim) -->
+<div class="absolute inset-0 bg-[#F4F7F9] p-4 flex flex-col gap-4 pointer-events-none select-none filter blur-[1px]">
+<!-- Mobile App Status Bar & Header -->
+<div class="flex items-center justify-between pt-3 pb-2 text-ink">
+<span class="font-display font-extrabold text-base tracking-tight flex items-center gap-1.5">
+<span class="w-6 h-6 rounded-lg bg-accent flex items-center justify-center text-white text-xs font-bold">S</span>
+        Sentinel AI
+      </span>
+<span class="material-symbols-outlined text-[20px] text-ink-muted">notifications</span>
+</div>
+<!-- Background Metric Cards -->
+<div class="grid grid-cols-2 gap-2.5">
+<div class="p-3 bg-white rounded-2xl border border-hairline shadow-sm">
+<div class="text-[11px] text-ink-muted">Network Risk</div>
+<div class="font-display font-extrabold text-xl text-threat mt-0.5">High</div>
+</div>
+<div class="p-3 bg-white rounded-2xl border border-hairline shadow-sm">
+<div class="text-[11px] text-ink-muted">Active Alerts</div>
+<div class="font-display font-extrabold text-xl text-ink mt-0.5">14 Events</div>
+</div>
+</div>
+<!-- Background Alert Feed Item -->
+<div class="p-3.5 bg-white rounded-2xl border border-hairline shadow-sm space-y-2">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded-full bg-threat-fill text-threat-text text-[10px] font-semibold">THREAT</span>
+<span class="text-[11px] font-mono-data text-ink-muted">03:14 AM</span>
+</div>
+<div class="font-semibold text-xs text-ink">Suspicious Data Transfer</div>
+<div class="text-[11px] text-ink-muted">Gateway Node 02 • 450 MB upload</div>
+</div>
+</div>
+<!-- Dimmed Scrim Backdrop (rgba(29, 35, 48, 0.30)) -->
+<div class="absolute inset-0 bg-[#1D2330]/30 backdrop-blur-[2px] transition-opacity"></div>
+<!-- Mobile Bottom Sheet with Exact Design Spec (Rounded-t-[28px], Surface #FFFFFF) -->
+<div class="relative w-full bg-surface rounded-t-[28px] shadow-[0_-8px_30px_rgba(29,35,48,0.18)] flex flex-col max-h-[735px] border-t border-hairline z-10">
+<!-- Sheet Drag Handle -->
+<div class="w-full flex items-center justify-center pt-3 pb-1 shrink-0">
+<div class="w-10 h-1 rounded-full bg-[#1D2330]/15"></div>
+</div>
+<!-- Sheet Top Meta Bar -->
+<div class="px-4 py-2 border-b border-hairline flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2">
+<!-- Threat Chip: #B3221A on #FDE7E4 with #F4B9B3 stroke -->
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-threat text-white text-[11px] font-bold uppercase tracking-wide"><span class="material-symbols-outlined text-[13px]">report</span><span class="">Threat</span></span>
+<span class="font-mono-data text-xs text-ink-muted font-medium">Event #TR-4089</span>
+<span class="text-[10px] font-mono-data text-ink-muted bg-[#F1F4F6] border border-hairline px-1.5 py-0.5 rounded uppercase">Sample Data</span>
+</div>
+<button aria-label="Close sheet" class="w-9 h-9 flex items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-hairline transition-colors">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Scrollable Sheet Body with Safe Bottom Padding (pb-28) -->
+<div class="px-4 py-3.5 overflow-y-auto space-y-3.5 pb-28">
+<!-- Title & Node Info -->
+<div>
+<h1 class="font-display font-extrabold text-[19px] leading-tight text-ink">Threat: Large Upload to an Unknown Server</h1>
+<p class="text-xs text-ink-muted mt-1 font-medium">Gateway Node 02 • Subnet: <span class="font-mono-data">Guest-WiFi (VLAN 40)</span></p>
+</div>
+<!-- Plain-Language Summary Box -->
+<div class="p-3.5 rounded-2xl bg-[#F8FAFB] border border-hairline space-y-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-threat-text text-[17px]">shield</span>
+<span class="text-xs font-bold text-ink">Why this was flagged</span>
+</div>
+<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white border border-hairline text-ink-muted">Plain Summary</span>
+</div>
+<p class="text-xs text-ink leading-relaxed">
+<strong class="font-semibold text-ink">"Unregistered Laptop"</strong> (<span class="font-mono-data text-[11px]">10.0.4.88</span>) on <strong class="font-semibold text-accent">Guest Wi-Fi</strong> sent <strong class="font-bold text-threat-text font-mono-data">450 MB</strong> to <span class="font-mono-data text-[11px]">194.26.29.112</span> (Bucharest, RO). Plain meaning: <span class="italic font-medium text-ink">"Unusually large upload to an unknown overseas server."</span>
+</p>
+
+</div>
+<!-- Confidence Score -->
+<div class="p-3.5 rounded-2xl bg-white border border-hairline shadow-sm space-y-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-accent text-[18px]">psychology</span>
+<span class="text-xs font-bold text-ink">Detection Confidence</span>
+</div>
+<span class="font-display font-extrabold text-base text-accent font-mono-data">94%</span>
+</div>
+<div class="w-full h-2 bg-[#EEF2F4] rounded-full overflow-hidden">
+<div class="h-full bg-accent rounded-full transition-all duration-500" style="width: 94%;"></div>
+</div>
+<p class="text-[11px] text-ink-muted pt-0.5 leading-snug">
+<strong class="text-ink font-semibold">What this means:</strong> Multiple security checks agree this file transfer is abnormal and risky.
+        </p>
+</div>
+<!-- Top 3 Contributing Signals (Neutral plum influence bars) -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<h2 class="font-display font-bold text-xs uppercase tracking-wider text-ink-muted">Top 3 Contributing Signals</h2>
+<span class="text-[11px] text-ink-muted">Ranked by impact</span>
+</div>
+<!-- Signal 1 -->
+<div class="p-3 rounded-xl bg-[#F8FAFB] border border-hairline space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-ink">Unusual behavior check</span>
+<div class="flex items-center gap-1.5">
+<div class="w-14 h-1.5 rounded-full bg-[#E4EAED] overflow-hidden">
+<div class="h-full bg-accent rounded-full" style="width: 42%;"></div>
+</div>
+<span class="font-mono-data text-xs font-bold text-accent">+42%</span>
+</div>
+</div>
+<p class="text-[11px] text-ink-muted">Device uploaded data at <span class="font-mono-data">3:14 AM</span> (Normal hours: 8 AM – 6 PM).</p>
+<div class="text-[10px] font-mono-data text-accent font-medium pt-0.5">UEBA Baseline • Off-hours spike</div>
+</div>
+<!-- Signal 2 -->
+<div class="p-3 rounded-xl bg-[#F8FAFB] border border-hairline space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-ink">Disguised attack pattern</span>
+<div class="flex items-center gap-1.5">
+<div class="w-14 h-1.5 rounded-full bg-[#E4EAED] overflow-hidden">
+<div class="h-full bg-accent rounded-full" style="width: 31%;"></div>
+</div>
+<span class="font-mono-data text-xs font-bold text-accent">+31%</span>
+</div>
+</div>
+<p class="text-[11px] text-ink-muted">Packet headers match known ransomware disguise tactics.</p>
+<div class="text-[10px] font-mono-data text-accent font-medium pt-0.5">XGBoost Model • Encrypted tunnel</div>
+</div>
+<!-- Signal 3 -->
+<div class="p-3 rounded-xl bg-[#F8FAFB] border border-hairline space-y-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1">
+<span class="text-xs font-bold text-ink">Never-seen-before pattern</span>
+<span class="text-[10px] font-mono-data text-ink-muted px-1 rounded bg-[#E4EAED]">(DANN)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<div class="w-14 h-1.5 rounded-full bg-[#E4EAED] overflow-hidden">
+<div class="h-full bg-accent rounded-full" style="width: 21%;"></div>
+</div>
+<span class="font-mono-data text-xs font-bold text-accent">+21%</span>
+</div>
+</div>
+<p class="text-[11px] text-ink-muted">Traffic fingerprint differs sharply from typical office patterns.</p>
+<div class="text-[10px] font-mono-data text-accent font-medium pt-0.5">DANN Model • Zero-shot anomaly</div>
+</div>
+</div>
+<!-- Route Row Above Footer -->
+<div class="p-3 rounded-xl bg-[#EEF2F4] border border-hairline text-xs font-mono-data space-y-1">
+<div class="flex items-center gap-1.5 text-ink font-semibold">
+<span class="material-symbols-outlined text-[15px] text-accent">alt_route</span>
+<span class="">Guest Wi-Fi → Gateway → Internet</span>
+</div>
+<div class="text-[11px] text-ink-muted truncate">[10.0.4.88] → [GW-02] → [194.26.29.112:443]</div>
+</div>
+</div>
+<!-- Fixed Action Footer on ONE Row (Min 44px Touch Targets) -->
+<div class="absolute bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-md border-t border-hairline shrink-0 z-20">
+<div class="flex items-center justify-between gap-1.5">
+<!-- Mark as Safe Button -->
+<button class="min-h-[44px] flex-1 px-2 rounded-xl bg-[#F1F4F6] text-ink hover:bg-[#E4EAED] font-semibold text-xs active:scale-[0.98] transition flex items-center justify-center gap-1 border border-hairline">
+<span class="material-symbols-outlined text-[16px] text-safe">verified</span>
+<span class="">Mark as safe</span>
+</button>
+<!-- Send to Security Tools (Plum #6E2E63 Primary Button) -->
+<button class="min-h-[44px] flex-[1.4] px-2 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">share</span>
+<span class="truncate">Send to security tools</span>
+</button>
+<!-- Block Source with Confirm Popover -->
+<div class="relative flex-1">
+<div class="hidden absolute bottom-full right-0 mb-2 w-64 p-3 rounded-xl bg-white shadow-xl border border-threat-stroke z-50" id="block-popover">
+<p class="text-xs font-bold text-ink">Block source from network?</p>
+<p class="text-[11px] text-ink-muted mt-0.5">Disconnects 10.0.4.88 immediately. You can undo this anytime.</p>
+<div class="flex items-center justify-end gap-2 mt-2.5">
+<button class="px-2 py-1 text-xs text-ink-muted hover:text-ink font-medium" onclick="document.getElementById('block-popover').classList.add('hidden')">Cancel</button>
+<button class="px-2.5 py-1 text-xs bg-threat text-white font-semibold rounded-lg shadow-sm" onclick="alert('Device blocked.'); document.getElementById('block-popover').classList.add('hidden')">Confirm Block</button>
+</div>
+</div>
+<button class="min-h-[44px] w-full px-2 rounded-xl border border-threat-stroke bg-threat-fill/50 hover:bg-threat-fill text-threat-text font-semibold text-xs active:scale-[0.98] transition flex items-center justify-center gap-1" onclick="document.getElementById('block-popover').classList.toggle('hidden')">
+<span class="material-symbols-outlined text-[16px]">gpp_bad</span>
+<span class="">Block source</span>
+</button>
+</div>
+</div>
+<p class="text-[10px] text-ink-muted text-center pt-2 font-medium">Sample data • Actions shown here are examples only</p></div>
+</div>
+</div>
+
+
+</body></html>

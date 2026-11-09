@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"><style>
+@layer base {
+  html, body { margin:0; padding:0; }
+  body { overscroll-behavior: none; }
+  main > :first-child { margin-top: 0 !important; }
+  main > :last-child { margin-bottom: 0 !important; }
+}
+::-webkit-scrollbar { display: none; }
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "ink": "#1D2330",
+        "ink-muted": "#566074",
+        "background": "#EEF2F4",
+        "surface": "#FFFFFF",
+        "surface-sunken": "#E4EAED",
+        "hairline": "rgba(29, 35, 48, 0.10)",
+        "hairline-strong": "rgba(29, 35, 48, 0.18)",
+        "accent": "#6E2E63",
+        "accent-hover": "#5A234F",
+        "accent-soft": "#F3E8F1",
+        "on-accent": "#FFFFFF",
+        "safe": "#1F7A5A",
+        "safe-fill": "#E3F3EC",
+        "safe-stroke": "#BFE3D2",
+        "safe-text": "#1A6B4E",
+        "suspicious": "#9A5B00",
+        "suspicious-fill": "#FFF1D6",
+        "suspicious-stroke": "#F2D79B",
+        "suspicious-text": "#8A5200",
+        "threat": "#C4281C",
+        "threat-fill": "#FDE7E4",
+        "threat-stroke": "#F4B9B3",
+        "threat-text": "#B3221A",
+        "surface-glass": "rgba(255, 255, 255, 0.85)"
+      },
+      borderRadius: {
+        "28": "28px",
+        "card": "28px",
+        "tray": "20px",
+        "xl": "16px",
+        "lg": "12px",
+        "md": "8px"
+      },
+      fontFamily: {
+        "heading": ["Manrope", "sans-serif"],
+        "body": ["Geist", "sans-serif"],
+        "mono": ["Geist Mono", "monospace"]
+      },
+      boxShadow: {
+        "card": "0 2px 12px -2px rgba(29, 35, 48, 0.06), 0 1px 3px 0 rgba(29, 35, 48, 0.04)",
+        "double-bezel": "inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 0 1px rgba(29, 35, 48, 0.08)",
+        "sunken": "inset 0 1px 3px rgba(29, 35, 48, 0.06), 0 1px 0 rgba(255, 255, 255, 0.8)"
+      }
+    }
+  }
+}
+</script></head><body class="bg-background font-body text-ink antialiased selection:bg-accent-soft selection:text-accent"><!-- Left Sidebar --><aside class="fixed left-0 top-0 h-full w-64 bg-surface border-r border-hairline z-50 flex flex-col justify-between py-6 px-4 shadow-[1px_0_10px_rgba(29,35,48,0.03)]"><div class="flex flex-col gap-6"><div class="px-2 flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-on-accent shrink-0 shadow-sm"><svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"></path></svg></div><div class="flex flex-col"><span class="font-heading font-extrabold text-[17px] text-ink tracking-tight leading-tight">Sentinel AI</span><span class="font-mono text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Security Suite</span></div></div><!-- Navigation Items --><nav class="flex flex-col gap-1.5"><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-sunken transition-all text-sm font-medium" data-path="monitor" href="#"><span class="material-symbols-outlined text-[20px]">radar</span><span class="">Monitor</span></a><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-sunken transition-all text-sm font-medium" data-path="alerts" href="#"><span class="material-symbols-outlined text-[20px]">notifications_active</span><span class="">Alerts</span></a><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-sunken transition-all text-sm font-medium" data-path="health" href="#"><span class="material-symbols-outlined text-[20px]">monitor_heart</span><span class="">Health</span></a><!-- Active Item: Connect (Plum #6E2E63) --><a aria-current="page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-accent text-on-accent font-semibold text-sm shadow-sm transition-all" data-path="connect" href="#"><span class="material-symbols-outlined text-[20px]">hub</span><span class="">Connect</span></a></nav></div><!-- Sidebar Footer --><div class="flex flex-col gap-3 px-1"><div class="p-3.5 rounded-tray bg-surface-sunken border border-hairline flex flex-col gap-1 shadow-sunken"><div class="flex items-center justify-between"><span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Detection engine</span><span class="w-2 h-2 rounded-full bg-safe"></span></div><p class="font-body text-xs text-ink font-medium">Engine: v2.4.1 Active</p></div><div class="flex items-center justify-between px-2 pt-1"><div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-safe"></div><span class="font-mono text-[11px] text-ink-muted">Live updates</span></div></div></div></aside><!-- Main Content Area --><div class="pl-64"><!-- Top App Header Bar --><header class="fixed top-0 left-64 right-0 h-16 bg-surface/90 backdrop-blur-md border-b border-hairline z-40 flex items-center justify-between px-8"><div class="flex items-center gap-4"><!-- Detection Engine Running Chip --><div class="flex items-center gap-2 px-3 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe-text text-xs font-semibold"><span class="material-symbols-outlined text-[16px] text-safe">check_circle</span><span class="">Detection engine: Running</span></div><div class="hidden md:flex items-center gap-2 text-ink-muted text-xs font-medium"><span class="w-1.5 h-1.5 rounded-full bg-safe"></span><span class="">Network Status: Watching live traffic</span></div></div><div class="flex items-center gap-3"><button aria-label="Notifications" class="w-9 h-9 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-sunken rounded-lg transition-colors relative border border-hairline" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-threat"></span></button></div></header><!-- Page Body Container --><main class="relative pt-16 w-full min-h-screen bg-background"><div class="max-w-7xl mx-auto px-8 py-8 flex flex-col gap-7"><!-- Top Breadcrumbs & Page Heading --><div class="flex flex-col md:flex-row md:items-end justify-between gap-4"><div class="flex flex-col gap-1"><div class="flex items-center gap-2"><span class="font-mono text-[11px] font-bold text-accent uppercase tracking-wider">Integrations &amp; Pipeline</span><span class="text-hairline-strong text-xs">•</span><span class="font-mono text-[11px] text-ink-muted tabular-nums">Engine ID: SN-7749-DKR</span></div><h1 class="font-heading font-extrabold text-[32px] md:text-[36px] text-ink tracking-tight leading-none">Connect &amp; Export</h1><p class="font-body text-sm text-ink-muted mt-0.5">Send alerts to your security tools and manage platform connections (sample data)</p></div><!-- Alert Delivery Indicator --><div class="flex items-center gap-2.5 bg-surface border border-hairline px-3.5 py-2 rounded-xl shadow-card"><div class="w-2.5 h-2.5 rounded-full bg-safe"></div><span class="font-body text-xs font-semibold text-ink">Alert delivery: On</span><span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-surface-sunken text-ink-muted border border-hairline">sample data</span></div></div><!-- Section 1: Top Status Card (Where Sentinel runs) --><section class="bg-surface rounded-28 border border-hairline p-6 shadow-card relative flex flex-col gap-4"><div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6"><!-- Left Column: Identity & Health Status --><div class="flex items-start sm:items-center gap-4"><div class="w-13 h-13 p-3.5 rounded-tray bg-accent-soft border border-hairline flex items-center justify-center shrink-0 text-accent"><span class="material-symbols-outlined text-[30px]">deployed_code</span></div><div class="flex flex-col gap-1.5"><div class="flex flex-wrap items-center gap-3"><h2 class="font-heading font-extrabold text-xl text-ink tracking-tight">Where Sentinel runs</h2><div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-safe-fill border border-safe-stroke text-safe-text font-body text-xs font-semibold"><span class="w-2 h-2 rounded-full bg-safe"></span><span class="material-symbols-outlined text-[15px] text-safe">check_circle</span><span class="">Running in Docker: Healthy</span></div></div><p class="font-body text-xs text-ink-muted">
+              Engine version <span class="font-mono font-medium text-ink">v2.4.1 (Stable)</span> • Production build x86_64
+            </p></div></div><!-- Right Column: Telemetry Specs in Double-bezel Tray --><div class="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 rounded-tray bg-surface-sunken border border-hairline shadow-sunken"><div class="flex flex-col px-2"><span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Uptime</span><span class="font-heading font-extrabold text-base text-ink tabular-nums">14d 6h</span><span class="font-mono text-[11px] text-ink-muted">0 crashes</span></div><div class="flex flex-col px-2 border-l border-hairline"><span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Memory Allocated</span><span class="font-heading font-extrabold text-base text-ink tabular-nums">1.2 GB <span class="text-xs font-normal text-ink-muted">/ 8 GB</span></span><span class="font-mono text-[11px] text-safe font-medium tabular-nums">15% utilization</span></div><div class="flex flex-col px-2 col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l border-hairline pt-2 sm:pt-0"><span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Response time</span><span class="font-heading font-extrabold text-base text-ink tabular-nums">18ms Latency</span><span class="font-mono text-[11px] text-ink-muted">Internal loopback</span></div></div></div><!-- Plain-English Reassurance Tray --><div class="pt-3 border-t border-hairline flex items-center gap-2.5 text-xs text-ink"><span class="material-symbols-outlined text-safe text-[18px] shrink-0">verified_user</span><p class="font-body leading-relaxed"><span class="font-semibold text-ink">What this means:</span> Sentinel AI is running securely in its container on your local server without pending updates.</p></div></section><div class="p-4 rounded-tray bg-surface border border-hairline flex flex-col gap-3 shadow-card"><div class="flex items-center justify-between"><span class="font-mono text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Example: if the sensor can't be reached</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-surface-sunken text-ink-muted border border-hairline font-semibold">Sample error preview</span></div><div class="p-3.5 rounded-xl bg-threat-fill border border-threat-stroke flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"><div class="flex items-start sm:items-center gap-3"><div class="w-8 h-8 rounded-lg bg-surface flex items-center justify-center shrink-0 text-threat"><span class="material-symbols-outlined text-[20px]">signal_disconnected</span></div><div class="flex flex-col"><span class="font-heading font-bold text-xs text-threat-text uppercase tracking-wider">Connection Alert</span><p class="font-body text-xs text-ink mt-0.5">We couldn't reach your network sensor. Check that it's plugged in, then try again.</p></div></div><button class="px-3.5 py-1.5 rounded-lg bg-surface hover:bg-surface-sunken border border-threat-stroke text-threat text-xs font-semibold font-body transition-all shrink-0 flex items-center gap-1.5 shadow-sm active:scale-95" type="button"><span class="material-symbols-outlined text-[16px]">refresh</span><span class="">Retry</span></button></div></div><!-- Section 2: Bento Grid (Push Configuration & Live Stream API) --><div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start"><!-- Left Panel: Outbound SIEM Push (8 cols) --><div class="lg:col-span-8 flex flex-col gap-5 bg-surface rounded-28 border border-hairline p-6 shadow-card"><!-- Card Header --><div class="flex flex-col gap-1"><div class="flex items-center justify-between"><h2 class="font-heading font-extrabold text-xl text-ink tracking-tight">Send alerts to your security tools</h2><span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-surface-sunken text-ink-muted border border-hairline font-semibold">Sent as it happens</span></div><p class="font-body text-xs text-ink-muted">
+            SIEM export integrations: Splunk, Microsoft Sentinel, Datadog, or custom incident webhooks
+          </p></div><!-- Format Switcher Box --><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-tray bg-surface-sunken border border-hairline shadow-sunken"><div class="flex flex-col"><span class="font-heading font-bold text-sm text-ink">Telemetry Schema Format</span><span class="font-body text-xs text-ink-muted">Choose how payload structures are formatted</span></div><div class="inline-flex p-1 bg-surface rounded-xl border border-hairline self-start sm:self-auto" role="tablist"><button class="px-3.5 py-1.5 rounded-lg font-body text-xs font-semibold bg-accent text-on-accent transition-all shadow-sm" id="format-json-btn" type="button">
+              JSON Format
+            </button><button class="px-3.5 py-1.5 rounded-lg font-body text-xs font-semibold text-ink-muted hover:text-ink transition-all" id="format-cef-btn" type="button">
+              CEF (Common Event Format)
+            </button></div></div><!-- Payload Code Console --><div class="flex flex-col rounded-tray bg-[#181D26] text-white p-4 border border-hairline shadow-card"><div class="flex items-center justify-between pb-3 mb-2 border-b border-white/10"><div class="flex items-center gap-2"><span class="font-mono text-[11px] text-white/60" id="preview-filename">sentinel_export_payload.json</span></div><button class="flex items-center gap-1.5 font-body text-xs font-semibold text-accent-soft hover:text-white transition-colors px-2 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10" id="copy-payload-btn" type="button"><span class="material-symbols-outlined text-[15px]">content_copy</span><span id="copy-payload-label" class="">Copy JSON</span></button></div><pre class="font-mono text-xs overflow-x-auto text-[#E2E8F0] leading-relaxed py-1 tabular-nums selection:bg-accent selection:text-white" id="payload-display">{
+  "incident_id": "SN-TR-4089",
+  "generated_at": "Today, 03:14 AM",
+  "source_ip": "10.0.4.88",
+  "destination_ip": "194.26.29.112 (Bucharest, RO)",
+  "device_name": "Unregistered Laptop (Guest Wi-Fi)",
+  "classification": "Threat",
+  "threat_score": 0.94,
+  "confidence_rating": "94%",
+  "plain_language_summary": "Unusually large upload to an unknown overseas server.",
+  "recommended_action": "Isolate device on Guest-WiFi (VLAN 40) or block overseas IP."
+}</pre></div><!-- Destination Webhook Configuration Input --><div class="flex flex-col gap-2"><label class="font-heading font-bold text-sm text-ink flex items-center justify-between" for="webhook-url-input"><span class="">Destination Webhook or SIEM Collector</span><span class="font-mono text-[11px] font-normal text-ink-muted">HTTPS Required</span></label><div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"><div class="relative flex-1"><span class="material-symbols-outlined absolute left-3 top-2.5 text-ink-muted text-[19px]">link</span><input class="w-full pl-9 pr-4 py-2 rounded-xl bg-surface-sunken border border-hairline text-ink font-mono text-xs outline-none focus:border-accent focus:bg-surface transition-all" id="webhook-url-input" placeholder="https://your-siem-endpoint.com/webhook" type="url" value="https://siem-collector.internal.corp/hooks/sentinel"></div><button class="h-10 px-5 rounded-xl bg-accent text-on-accent font-body text-xs font-semibold hover:bg-accent-hover focus:outline-none focus:ring-4 focus:ring-accent/30 transition-all flex items-center justify-center gap-1.5 shrink-0 shadow-sm active:scale-[0.97]" id="test-connection-btn" title="Test delivery of sample incident payload to your endpoint" type="button"><span class="material-symbols-outlined text-[16px]">bolt</span><span class="">Test Connection</span></button></div><div class="hidden p-3 rounded-xl bg-safe-fill border border-safe-stroke text-safe-text font-body text-xs items-center gap-2" id="test-result-feedback"><span class="material-symbols-outlined text-[17px] text-safe">check_circle</span><span class="">Test ping delivered successfully: HTTP 200 OK (Latency: 28ms). Ready for traffic.</span></div></div></div><!-- Right Panel: Live Alert Stream & Inbound Endpoint (4 cols) --><div class="lg:col-span-4 flex flex-col gap-5"><div class="bg-surface rounded-28 border border-hairline p-6 shadow-card flex flex-col gap-4"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-accent text-[22px]">stream</span><h3 class="font-heading font-extrabold text-lg text-ink tracking-tight">Live Alert Stream</h3></div><span class="flex items-center gap-1 font-mono text-[11px] font-semibold text-safe bg-safe-fill border border-safe-stroke px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-safe"></span>
+              Active
+            </span></div><p class="font-body text-xs text-ink-muted">
+            Inbound API polling or streaming socket for custom reporting scripts.
+          </p><!-- Endpoint URL Box --><div class="flex flex-col gap-1.5"><span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Endpoint URL</span><div class="p-3 rounded-tray bg-surface-sunken border border-hairline shadow-sunken flex flex-col gap-2"><span class="font-mono text-xs text-ink break-all select-all font-semibold" id="endpoint-url">https://api.sentinel-ai.internal/v1/stream/events</span><button class="self-start flex items-center gap-1 text-accent hover:text-accent-hover font-body font-semibold text-xs transition-colors" id="copy-endpoint-btn" type="button"><span class="material-symbols-outlined text-[16px]">content_copy</span><span id="copy-endpoint-text" class="">Copy URL</span></button></div></div><!-- Token Status Card (Expires in 90 days shown ONCE only) --><div class="flex flex-col gap-1 p-3.5 rounded-tray bg-surface-sunken border border-hairline shadow-sunken"><div class="flex items-center justify-between"><span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Token Status</span><span class="font-mono text-[11px] font-semibold text-safe">Expires in 90 days</span></div><span class="font-body text-xs font-semibold text-ink">Read-only alerts feed</span></div><!-- What This Means Box --><div class="p-3.5 rounded-tray bg-accent-soft/40 border border-hairline flex items-start gap-2.5 text-xs"><span class="material-symbols-outlined text-accent text-[18px] shrink-0 mt-0.5">info</span><p class="font-body leading-relaxed text-ink"><span class="font-semibold text-ink">What this means:</span> Paste this link in your management console to receive real-time alert updates automatically.</p></div><!-- Past 24h Outbound Events Bar --><div class="flex flex-col gap-1.5 pt-1"><div class="flex justify-between items-center text-xs font-body text-ink-muted"><span class="">Past 24h Outbound Events</span><span class="font-mono text-ink font-semibold tabular-nums">1,248 packets</span></div><div class="w-full h-2 rounded-full bg-surface-sunken border border-hairline flex overflow-hidden"><div class="bg-safe h-full" style="width: 82%;"></div><div class="bg-accent h-full" style="width: 14%;"></div><div class="bg-threat h-full" style="width: 4%;"></div></div><div class="flex justify-between font-mono text-[11px] text-ink-muted tabular-nums"><span class="">98% delivery success</span><span class="">0 dropped packets</span></div></div></div><!-- Security Assurance Tile --><div class="bg-surface rounded-28 border border-hairline p-4 shadow-card flex items-center gap-3.5"><div class="w-10 h-10 rounded-tray bg-surface-sunken border border-hairline flex items-center justify-center shrink-0 text-accent"><span class="material-symbols-outlined text-[20px]">lock</span></div><div class="flex flex-col"><span class="font-heading font-bold text-xs text-ink">mTLS 1.3 Transport Encryption</span><span class="font-body text-[11px] text-ink-muted">All stream data is strictly encrypted before leaving localhost.</span></div></div></div></div><!-- Section 3: Technical Terms Glossary (Exactly 4 items, 6th-grade reading level) --><section class="bg-surface rounded-28 border border-hairline p-6 shadow-card flex flex-col gap-4"><div class="flex flex-col gap-1"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-accent text-[20px]">help_outline</span><h3 class="font-heading font-extrabold text-lg text-ink tracking-tight">Technical Terms Glossary</h3></div><p class="font-body text-xs text-ink-muted">
+          Hover or tap any badge to inspect plain-English explanations without DevOps jargon.
+        </p></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"><!-- Glossary 1: JSON --><div class="p-4 rounded-tray bg-surface-sunken border border-hairline shadow-sunken hover:border-accent/40 transition-all flex flex-col gap-1 cursor-default"><div class="flex items-center justify-between"><span class="font-mono font-bold text-sm text-accent">JSON</span><span class="material-symbols-outlined text-ink-muted text-[17px]">info</span></div><span class="font-mono text-[10px] font-semibold text-ink-muted uppercase">JavaScript Object Notation</span><p class="font-body text-xs text-ink mt-1 leading-relaxed">
+            A digital envelope that packages alert facts into clean, easy-to-read text that computers can open and read right away.
+          </p></div><!-- Glossary 2: CEF --><div class="p-4 rounded-tray bg-surface-sunken border border-hairline shadow-sunken hover:border-accent/40 transition-all flex flex-col gap-1 cursor-default"><div class="flex items-center justify-between"><span class="font-mono font-bold text-sm text-accent">CEF</span><span class="material-symbols-outlined text-ink-muted text-[17px]">info</span></div><span class="font-mono text-[10px] font-semibold text-ink-muted uppercase">Common Event Format</span><p class="font-body text-xs text-ink mt-1 leading-relaxed">
+            A standard checklist layout for security logs. Bigger corporate dashboards like Splunk expect alerts arranged this way.
+          </p></div><!-- Glossary 3: API --><div class="p-4 rounded-tray bg-surface-sunken border border-hairline shadow-sunken hover:border-accent/40 transition-all flex flex-col gap-1 cursor-default"><div class="flex items-center justify-between"><span class="font-mono font-bold text-sm text-accent">API</span><span class="material-symbols-outlined text-ink-muted text-[17px]">info</span></div><span class="font-mono text-[10px] font-semibold text-ink-muted uppercase">Application Programming Interface</span><p class="font-body text-xs text-ink mt-1 leading-relaxed">
+            A secure messenger window that lets your other computer tools ask Sentinel AI for data and receive answers on their own.
+          </p></div><!-- Glossary 4: Docker --><div class="p-4 rounded-tray bg-surface-sunken border border-hairline shadow-sunken hover:border-accent/40 transition-all flex flex-col gap-1 cursor-default"><div class="flex items-center justify-between"><span class="font-mono font-bold text-sm text-accent">Docker</span><span class="material-symbols-outlined text-ink-muted text-[17px]">info</span></div><span class="font-mono text-[10px] font-semibold text-ink-muted uppercase">Container Engine</span><p class="font-body text-xs text-ink mt-1 leading-relaxed">
+            A sealed protective bubble on your server. It keeps Sentinel AI running independently so nothing else can mess with it.
+          </p></div></div></section><!-- Bottom Bar --><div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1 pb-8 text-ink-muted"><div class="flex items-center gap-2 font-mono text-xs tabular-nums"><span class="material-symbols-outlined text-ink-muted text-[17px]">history</span><span class="">Last configuration sync: 3 minutes ago • Log stream checksum OK</span></div><!-- Destructive Reset Secret Button & Popover --><div class="relative flex items-center" id="reset-secret-container"><button class="px-4 py-2 rounded-xl border border-threat text-threat hover:bg-threat-fill font-body text-xs font-semibold transition-colors shadow-sm flex items-center gap-1.5" id="reset-secret-btn" onclick="document.getElementById('reset-secret-popover').classList.toggle('hidden')" type="button"><span class="material-symbols-outlined text-[16px]">lock_reset</span><span class="">Reset API Secret</span></button><div class="hidden absolute right-0 bottom-full mb-3 w-80 p-4 rounded-tray bg-surface shadow-card border border-hairline-strong z-50 flex flex-col gap-2" id="reset-secret-popover"><div class="flex items-center gap-2 text-threat font-heading font-bold text-sm"><span class="material-symbols-outlined text-[18px]">warning</span><span class="">Reset API Secret?</span></div><p class="font-body text-xs text-ink-muted leading-relaxed">
+              Are you sure you want to reset your API secret? Existing integrations will stop working until updated with the new token.
+            </p><div class="flex items-center justify-end gap-2 mt-2 pt-2 border-t border-hairline"><button class="px-3 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-sunken font-body text-xs font-semibold transition-colors" onclick="document.getElementById('reset-secret-popover').classList.add('hidden')" type="button">
+                Cancel
+              </button><button class="px-3 py-1.5 rounded-lg bg-threat text-white hover:bg-threat/90 font-body text-xs font-semibold transition-colors shadow-sm" onclick="alert('API Secret reset successfully.'); document.getElementById('reset-secret-popover').classList.add('hidden')" type="button">
+                Confirm Reset
+              </button></div></div></div></div></div></main></div><!-- Interactive Script --><script>
+  (function initConnectExport() {
+    const jsonPayload = `{\n  "incident_id": "SN-TR-4089",\n  "generated_at": "Today, 03:14 AM",\n  "source_ip": "10.0.4.88",\n  "destination_ip": "194.26.29.112 (Bucharest, RO)",\n  "device_name": "Unregistered Laptop (Guest Wi-Fi)",\n  "classification": "Threat",\n  "threat_score": 0.94,\n  "confidence_rating": "94%",\n  "plain_language_summary": "Unusually large upload to an unknown overseas server.",\n  "recommended_action": "Isolate device on Guest-WiFi (VLAN 40) or block overseas IP."\n}`;
+    
+    const cefPayload = `CEF:0|SentinelAI|GuardianEngine|2.4.1|SN-TR-4089|Unusually large upload to an unknown overseas server.|9|\nsrc=10.0.4.88 dst=194.26.29.112 cs1=Threat cs1Label=Classification\ncfp1=0.94 cfp1Label=ConfidenceScore\ndeviceName=Unregistered Laptop (Guest Wi-Fi)\nmsg=Unusually large upload to an unknown overseas server.`;
+
+    const jsonBtn = document.getElementById('format-json-btn');
+    const cefBtn = document.getElementById('format-cef-btn');
+    const codeDisplay = document.getElementById('payload-display');
+    const filenameLabel = document.getElementById('preview-filename');
+    const copyPayloadLabel = document.getElementById('copy-payload-label');
+
+    if (jsonBtn && cefBtn && codeDisplay) {
+      jsonBtn.addEventListener('click', () => {
+        codeDisplay.textContent = jsonPayload;
+        filenameLabel.textContent = 'sentinel_export_payload.json';
+        copyPayloadLabel.textContent = 'Copy JSON';
+        
+        jsonBtn.className = 'px-3.5 py-1.5 rounded-lg font-body text-xs font-semibold bg-accent text-on-accent transition-all shadow-sm';
+        cefBtn.className = 'px-3.5 py-1.5 rounded-lg font-body text-xs font-semibold text-ink-muted hover:text-ink transition-all';
+      });
+
+      cefBtn.addEventListener('click', () => {
+        codeDisplay.textContent = cefPayload;
+        filenameLabel.textContent = 'sentinel_export_payload.cef';
+        copyPayloadLabel.textContent = 'Copy CEF';
+
+        cefBtn.className = 'px-3.5 py-1.5 rounded-lg font-body text-xs font-semibold bg-accent text-on-accent transition-all shadow-sm';
+        jsonBtn.className = 'px-3.5 py-1.5 rounded-lg font-body text-xs font-semibold text-ink-muted hover:text-ink transition-all';
+      });
+    }
+
+    // Copy payload
+    const copyPayloadBtn = document.getElementById('copy-payload-btn');
+    if (copyPayloadBtn && codeDisplay) {
+      copyPayloadBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(codeDisplay.textContent).then(() => {
+          const original = copyPayloadLabel.textContent;
+          copyPayloadLabel.textContent = 'Copied!';
+          setTimeout(() => {
+            copyPayloadLabel.textContent = original;
+          }, 1800);
+        });
+      });
+    }
+
+    // Copy endpoint URL
+    const copyEndpointBtn = document.getElementById('copy-endpoint-btn');
+    const endpointText = document.getElementById('endpoint-url');
+    const copyEndpointLabel = document.getElementById('copy-endpoint-text');
+    if (copyEndpointBtn && endpointText) {
+      copyEndpointBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(endpointText.textContent).then(() => {
+          copyEndpointLabel.textContent = 'Copied!';
+          setTimeout(() => {
+            copyEndpointLabel.textContent = 'Copy URL';
+          }, 1800);
+        });
+      });
+    }
+
+    // Test connection simulation
+    const testBtn = document.getElementById('test-connection-btn');
+    const feedback = document.getElementById('test-result-feedback');
+    if (testBtn && feedback) {
+      testBtn.addEventListener('click', () => {
+        const origHTML = testBtn.innerHTML;
+        testBtn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span><span>Connecting...</span>';
+        testBtn.disabled = true;
+
+        setTimeout(() => {
+          testBtn.innerHTML = origHTML;
+          testBtn.disabled = false;
+          feedback.classList.remove('hidden');
+          feedback.classList.add('flex');
+        }, 800);
+      });
+    }
+  })();
+</script>
+
+</body></html>

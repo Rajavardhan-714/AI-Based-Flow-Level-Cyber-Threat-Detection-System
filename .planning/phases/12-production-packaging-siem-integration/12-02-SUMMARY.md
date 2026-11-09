@@ -53,3 +53,4 @@
 ## 4. Next Steps
 
 Wave 2 (Plan 12-02) is complete. Ready to proceed to Wave 3 (Plan 12-03: SIEM Alert Serializers & End-to-End Verification) to implement ArcSight CEF v0.1 and Elastic/Splunk CIM JSON serializers, integrate with service endpoints, and verify end-to-end container health per `PKG-03` and `PKG-04`.
+

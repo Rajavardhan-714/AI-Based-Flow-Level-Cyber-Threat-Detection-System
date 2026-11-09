@@ -27,3 +27,4 @@ jobs:
       - name: Run Test Suite
         run: |
           pytest tests/test_service_api.py tests/test_siem_serializers.py tests/test_container_integration.py -v
+

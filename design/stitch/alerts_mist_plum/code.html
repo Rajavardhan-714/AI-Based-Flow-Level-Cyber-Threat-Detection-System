@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Geist:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;background-color:#EEF2F4;color:#1D2330;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.tabular-nums{font-variant-numeric:tabular-nums;}.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20;}.bezel-tray{background:#E4EAED;padding:4px;border-radius:32px;box-shadow:0 1px 3px rgba(29,35,48,0.06),0 6px 18px rgba(29,35,48,0.04);}.card-inner{background:#FFFFFF;border-radius:28px;border:1px solid rgba(29,35,48,0.08);}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"tertiary":"#1f3600","surface-container-high":"#e2e8fa","primary-fixed":"#ffd7f1","on-tertiary":"#ffffff","hairline":"rgba(29, 35, 48, 0.10)","surface-tint":"#8a467d","surface-container-low":"#f1f3ff","on-tertiary-fixed-variant":"#304f01","outline":"#82737c","surface-dim":"#d4daec","secondary":"#555f73","on-error":"#ffffff","primary":"#53164b","safe":"#1F7A5A","surface":"#FFFFFF","outline-variant":"#d4c2cc","on-tertiary-fixed":"#102000","on-secondary-fixed":"#111c2d","tertiary-container":"#304f01","on-tertiary-container":"#9bc169","suspicious-text":"#8A5200","ink":"#1D2330","threat-fill":"#FDE7E4","suspicious":"#9A5B00","on-accent":"#FFFFFF","secondary-fixed-dim":"#bdc7de","on-secondary":"#ffffff","error-container":"#ffdad6","inverse-on-surface":"#edf0ff","surface-container-highest":"#dde2f4","inverse-surface":"#2a303e","accent-soft":"#F3E8F1","inverse-primary":"#feacea","surface-bright":"#f9f9ff","on-primary-container":"#eb9bd7","surface-container-lowest":"#ffffff","hairline-strong":"rgba(29, 35, 48, 0.18)","threat":"#C4281C","safe-fill":"#E3F3EC","focus-ring":"rgba(110, 46, 99, 0.40)","surface-variant":"#dde2f4","tertiary-fixed":"#c7f092","threat-text":"#B3221A","primary-fixed-dim":"#feacea","primary-container":"#6e2e63","on-primary-fixed-variant":"#6e2e63","on-secondary-container":"#596377","suspicious-fill":"#FFF1D6","surface-glass":"rgba(255, 255, 255, 0.85)","surface-container":"#e9edff","safe-text":"#1A6B4E","background":"#EEF2F4","on-error-container":"#93000a","on-secondary-fixed-variant":"#3d475a","on-primary-fixed":"#390034","ink-muted":"#566074","surface-sunken":"#E4EAED","tertiary-fixed-dim":"#acd379","threat-stroke":"#F4B9B3","safe-stroke":"#BFE3D2","on-surface-variant":"#50434b","secondary-fixed":"#d9e3fa","accent":"#6E2E63","suspicious-stroke":"#F2D79B","error":"#ba1a1a","secondary-container":"#d6e0f8","accent-hover":"#5A234F","on-background":"#151c28","on-primary":"#ffffff","on-surface":"#151c28"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","2xl":"1rem","3xl":"1.75rem","full":"9999px"},spacing:{"space-md":"1rem","gutter":"1.5rem","space-sm":"0.5rem","space-lg":"1.5rem","margin":"2rem","space-xs":"0.25rem","space-xl":"2rem"},fontFamily:{"data":["Geist Mono","monospace"],"display":["Manrope","sans-serif"],"body-md":["Geist","sans-serif"],"label-md":["Geist","sans-serif"],"display-mobile":["Manrope","sans-serif"],"headline-sm":["Manrope","sans-serif"],"body-lg":["Geist","sans-serif"],"headline-md":["Manrope","sans-serif"],"label-sm":["Geist","sans-serif"]},fontSize:{"data":["13px",{lineHeight:"18px",fontWeight:"400"}],"display":["40px",{lineHeight:"46px",letterSpacing:"-0.03em",fontWeight:"800"}],"body-md":["14px",{lineHeight:"21px",fontWeight:"400"}],"label-md":["13px",{lineHeight:"18px",fontWeight:"500"}],"display-mobile":["30px",{lineHeight:"36px",letterSpacing:"-0.025em",fontWeight:"800"}],"headline-sm":["19px",{lineHeight:"26px",letterSpacing:"-0.015em",fontWeight:"800"}],"body-lg":["15px",{lineHeight:"23px",fontWeight:"400"}],"headline-md":["24px",{lineHeight:"30px",letterSpacing:"-0.02em",fontWeight:"800"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}]}}}}</script></head><body class="bg-background font-body-md text-ink antialiased selection:bg-accent selection:text-white"><aside class="fixed left-0 top-0 h-full w-64 bg-[#F5F8FA] border-r border-hairline z-50 flex flex-col justify-between py-6 shadow-[1px_0_12px_rgba(29,35,48,0.03)]"><div class="flex flex-col gap-8"><div class="px-6 flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white shrink-0 shadow-sm"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div class="flex flex-col"><span class="font-display text-[18px] text-ink font-extrabold tracking-tight leading-none">Sentinel AI</span><span class="font-label-sm text-[10px] text-ink-muted uppercase tracking-widest font-bold mt-1">SECURITY SUITE</span></div></div><nav class="flex flex-col gap-1.5 px-4"><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-ink-muted font-medium hover:bg-surface-sunken hover:text-ink transition-all" data-path="monitor" href="#"><span class="material-symbols-outlined text-[20px]">radar</span><span class="text-[14px]">Monitor</span></a><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] bg-accent text-white font-semibold shadow-sm transition-all" data-path="alerts" href="#"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">notifications_active</span><span class="text-[14px]">Alerts</span></a><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-ink-muted font-medium hover:bg-surface-sunken hover:text-ink transition-all" data-path="health" href="#"><span class="material-symbols-outlined text-[20px]">monitor_heart</span><span class="text-[14px]">Health</span></a><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-ink-muted font-medium hover:bg-surface-sunken hover:text-ink transition-all" data-path="connect" href="#"><span class="material-symbols-outlined text-[20px]">hub</span><span class="text-[14px]">Connect</span></a></nav></div><div class="px-4 flex flex-col gap-3"><div class="p-3.5 rounded-2xl bg-surface border border-hairline shadow-sm flex flex-col gap-1.5"><div class="flex items-center justify-between"><span class="font-label-sm text-[11px] text-ink-muted uppercase tracking-wider font-semibold">Detection engine</span><span class="w-2 h-2 rounded-full bg-safe"></span></div><p class="text-[13px] text-ink font-medium">Engine: v2.4.1 Active</p></div><div class="flex items-center justify-between px-2 pt-1"><div class="flex items-center gap-1.5"><div class="w-2 h-2 rounded-full bg-accent"></div><span class="text-[11px] text-ink-muted font-medium">Live updates</span></div><span class="font-data text-[12px] tabular-nums text-ink-muted font-medium">18 ms</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-[#EEF2F4]/85 backdrop-blur-md border-b border-hairline z-40 flex items-center justify-between px-8"><div class="flex items-center gap-4"><div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-safe-fill text-safe border border-safe-stroke font-label-md text-[12px] font-semibold"><span class="material-symbols-outlined text-[15px]" style="font-variation-settings:'FILL' 1;">check_circle</span><span class="">Detection engine: Running</span></div><div class="hidden md:flex items-center gap-2 text-ink-muted text-[13px] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-safe"></span><span class="">Network Status: Watching live traffic</span></div></div><div class="flex items-center gap-3"><button aria-label="Notifications" class="w-9 h-9 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-sunken rounded-xl transition-colors relative border border-transparent hover:border-hairline" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent"></span></button></div></header><main class="relative pt-16 w-full min-h-screen bg-background"><div class="flex flex-col w-full"><div class="p-8 max-w-7xl mx-auto w-full flex flex-col gap-7">
+<!-- Editorial Header & Micro Breadcrumb -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-1.5"><span class="font-data text-[12px] uppercase tracking-wider text-accent font-semibold tabular-nums">Alerts</span></div>
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-0.5">
+<div>
+<h1 class="font-display text-display text-ink tracking-tight">Security Alerts &amp; Events</h1>
+<p class="font-body-lg text-body-lg text-ink-muted mt-1 max-w-2xl">
+Review, investigate, and triage suspicious traffic flagged by Sentinel AI (sample data).
+</p>
+</div>
+<!-- Active Defense Header Badge / Tray -->
+<div class="bezel-tray shrink-0">
+<div class="card-inner px-4 py-2.5 flex items-center gap-3.5">
+<div class="w-9 h-9 rounded-xl bg-safe-fill text-safe border border-safe-stroke flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] uppercase tracking-wider text-ink-muted font-bold">Active Defense</span>
+<span class="font-display text-[15px] font-extrabold text-ink leading-tight">14 devices watched</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Filter Strip & View Toggles -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-2" id="filter-container"><button class="filter-btn px-4 py-1.5 rounded-full text-label-md font-semibold transition-all duration-150 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-accent/40 bg-accent text-white shadow-sm" id="btn-all" onclick="setFilter('all')">All Alerts (2)</button><button class="filter-btn px-4 py-1.5 rounded-full text-label-md font-semibold transition-all duration-150 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-accent/40 bg-surface hover:bg-surface-sunken text-ink-muted border border-hairline flex items-center gap-1.5" id="btn-threat" onclick="setFilter('threat')"><span class="material-symbols-outlined text-[15px] text-[#B3221A]">report</span>Threat (1)</button><button class="filter-btn px-4 py-1.5 rounded-full text-label-md font-semibold transition-all duration-150 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-accent/40 bg-surface hover:bg-surface-sunken text-ink-muted border border-hairline flex items-center gap-1.5" id="btn-suspicious" onclick="setFilter('suspicious')"><span class="material-symbols-outlined text-[15px] text-suspicious">warning</span>Suspicious (1)</button><button class="filter-btn px-4 py-1.5 rounded-full text-label-md font-semibold transition-all duration-150 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-accent/40 bg-surface hover:bg-surface-sunken text-ink-muted border border-hairline flex items-center gap-1.5" id="btn-safe" onclick="setFilter('safe')"><span class="material-symbols-outlined text-[15px] text-safe">verified_user</span>Safe (0)</button></div>
+<div class="flex items-center gap-2">
+<span class="font-data text-[12px] text-ink-muted tabular-nums">Telemetry Feed: Sync 18ms</span>
+</div>
+</div>
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+<!-- Left Event List -->
+<div class="lg:col-span-8 flex flex-col gap-5">
+<!-- Row 1: Threat -->
+<div class="alert-card bezel-tray" data-category="threat"><article class="card-inner p-6 flex flex-col gap-4 relative overflow-hidden bg-threat-fill/40"><div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-2.5"><span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-label-sm font-semibold bg-[#B3221A] text-white shadow-sm"><span class="material-symbols-outlined text-[14px]">report</span>Threat</span><span class="font-data text-[13px] text-ink-muted tabular-nums">Today, 03:14 AM</span></div><div><span class="font-data text-[12px] text-ink-muted bg-surface-sunken px-2.5 py-1 rounded-lg border border-hairline tabular-nums">ID: TR-4089</span></div></div><div class="flex flex-col gap-2"><div class="flex items-baseline gap-2"><h3 class="font-headline-sm text-headline-sm text-ink">Unregistered Laptop</h3><span class="font-data text-[13px] text-ink-muted tabular-nums">(10.0.4.88) on Guest Wi-Fi</span></div><div class="p-4 rounded-2xl bg-surface-sunken text-ink flex items-start gap-3 border border-hairline/80"><span class="material-symbols-outlined text-[#B3221A] text-[20px] shrink-0 mt-0.5">travel_explore</span><div class="flex flex-col gap-0.5"><p class="font-body-md text-body-md text-ink font-semibold">Unusually large upload to an unknown overseas server.</p><p class="font-body-sm text-body-sm text-ink-muted">A workstation in Guest Wi-Fi sent 450 MB of data to an unrecognized overseas server (Bucharest, RO) at 3:14 AM.</p></div></div></div><div class="pt-1 flex flex-wrap items-center justify-between gap-3 border-t border-hairline/50"><div class="flex items-center gap-5"><div class="flex items-center gap-1.5 text-ink-muted text-[13px]"><span class="material-symbols-outlined text-[16px]">public</span><span class="font-data text-[13px] tabular-nums">Target: 194.26.29.112 (Bucharest, RO)</span></div><div class="flex items-center gap-1.5 text-ink-muted text-[13px]"><span class="material-symbols-outlined text-[16px]">swap_vert</span><span class="font-data text-[13px] tabular-nums">Payload: 450 MB</span></div></div><div><button class="px-4 py-2 rounded-[12px] bg-accent text-white font-label-md text-[13px] font-semibold hover:bg-accent-hover active:scale-[0.97] transition-all flex items-center gap-1 shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/40" onclick="openModal('Unregistered Laptop (10.0.4.88)', '194.26.29.112 (Bucharest, RO)', 'Unusually large upload to an unknown overseas server (450 MB at 3:14 AM).', 'threat')"><span class="">Investigate</span><span class="material-symbols-outlined text-[16px]">chevron_right</span></button></div></div></article></div>
+<!-- Row 2: Suspicious -->
+<div class="alert-card bezel-tray" data-category="suspicious"><article class="card-inner p-6 flex flex-col gap-4 relative overflow-hidden bg-suspicious-fill/30"><div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-2.5"><span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-label-sm font-semibold bg-[#FFF1D6] text-[#8A5200] border border-[#F2D79B]"><span class="material-symbols-outlined text-[14px]">warning</span>Suspicious</span><span class="font-data text-[13px] text-ink-muted tabular-nums">Today, 02:45 AM</span></div><div><span class="font-data text-[12px] text-ink-muted bg-surface-sunken px-2.5 py-1 rounded-lg border border-hairline tabular-nums">ID: EV-8874-SSH</span></div></div><div class="flex flex-col gap-2"><div class="flex items-baseline gap-2"><h3 class="font-headline-sm text-headline-sm text-ink">Finance Server</h3><span class="font-data text-[13px] text-ink-muted tabular-nums">(198.51.100.82) • Port 22</span></div><div class="p-4 rounded-2xl bg-surface-sunken text-ink flex items-start gap-3 border border-hairline/80"><span class="material-symbols-outlined text-suspicious text-[20px] shrink-0 mt-0.5">key_off</span><div class="flex flex-col gap-0.5"><p class="font-body-md text-body-md text-ink font-semibold">3 login attempts outside office hours.</p><p class="font-body-sm text-body-sm text-ink-muted">Attempted authorization via root user key across 8 minutes on Port 22. No successful handshake confirmed.</p></div></div></div><div class="pt-1 flex flex-wrap items-center justify-between gap-3 border-t border-hairline/50"><div class="flex items-center gap-5"><div class="flex items-center gap-1.5 text-ink-muted text-[13px]"><span class="material-symbols-outlined text-[16px]">vpn_key</span><span class="font-data text-[13px] tabular-nums">SSH / Protocol v2</span></div><div class="flex items-center gap-1.5 text-ink-muted text-[13px]"><span class="material-symbols-outlined text-[16px]">lock_clock</span><span class="font-data text-[13px] tabular-nums">After Hours</span></div></div><div><button class="px-4 py-2 rounded-[12px] bg-accent text-white font-label-md text-[13px] font-semibold hover:bg-accent-hover active:scale-[0.97] transition-all flex items-center gap-1 shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/40" onclick="openModal('Finance Server (198.51.100.82)', 'Internal Network Node', '3 unauthorized root login attempts via Port 22', 'suspicious')"><span class="">Investigate</span><span class="material-symbols-outlined text-[16px]">chevron_right</span></button></div></div></article></div>
+<!-- Empty State Preview Card -->
+<div class="hidden bezel-tray flex-col items-center justify-center text-center" id="empty-state-preview"><div class="card-inner p-10 flex flex-col items-center justify-center gap-4 w-full"><div class="w-14 h-14 rounded-full bg-[#E3F3EC] text-[#1A6B4E] border border-[#BFE3D2] flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-[30px]">verified_user</span></div><div class="flex flex-col gap-1.5 max-w-md"><h3 class="font-headline-sm text-headline-sm text-ink">No alerts. Your network looks safe.</h3><p class="font-body-md text-body-md text-ink-muted">All 14 connected nodes are communicating within normal parameters. Sentinel AI continues monitoring background traffic.</p></div><div class="flex items-center gap-3 pt-2"><span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E3F3EC] text-[#1A6B4E] border border-[#BFE3D2] font-label-md text-[12px] font-semibold tabular-nums"><span class="material-symbols-outlined text-[15px]">verified</span>All systems nominal</span><button class="px-4 py-1.5 rounded-full bg-surface-sunken hover:bg-[#DCE3E7] active:scale-[0.97] transition-all font-label-md text-[12px] font-semibold text-ink border border-hairline" onclick="setFilter('all')">View all categories</button></div></div></div>
+</div>
+<!-- Right Column: Sidebar -->
+<div class="lg:col-span-4 flex flex-col gap-6">
+<!-- Live Perimeter Summary Hero Widget -->
+<div class="bezel-tray">
+<div class="card-inner p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-[11px] uppercase tracking-wider text-ink-muted font-bold">Live Perimeter State</span>
+<span class="inline-flex items-center gap-1.5 font-data text-[12px] text-safe font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-safe"></span>
+Synchronized
+</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-headline-md text-headline-md text-ink font-extrabold">2 Active Items</span>
+<p class="font-body-sm text-[13px] text-ink-muted leading-relaxed">1 threat to review; 1 suspicious item to check</p>
+</div>
+<!-- Micro Visual Badges: Severity Distribution -->
+<div class="flex items-center gap-2.5 pt-1">
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#B3221A] text-white shadow-sm"><span class="material-symbols-outlined text-[15px]">report</span><span class="font-label-md text-[13px] font-semibold tabular-nums">1 Threat</span></div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-suspicious-fill border border-suspicious-stroke">
+<span class="w-2 h-2 rounded-full bg-suspicious"></span>
+<span class="font-label-md text-[13px] text-suspicious-text font-semibold tabular-nums">1 Suspicious</span>
+</div>
+</div>
+<!-- Quick Action Buttons -->
+<div class="relative flex flex-col gap-2 pt-2">
+<button class="w-full py-2.5 px-4 rounded-[12px] bg-surface-sunken hover:bg-[#DCE3E7] text-ink font-label-md text-[13px] font-semibold flex items-center justify-between transition-colors border border-hairline focus:outline-none focus:ring-2 focus:ring-accent/40 active:scale-[0.97]" id="btn-quick-isolate" onclick="document.getElementById('isolate-popover').classList.toggle('hidden'); document.getElementById('isolate-popover').classList.toggle('flex');">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-threat">wifi_off</span>
+<span class="">Isolate Guest Gateway</span>
+</span>
+<span class="material-symbols-outlined text-[16px] text-ink-muted">chevron_right</span>
+</button>
+<!-- Confirm Popover -->
+<div class="hidden absolute left-0 right-0 top-full mt-2 bg-white p-4 rounded-2xl shadow-xl border border-hairline flex-col gap-3 z-50 animate-in fade-in duration-150" id="isolate-popover">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2 text-threat">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+<span class="font-headline-sm text-[15px] font-bold text-ink">Isolate Guest Wi-Fi?</span>
+</div>
+<button class="text-ink-muted hover:text-ink p-1 rounded-lg" onclick="document.getElementById('isolate-popover').classList.add('hidden'); document.getElementById('isolate-popover').classList.remove('flex');">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<p class="font-body-sm text-[12px] text-ink-muted leading-relaxed">1 threat to review; 1 suspicious item to check</p>
+<div class="flex items-center justify-end gap-2 pt-1">
+<button class="px-3 py-1.5 rounded-lg text-label-sm text-[12px] font-medium text-ink-muted hover:bg-surface-sunken transition-colors" onclick="document.getElementById('isolate-popover').classList.add('hidden'); document.getElementById('isolate-popover').classList.remove('flex');">
+Cancel
+</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-threat text-white text-label-sm text-[12px] font-semibold hover:opacity-95 transition-opacity shadow-sm" onclick="document.getElementById('isolate-popover').classList.add('hidden'); document.getElementById('isolate-popover').classList.remove('flex'); toggleQuickIsolate();">
+Confirm Isolation
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Operator Guide Card -->
+<div class="bezel-tray">
+<div class="card-inner p-6 flex flex-col gap-4">
+<div class="flex items-center gap-2 text-accent">
+<span class="material-symbols-outlined text-[20px]">lightbulb</span>
+<span class="font-headline-sm text-[16px] font-bold text-ink">What to do</span>
+</div>
+<p class="font-body-sm text-[13px] text-ink-muted leading-relaxed">
+Sentinel AI translates network telemetry into readable events. If you do not recognize a destination or a device's sudden midnight activity, you can safely isolate it without restarting your equipment.
+</p>
+<div class="p-3.5 rounded-xl bg-surface-sunken flex flex-col gap-1 border border-hairline/70">
+<span class="font-label-sm text-[10px] uppercase tracking-wider text-ink-muted font-bold">Network Guard Policy</span>
+<span class="font-data text-[12px] text-ink font-medium tabular-nums">Auto-isolation: On for external leaks &gt;100MB</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Investigation Modal -->
+<div class="fixed inset-0 bg-[#1D2330]/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4" id="investigate-modal">
+<div class="bg-white rounded-3xl shadow-2xl border border-hairline max-w-xl w-full p-7 flex flex-col gap-5 relative animate-in fade-in zoom-in-95 duration-150">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-1">
+<span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-label-sm font-semibold w-fit bg-threat-fill text-threat-text border border-threat-stroke" id="modal-badge">
+<span class="material-symbols-outlined text-[14px]">shield_lock</span>
+Threat Event
+</span>
+<h2 class="font-headline-md text-headline-md text-ink mt-1" id="modal-device">Device Details</h2>
+</div>
+<button class="p-1.5 rounded-xl hover:bg-surface-sunken text-ink-muted transition-colors" onclick="closeModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-4">
+<div class="p-4 rounded-2xl bg-surface-sunken flex flex-col gap-1 border border-hairline">
+<span class="font-label-sm text-[10px] uppercase tracking-wider text-ink-muted font-bold">Sentinel Plain English Diagnosis</span>
+<p class="font-body-md text-body-md text-ink font-medium" id="modal-desc">Analysis details appear here.</p>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3.5 rounded-xl bg-surface-sunken flex flex-col border border-hairline">
+<span class="font-label-sm text-[11px] text-ink-muted">Destination Node</span>
+<span class="font-data text-[12px] text-ink font-semibold tabular-nums mt-0.5" id="modal-location">Location</span>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-sunken flex flex-col border border-hairline">
+<span class="font-label-sm text-[11px] text-ink-muted">Recommended Action</span>
+<span class="font-body-sm text-[13px] text-accent font-semibold mt-0.5">Cut Device Link</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-end gap-2.5 pt-2">
+<button class="px-4 py-2 rounded-[12px] bg-surface-sunken hover:bg-[#DCE3E7] text-ink font-label-md text-[13px] font-medium transition-colors border border-hairline" onclick="closeModal()">
+Dismiss
+</button>
+<button class="px-4 py-2 rounded-[12px] bg-accent hover:bg-accent-hover text-white font-label-md text-[13px] font-semibold transition-colors flex items-center gap-1.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/40" onclick="confirmAction()">
+<span class="material-symbols-outlined text-[17px]">verified</span>
+Apply Resolution
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  let currentFilter = 'all';
+
+  function setFilter(filter) {
+    currentFilter = filter;
+    const cards = document.querySelectorAll('.alert-card');
+    const emptyPreview = document.getElementById('empty-state-preview');
+    const buttons = document.querySelectorAll('.filter-btn');
+
+    // Reset button appearances
+    buttons.forEach(btn => {
+      btn.classList.remove('bg-accent', 'text-white', 'shadow-sm');
+      btn.classList.add('bg-surface', 'text-ink-muted', 'border', 'border-hairline');
+    });
+
+    // Style active button
+    const activeBtn = document.getElementById('btn-' + filter);
+    if (activeBtn) {
+      activeBtn.classList.remove('bg-surface', 'text-ink-muted', 'border', 'border-hairline');
+      activeBtn.classList.add('bg-accent', 'text-white', 'shadow-sm');
+    }
+
+    if (filter === 'safe') {
+      cards.forEach(card => card.classList.add('hidden'));
+      emptyPreview.classList.remove('hidden');
+      emptyPreview.classList.add('flex');
+    } else {
+      emptyPreview.classList.add('hidden');
+      emptyPreview.classList.remove('flex');
+
+      cards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        if (filter === 'all' || cat === filter) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+  }
+
+  function openModal(device, location, desc, type) {
+    const modal = document.getElementById('investigate-modal');
+    document.getElementById('modal-device').innerText = device;
+    document.getElementById('modal-location').innerText = location;
+    document.getElementById('modal-desc').innerText = desc;
+    
+    const badge = document.getElementById('modal-badge');
+    if (type === 'threat') {
+      badge.className = "inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-label-sm font-semibold w-fit bg-threat-fill text-threat-text border border-threat-stroke";
+      badge.innerHTML = '<span class="material-symbols-outlined text-[14px]">shield_lock</span> Threat Event';
+    } else {
+      badge.className = "inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-label-sm font-semibold w-fit bg-suspicious-fill text-suspicious-text border border-suspicious-stroke";
+      badge.innerHTML = '<span class="material-symbols-outlined text-[14px]">warning</span> Suspicious Check';
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('investigate-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function confirmAction() {
+    closeModal();
+    alert('Resolution dispatched to Gateway Node. Device quarantined.');
+  }
+
+  function toggleQuickIsolate() {
+    const btn = document.getElementById('btn-quick-isolate');
+    if (btn.innerText.includes('Isolate')) {
+      btn.innerHTML = `
+        <span class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[18px] text-safe">wifi</span>
+          <span>Restore Guest Gateway</span>
+        </span>
+        <span class="font-data text-[12px] text-safe font-semibold tabular-nums">Isolated</span>
+      `;
+    } else {
+      btn.innerHTML = `
+        <span class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[18px] text-threat">wifi_off</span>
+          <span>Isolate Guest Gateway</span>
+        </span>
+        <span class="material-symbols-outlined text-[16px] text-ink-muted">chevron_right</span>
+      `;
+    }
+  }
+</script></main></div>
+
+</body></html>

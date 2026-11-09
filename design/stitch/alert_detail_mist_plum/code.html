@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sentinel AI - Alert Detail</title>
+<meta content="web_dashboard" name="shell-type"/>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #EEF2F4;
+        color: #1D2330;
+        font-family: 'Geist', sans-serif;
+      }
+      body { overscroll-behavior: none; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    .font-manrope-extrabold {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .font-mono-data {
+      font-family: 'Geist Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .shadow-double-bezel {
+      box-shadow: 0 1px 2px rgba(29, 35, 48, 0.04), 0 8px 24px rgba(29, 35, 48, 0.06);
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            hairline: "rgba(29, 35, 48, 0.10)",
+            "hairline-strong": "rgba(29, 35, 48, 0.18)",
+            ink: "#1D2330",
+            "ink-muted": "#566074",
+            "surface-sunken": "#E4EAED",
+            background: "#EEF2F4",
+            surface: "#FFFFFF",
+            accent: {
+              DEFAULT: "#6E2E63",
+              hover: "#5A234F",
+              soft: "#F3E8F1"
+            },
+            safe: {
+              DEFAULT: "#1F7A5A",
+              text: "#1A6B4E",
+              fill: "#E3F3EC",
+              stroke: "#BFE3D2"
+            },
+            suspicious: {
+              DEFAULT: "#9A5B00",
+              text: "#8A5200",
+              fill: "#FFF1D6",
+              stroke: "#F2D79B"
+            },
+            threat: {
+              DEFAULT: "#C4281C",
+              text: "#B3221A",
+              fill: "#FDE7E4",
+              stroke: "#F4B9B3"
+            }
+          },
+          fontFamily: {
+            sans: ['Geist', 'sans-serif'],
+            heading: ['Manrope', 'sans-serif'],
+            mono: ['Geist Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#EEF2F4] text-[#1D2330] antialiased selection:bg-[#F3E8F1] selection:text-[#6E2E63] min-h-screen">
+<!-- Left Sidebar Navigation -->
+<aside class="fixed left-0 top-0 h-full w-[224px] bg-[#FFFFFF] border-r border-[#1D2330]/10 z-20 flex flex-col justify-between py-5 shadow-sm">
+<div class="flex flex-col gap-6">
+<div class="px-5 flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-[#6E2E63] flex items-center justify-center text-white shrink-0 shadow-sm">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+<path d="m9 12 2 2 4-4"></path>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="font-['Manrope'] font-bold text-base text-[#1D2330] tracking-tight leading-none">Sentinel AI</span>
+<span class="font-['Geist'] text-[10px] text-[#566074] uppercase tracking-wider mt-1 font-semibold">SECURITY SUITE</span>
+</div>
+</div>
+<nav class="flex flex-col gap-1 px-3">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-[#566074] font-medium hover:bg-[#EEF2F4] hover:text-[#1D2330] transition-colors" data-path="monitor" href="#">
+<span class="material-symbols-outlined text-[20px]">radar</span>
+<span class="text-sm">Monitor</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-[#6E2E63] text-white font-semibold shadow-sm" data-path="alerts" href="#">
+<span class="material-symbols-outlined text-[20px]">notifications_active</span>
+<span class="text-sm">Alerts</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-[#566074] font-medium hover:bg-[#EEF2F4] hover:text-[#1D2330] transition-colors" data-path="health" href="#">
+<span class="material-symbols-outlined text-[20px]">monitor_heart</span>
+<span class="text-sm">Health</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-[#566074] font-medium hover:bg-[#EEF2F4] hover:text-[#1D2330] transition-colors" data-path="connect" href="#">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+<span class="text-sm">Connect</span>
+</a>
+</nav>
+</div>
+<div class="px-4 flex flex-col gap-3">
+<div class="p-3.5 rounded-xl bg-[#EEF2F4] border border-[#1D2330]/10 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-['Geist'] text-xs text-[#566074] uppercase tracking-wider font-semibold">Detection engine</span>
+<span class="w-2 h-2 rounded-full bg-[#1F7A5A]"></span>
+</div>
+<p class="font-['Geist'] text-xs text-[#1D2330] font-medium">Engine: v2.4.1 Active</p>
+</div>
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-1.5">
+<div class="w-2 h-2 rounded-full bg-[#1F7A5A]"></div>
+<span class="font-['Geist'] text-xs text-[#566074]">Live updates</span>
+</div>
+<span class="font-['Geist_Mono'] text-xs text-[#566074] tabular-nums">18 ms</span>
+</div>
+</div>
+</aside>
+<!-- Main View Container -->
+<div class="pl-[224px] min-h-screen bg-[#EEF2F4]">
+<!-- Top Header Bar -->
+<header class="fixed top-0 left-[224px] right-0 h-16 bg-[#EEF2F4]/80 backdrop-blur-md border-b border-[#1D2330]/10 z-20 flex items-center justify-between px-8 shadow-sm">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E3F3EC] text-[#1A6B4E] border border-[#BFE3D2] font-['Geist'] text-xs font-semibold">
+<svg class="w-3.5 h-3.5 text-[#1F7A5A]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+<polyline points="22 4 12 14.01 9 11.01"></polyline>
+</svg>
+<span>Detection engine: Running</span>
+</div>
+<div class="hidden md:flex items-center gap-2 text-[#566074] text-xs font-['Geist']">
+<span class="w-2 h-2 rounded-full bg-[#1F7A5A]"></span>
+<span>Network Status: Watching live traffic</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button aria-label="Notifications" class="p-2 text-[#566074] hover:text-[#1D2330] hover:bg-[#FFFFFF] rounded-lg transition-colors relative border border-[#1D2330]/10" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#6E2E63]"></span>
+</button>
+</div>
+</header>
+<!-- Page Content Behind Scrim (Exact Live Monitor content from SCREEN_17) -->
+<main class="pt-20 px-8 pb-12 max-w-7xl mx-auto flex flex-col gap-6 select-none opacity-90">
+<!-- 1. Hero Status Card -->
+<div class="p-1 rounded-[32px] bg-gradient-to-br from-[#E4EAED] via-[#FCECEB]/70 to-[#E4EAED] border border-[#F4B9B3]/50 shadow-double-bezel relative">
+<div class="relative rounded-[28px] bg-white/90 backdrop-blur-md p-7 border border-[#F4B9B3]/40 border-l-4 border-l-[#C4281C]">
+<div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+<div class="flex flex-col gap-3 max-w-2xl">
+<div class="flex items-center gap-2.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDE7E4] text-[#B3221A] text-[11px] font-semibold uppercase tracking-wider border border-[#F4B9B3]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#C4281C]"></span>
+                  Live Network Audit
+                </span>
+<span class="px-2.5 py-0.5 rounded-full bg-[#E4EAED] text-[#566074] font-['Geist_Mono'] text-[11px]">sample data</span>
+</div>
+<h1 class="font-['Manrope'] font-extrabold text-[32px] lg:text-[36px] text-[#C4281C] leading-tight">
+                1 threat needs your attention
+              </h1>
+<div class="flex items-center gap-2.5 flex-wrap pt-0.5">
+<div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#B3221A] text-white text-[12px] font-bold shadow-sm">
+<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+<span>1 active threat detected (TR-4089)</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF1D6] border border-[#F2D79B] text-[#8A5200] text-[12px] font-semibold">
+<svg class="w-4 h-4 text-[#9A5B00]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+<line x1="12" x2="12" y1="9" y2="13"></line>
+<line x1="12" x2="12.01" y1="17" y2="17"></line>
+</svg>
+<span>1 suspicious event</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E3F3EC] border border-[#BFE3D2] text-[#1A6B4E] text-[12px] font-semibold">
+<svg class="w-4 h-4 text-[#1F7A5A]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+<path d="m9 12 2 2 4-4"></path>
+</svg>
+<span>12 systems normal</span>
+</div>
+</div>
+<div class="mt-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-[#E4EAED]/80 border border-[#1D2330]/10 text-[#1D2330]">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[#C4281C] text-[20px] shrink-0 mt-0.5">error</span>
+<p class="text-[13px] leading-relaxed text-[#1D2330]">
+<span class="font-semibold text-[#1D2330]">What this means:</span> An unregistered laptop made an unusually large upload to an unknown overseas server. Immediate review recommended.
+                  </p>
+</div>
+<button class="shrink-0 px-5 py-2.5 rounded-full bg-[#6E2E63] text-white text-[13px] font-semibold flex items-center gap-2 cursor-pointer shadow-sm" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+<span>Review threat</span>
+</button>
+</div>
+</div>
+<!-- Active incident callout -->
+<div class="hidden lg:flex flex-col items-end justify-center gap-2 p-5 rounded-xl bg-[#E4EAED]/70 border border-[#1D2330]/10 shrink-0 min-w-[240px]">
+<span class="text-[11px] font-semibold uppercase tracking-wider text-[#566074]">Active Incident</span>
+<div class="flex items-center gap-2 text-[#C4281C] font-semibold">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B3221A] text-white font-['Geist_Mono'] text-[12px] font-bold shadow-sm">
+<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+<span>Threat</span>
+</span>
+<span class="font-['Geist_Mono'] text-[15px] font-bold text-[#1D2330]">TR-4089</span>
+</div>
+<div class="text-right">
+<p class="text-[13px] font-medium text-[#1D2330]">Large upload</p>
+<p class="font-['Geist_Mono'] text-[12px] text-[#566074]">450 MB • Guest Wi-Fi</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 2. Middle Row: Gauge card & Recommended actions -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Latency Gauge Card -->
+<div class="lg:col-span-5 p-1 rounded-[32px] bg-[#E4EAED]/70 border border-[#1D2330]/10 shadow-double-bezel">
+<div class="h-full rounded-[28px] bg-white p-6 border border-[#1D2330]/10 flex flex-col justify-between gap-6">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<h2 class="font-['Manrope'] font-extrabold text-[20px] text-[#1D2330]">Response speed</h2>
+<span class="font-['Geist_Mono'] text-[12px] text-[#566074]">(Latency: 18 ms)</span>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E3F3EC] border border-[#BFE3D2] text-[#1A6B4E] text-[12px] font-semibold">
+<svg class="w-3.5 h-3.5 text-[#1F7A5A]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+</svg>
+<span>Optimal</span>
+</span>
+</div>
+<!-- Arc Gauge -->
+<div class="flex flex-col items-center justify-center py-1">
+<div class="relative w-56 h-28 flex items-end justify-center">
+<svg class="w-56 h-28 overflow-visible" viewbox="0 0 200 100">
+<path d="M 20 95 A 80 80 0 0 1 180 95" fill="none" stroke="#E4EAED" stroke-linecap="round" stroke-width="12"></path>
+<path d="M 20 95 A 80 80 0 0 1 180 95" fill="none" stroke="#6E2E63" stroke-dasharray="251.3" stroke-dashoffset="160.8" stroke-linecap="round" stroke-width="12"></path>
+</svg>
+<div class="absolute bottom-0 flex flex-col items-center justify-center text-center">
+<span class="font-['Manrope'] font-extrabold text-[44px] leading-none text-[#1D2330]">18</span>
+<span class="font-['Geist_Mono'] text-[12px] font-medium text-[#566074] mt-0.5">ms</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-[#E4EAED] text-[#566074] font-['Geist_Mono'] text-[11px] border border-[#1D2330]/10">
+<svg class="w-3.5 h-3.5 text-[#1F7A5A]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+<polyline points="22 4 12 14.01 9 11.01"></polyline>
+</svg>
+<span>Target: under 50 ms (64% faster)</span>
+</div>
+</div>
+<div class="p-3.5 rounded-xl bg-[#E4EAED] border border-[#1D2330]/10 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[#6E2E63] text-[18px] shrink-0 mt-0.5">psychology</span>
+<p class="text-[12px] text-[#566074] leading-relaxed">
+<span class="font-semibold text-[#1D2330]">What this means:</span> AI inspects data in real time without slowing your connection down.
+              </p>
+</div>
+</div>
+</div>
+<!-- Recommended Actions Card (3 rows) -->
+<div class="lg:col-span-7 p-1 rounded-[32px] bg-[#E4EAED]/70 border border-[#1D2330]/10 shadow-double-bezel">
+<div class="h-full rounded-[28px] bg-white p-6 border border-[#1D2330]/10 flex flex-col justify-between gap-5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#6E2E63] text-[20px]">checklist</span>
+<h2 class="font-['Manrope'] font-extrabold text-[20px] text-[#1D2330]">Recommended Actions</h2>
+</div>
+<span class="text-[11px] font-semibold text-[#566074] uppercase tracking-wider">Prioritized for You</span>
+</div>
+<div class="divide-y divide-[#1D2330]/10">
+<!-- Row 1 -->
+<div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-[#B3221A] text-white flex items-center justify-center shrink-0 shadow-sm">
+<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="text-[13px] font-semibold text-[#1D2330]">Review 1 threat: large upload from Guest Wi-Fi</span>
+<span class="text-[12px] text-[#566074]">Threat TR-4089: Unregistered laptop transferred 450 MB overseas.</span>
+</div>
+</div>
+<button class="shrink-0 px-4 py-1.5 rounded-full bg-[#6E2E63] text-white text-[12px] font-semibold transition-all shadow-sm cursor-pointer" type="button">Inspect</button>
+</div>
+<!-- Row 2 -->
+<div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-[#E3F3EC] border border-[#BFE3D2] text-[#1F7A5A] flex items-center justify-center shrink-0">
+<svg class="w-4 h-4 text-[#1F7A5A]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<polyline points="6 9 6 2 18 2 18 9"></polyline>
+<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+<rect height="8" width="12" x="6" y="14"></rect>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="text-[13px] font-semibold text-[#1D2330]">Approve new printer connection</span>
+<span class="text-[12px] text-[#566074]">Floor 2 HP LaserJet detected on local subnet requesting credentials.</span>
+</div>
+</div>
+<button class="shrink-0 px-4 py-1.5 rounded-full bg-[#6E2E63] text-white text-[12px] font-semibold transition-all shadow-sm cursor-pointer" type="button">Approve</button>
+</div>
+<!-- Row 3 -->
+<div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-[#E4EAED] text-[#566074] flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[13px] font-semibold text-[#1D2330]">Automatic nightly backup</span>
+<span class="text-[12px] text-[#566074]">Local database snapshot &amp; encrypted cloud store sync.</span>
+</div>
+</div>
+<div class="shrink-0 px-3.5 py-1 rounded-full bg-[#E4EAED] text-[#566074] font-['Geist_Mono'] text-[11px] border border-[#1D2330]/10">Scheduled for 2:00 AM</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="text-[12px] text-[#566074]">Detection engine v2.4.1</span>
+<button class="text-[12px] font-medium text-[#6E2E63] flex items-center gap-1 group" type="button">
+<span>View 8 past completed tasks</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. Live Flow of Recent Traffic Table -->
+<div class="p-1 rounded-[32px] bg-[#E4EAED]/70 border border-[#1D2330]/10 shadow-double-bezel">
+<div class="rounded-[28px] bg-white overflow-hidden border border-[#1D2330]/10">
+<div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1D2330]/10">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h2 class="font-['Manrope'] font-extrabold text-[20px] text-[#1D2330]">Live Flow of Recent Traffic</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-[#E4EAED] text-[#566074] font-['Geist_Mono'] text-[11px]">sample data</span>
+</div>
+<p class="text-[13px] text-[#566074] mt-0.5">Real-time incoming and outgoing packets inspected across your local network.</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="relative">
+<select aria-label="Filter events" class="px-4 py-1.5 rounded-full bg-[#E4EAED] text-[13px] text-[#1D2330] border border-[#1D2330]/10">
+<option selected="">Today</option>
+<option>Threats &amp; Suspicious only</option>
+<option>Safe baseline traffic</option>
+</select>
+</div>
+</div>
+</div>
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-[#E4EAED]/60 text-[#566074] text-[11px] font-semibold uppercase tracking-wider border-b border-[#1D2330]/10">
+<th class="py-3 px-6" scope="col">Time</th>
+<th class="py-3 px-4 min-w-[200px]" scope="col">Source device</th>
+<th class="py-3 px-4" scope="col">Destination</th>
+<th class="py-3 px-4" scope="col">Protocol</th>
+<th class="py-3 px-4" scope="col">Plain meaning</th>
+<th class="py-3 px-6 text-right" scope="col">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#1D2330]/10 text-[13px]">
+<!-- Row 1: Threat -->
+<tr class="bg-[#FDE7E4]/30">
+<td class="py-3.5 px-6 font-['Geist_Mono'] text-[#B3221A] font-semibold whitespace-nowrap">Today, 03:14 AM</td>
+<td class="py-3.5 px-4 font-medium text-[#1D2330] min-w-[200px]">
+<div class="flex items-center gap-2">
+<svg class="w-4 h-4 text-[#C4281C] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<rect height="12" rx="2" width="18" x="3" y="4"></rect>
+<line x1="2" x2="22" y1="20" y2="20"></line>
+</svg>
+<div>
+<span>Unregistered Laptop</span>
+<span class="font-['Geist_Mono'] text-[11px] text-[#566074] block">10.0.4.88 (Guest Wi-Fi)</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 font-['Geist_Mono'] text-[#566074]">
+<div>194.26.29.112</div>
+<div class="text-[11px] text-[#566074]">Bucharest, RO</div>
+<div class="text-[11px] text-[#566074]">450 MB</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-white font-['Geist_Mono'] text-[11px] text-[#566074] border border-[#1D2330]/10">HTTPS / 443</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="text-[#1D2330] font-medium">Unusually large upload to an unknown overseas server.</span>
+</td>
+<td class="py-3.5 px-6 text-right">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B3221A] text-white text-[11px] font-bold shadow-sm whitespace-nowrap">
+<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+<span>Threat</span>
+</span>
+</td>
+</tr>
+<!-- Row 2: Finance Server -->
+<tr class="bg-[#FFF1D6]/30">
+<td class="py-3.5 px-6 font-['Geist_Mono'] text-[#566074] whitespace-nowrap">Today, 02:45 AM</td>
+<td class="py-3.5 px-4 font-medium text-[#1D2330] min-w-[200px]">
+<div class="flex items-center gap-2">
+<svg class="w-4 h-4 text-[#9A5B00] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<rect height="8" rx="2" ry="2" width="20" x="2" y="2"></rect>
+<rect height="8" rx="2" ry="2" width="20" x="2" y="14"></rect>
+<line x1="6" x2="6.01" y1="6" y2="6"></line>
+<line x1="6" x2="6.01" y1="18" y2="18"></line>
+</svg>
+<span>Finance Server</span>
+</div>
+</td>
+<td class="py-3.5 px-4 font-['Geist_Mono'] text-[#566074]">
+<div>198.51.100.82</div>
+<div class="text-[11px] text-[#566074]">Unknown IP</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-white font-['Geist_Mono'] text-[11px] text-[#566074] border border-[#1D2330]/10">SSH / 22</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="text-[#1D2330]">3 login attempts outside office hours</span>
+</td>
+<td class="py-3.5 px-6 text-right">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF1D6] text-[#8A5200] text-[11px] font-bold border border-[#F2D79B] whitespace-nowrap">
+<svg class="w-3.5 h-3.5 text-[#9A5B00]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+<line x1="12" x2="12" y1="9" y2="13"></line>
+<line x1="12" x2="12.01" y1="17" y2="17"></line>
+</svg>
+<span>Suspicious</span>
+</span>
+</td>
+</tr>
+<!-- Row 3: Reception Mac mini -->
+<tr class="bg-[#E3F3EC]/30">
+<td class="py-3.5 px-6 font-['Geist_Mono'] text-[#566074] whitespace-nowrap">Today, 02:18 AM</td>
+<td class="py-3.5 px-4 font-medium text-[#1D2330] min-w-[200px]">
+<div class="flex items-center gap-2">
+<svg class="w-4 h-4 text-[#566074] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<rect height="12" rx="2" width="18" x="3" y="4"></rect>
+<line x1="2" x2="22" y1="20" y2="20"></line>
+</svg>
+<span>Reception Mac mini</span>
+</div>
+</td>
+<td class="py-3.5 px-4 font-['Geist_Mono'] text-[#566074]">
+<div>104.21.55.2</div>
+<div class="text-[11px] text-[#566074]">Cloudflare CDN</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-white font-['Geist_Mono'] text-[11px] text-[#566074] border border-[#1D2330]/10">HTTPS / 443</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="text-[#1D2330]">Routine secure cloud sync</span>
+</td>
+<td class="py-3.5 px-6 text-right">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E3F3EC] text-[#1A6B4E] text-[11px] font-bold border border-[#BFE3D2] whitespace-nowrap">
+<svg class="w-3.5 h-3.5 text-[#1F7A5A]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+<polyline points="22 4 12 14.01 9 11.01"></polyline>
+</svg>
+<span>Safe</span>
+</span>
+</td>
+</tr>
+<!-- Row 4: Office Floor Printer -->
+<tr class="bg-[#E3F3EC]/30">
+<td class="py-3.5 px-6 font-['Geist_Mono'] text-[#566074] whitespace-nowrap">Today, 01:50 AM</td>
+<td class="py-3.5 px-4 font-medium text-[#1D2330] min-w-[200px]">
+<div class="flex items-center gap-2">
+<svg class="w-4 h-4 text-[#566074] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<polyline points="6 9 6 2 18 2 18 9"></polyline>
+<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+<rect height="8" width="12" x="6" y="14"></rect>
+</svg>
+<span>Office Floor Printer</span>
+</div>
+</td>
+<td class="py-3.5 px-4 font-['Geist_Mono'] text-[#566074]">
+<div>192.168.1.1</div>
+<div class="text-[11px] text-[#566074]">Gateway Router</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-white font-['Geist_Mono'] text-[11px] text-[#566074] border border-[#1D2330]/10">SNMP / 161</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="text-[#1D2330]">Standard ink level status report sent</span>
+</td>
+<td class="py-3.5 px-6 text-right">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E3F3EC] text-[#1A6B4E] text-[11px] font-bold border border-[#BFE3D2] whitespace-nowrap">
+<svg class="w-3.5 h-3.5 text-[#1F7A5A]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+<polyline points="22 4 12 14.01 9 11.01"></polyline>
+</svg>
+<span>Safe</span>
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+<!-- Dimmed Scrim Overlay -->
+<div class="fixed inset-0 left-[224px] bg-[#1D2330]/35 backdrop-blur-[2px] z-30 transition-opacity"></div>
+<!-- Alert Detail Modal / Sheet -->
+<div aria-labelledby="alert-drawer-title" aria-modal="true" class="fixed bottom-0 left-[224px] right-0 z-40 max-w-5xl mx-auto rounded-t-[24px] bg-[#FFFFFF] border-t border-x border-[#1D2330]/10 shadow-[0_-16px_36px_rgba(29,35,48,0.12),0_-2px_6px_rgba(29,35,48,0.04)] flex flex-col max-h-[92vh] overflow-hidden" id="alert-drawer" role="dialog">
+<!-- Sheet Drag Handle -->
+<div class="w-full pt-3 pb-1 flex flex-col items-center justify-center cursor-grab bg-[#FFFFFF]">
+<div class="w-12 h-1.5 rounded-full bg-[#1D2330]/20 hover:bg-[#1D2330]/35 transition-colors"></div>
+</div>
+<!-- Drawer Scrollable Content Area -->
+<div class="px-8 overflow-y-auto pb-28 flex flex-col gap-5">
+<!-- Header: Octagon-exclamation Threat chip, Event ID, Sample data, Title & Subtitle, Close -->
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pt-1 border-b border-[#1D2330]/10 pb-4">
+<div class="flex flex-col gap-1.5 max-w-3xl">
+<div class="flex flex-wrap items-center gap-2.5">
+<!-- Octagon with Exclamation Icon in Solid Dark Red Pill (#B3221A) -->
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B3221A] text-white text-xs font-bold uppercase tracking-wider shadow-sm">
+<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+<span>Threat</span>
+</div>
+<span class="font-['Geist_Mono'] text-xs text-[#566074] font-medium tabular-nums">Event #TR-4089</span>
+<span class="px-2 py-0.5 rounded bg-[#E4EAED] text-[#566074] text-[11px] font-semibold tracking-wider uppercase border border-[#1D2330]/10">Sample data</span>
+</div>
+<h1 class="font-['Manrope'] font-extrabold text-2xl sm:text-[26px] text-[#1D2330] tracking-tight mt-1" id="alert-drawer-title">Threat: Large Upload to an Unknown Server</h1>
+<!-- Subtitle polished to "Guest Wi-Fi network" -->
+<p class="font-['Geist'] text-sm text-[#566074]">Guest Wi-Fi network</p>
+</div>
+<button aria-label="Close investigation sheet" class="self-start p-2 rounded-lg text-[#566074] hover:text-[#1D2330] hover:bg-[#E4EAED] transition-colors focus:outline-none focus:ring-2 focus:ring-[#6E2E63]" id="close-drawer-btn" type="button">
+<span class="material-symbols-outlined text-[22px]">close</span>
+</button>
+</div>
+<!-- Plain-Language Summary Box -->
+<div class="rounded-xl bg-[#EEF2F4] border border-[#1D2330]/10 p-5 flex flex-col md:flex-row gap-4 items-start">
+<div class="w-11 h-11 rounded-xl bg-[#FDE7E4] border border-[#F4B9B3] text-[#C4281C] flex items-center justify-center shrink-0">
+<svg class="w-6 h-6 text-[#C4281C]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+</div>
+<div class="flex flex-col gap-2 flex-1">
+<div class="flex items-center gap-2">
+<span class="font-['Manrope'] font-bold text-sm sm:text-base text-[#1D2330]">Why this was flagged</span>
+<span class="px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#566074] text-xs font-semibold border border-[#1D2330]/10">Plain-Language Summary</span>
+</div>
+<p class="font-['Geist'] text-[14px] text-[#1D2330] leading-relaxed">
+<strong class="font-semibold text-[#6E2E63]">“Unregistered Laptop”</strong> (<span class="font-['Geist_Mono'] text-xs font-medium tabular-nums">10.0.4.88</span>) on <strong class="font-semibold text-[#1D2330]">Guest Wi-Fi</strong> sent <strong class="font-semibold text-[#C4281C]">450 MB</strong> to <span class="font-['Geist_Mono'] text-xs font-medium tabular-nums">194.26.29.112</span> (Bucharest, RO). Plain meaning: <span class="text-[#1D2330] font-medium">“Unusually large upload to an unknown overseas server.”</span>
+</p>
+<div class="flex items-center gap-1.5 pt-1 text-xs text-[#566074]">
+<span class="material-symbols-outlined text-[#1F7A5A] text-[16px] shrink-0">verified</span>
+<span><strong class="font-semibold text-[#1D2330]">What this means:</strong> Multiple security checks agree this file transfer is abnormal and risky.</span>
+</div>
+</div>
+</div>
+<!-- Detection Confidence Block: CONFIDENCE 94% -->
+<div class="p-4 sm:p-5 rounded-xl bg-[#FFFFFF] border border-[#1D2330]/10 shadow-sm flex flex-col gap-3">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#6E2E63] text-[20px]">psychology_alt</span>
+<span class="font-['Manrope'] font-bold text-sm sm:text-base text-[#1D2330]">Detection confidence</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-['Geist'] text-xs uppercase tracking-wider text-[#566074] font-semibold">Confidence</span>
+<span class="font-['Manrope'] font-extrabold text-2xl text-[#6E2E63] leading-none tabular-nums">94%</span>
+</div>
+</div>
+<div class="relative w-full h-3 bg-[#E4EAED] rounded-full overflow-hidden border border-[#1D2330]/10">
+<div class="h-full bg-[#6E2E63] rounded-full transition-all duration-500" style="width: 94%;"></div>
+</div>
+</div>
+<!-- Top 3 Contributing Signals Section -->
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<h2 class="font-['Manrope'] font-extrabold text-base sm:text-lg text-[#1D2330]">Top 3 Contributing Signals</h2>
+<span class="px-2 py-0.5 rounded-full bg-[#E4EAED] border border-[#1D2330]/10 text-[11px] text-[#566074] font-semibold">Ranked by Impact</span>
+</div>
+<div class="relative inline-block">
+<button aria-controls="signals-popover" aria-expanded="false" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[#6E2E63] hover:bg-[#F3E8F1] font-['Geist'] text-xs font-semibold transition-colors" id="popover-toggle-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">help</span>
+<span>What do these terms mean?</span>
+</button>
+<div class="hidden absolute right-0 bottom-full mb-2 w-80 sm:w-96 p-4 rounded-xl bg-[#FFFFFF] border border-[#1D2330]/10 shadow-[0_8px_24px_rgba(29,35,48,0.12)] z-50 flex flex-col gap-2.5 text-left" id="signals-popover" role="tooltip">
+<div class="flex items-center justify-between pb-1 border-b border-[#1D2330]/10">
+<span class="font-['Manrope'] font-bold text-sm text-[#1D2330]">Technical Terms Glossary</span>
+<span class="font-['Geist'] text-[11px] text-[#566074] uppercase font-semibold">Reference</span>
+</div>
+<div class="flex flex-col gap-2 text-xs font-['Geist'] text-[#1D2330]">
+<div class="p-2 rounded bg-[#EEF2F4] border border-[#1D2330]/10"><strong class="text-[#6E2E63]">UEBA:</strong> User &amp; Entity Behavior Analytics. Learns ordinary habits (like office hours) and spots deviations.</div>
+<div class="p-2 rounded bg-[#EEF2F4] border border-[#1D2330]/10"><strong class="text-[#6E2E63]">XGBoost:</strong> A pattern-matching algorithm trained on thousands of confirmed malware outbreaks.</div>
+<div class="p-2 rounded bg-[#EEF2F4] border border-[#1D2330]/10"><strong class="text-[#6E2E63]">DANN:</strong> Domain-Adversarial Neural Network. Adapts security rules to new networks without false alarms.</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Signal Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+<!-- Signal 01 -->
+<div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#1D2330]/10 shadow-sm flex flex-col justify-between gap-3 hover:border-[#1D2330]/20 transition-all">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded bg-[#E4EAED] border border-[#1D2330]/10 text-[#566074] text-xs font-semibold">Signal 01</span>
+<div class="flex items-center gap-2">
+<div class="w-16 h-2 rounded-full bg-[#E4EAED] overflow-hidden border border-[#1D2330]/10">
+<div class="h-full bg-[#6E2E63] rounded-full" style="width: 42%;"></div>
+</div>
+<span class="font-['Geist_Mono'] text-xs font-bold text-[#6E2E63] tabular-nums">+42%</span>
+</div>
+</div>
+<h3 class="font-['Manrope'] font-bold text-sm sm:text-base text-[#1D2330] pt-0.5">Unusual behavior check</h3>
+<p class="font-['Geist'] text-xs text-[#566074] leading-relaxed">Device uploaded data at <strong class="text-[#1D2330]">3:14 AM</strong> (Normal network hours: 8 AM – 6 PM).</p>
+</div>
+<div class="pt-2 border-t border-[#1D2330]/10 flex items-center justify-between font-['Geist_Mono'] text-[11px] text-[#566074]">
+<span class="text-[#6E2E63] font-semibold">UEBA Baseline</span>
+<span>Off-hours spike</span>
+</div>
+</div>
+<!-- Signal 02 -->
+<div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#1D2330]/10 shadow-sm flex flex-col justify-between gap-3 hover:border-[#1D2330]/20 transition-all">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded bg-[#E4EAED] border border-[#1D2330]/10 text-[#566074] text-xs font-semibold">Signal 02</span>
+<div class="flex items-center gap-2">
+<div class="w-16 h-2 rounded-full bg-[#E4EAED] overflow-hidden border border-[#1D2330]/10">
+<div class="h-full bg-[#6E2E63] rounded-full" style="width: 31%;"></div>
+</div>
+<span class="font-['Geist_Mono'] text-xs font-bold text-[#6E2E63] tabular-nums">+31%</span>
+</div>
+</div>
+<h3 class="font-['Manrope'] font-bold text-sm sm:text-base text-[#1D2330] pt-0.5">Disguised attack pattern</h3>
+<p class="font-['Geist'] text-xs text-[#566074] leading-relaxed">Packet headers match known ransomware disguise tactics attempting to bypass standard firewalls.</p>
+</div>
+<div class="pt-2 border-t border-[#1D2330]/10 flex items-center justify-between font-['Geist_Mono'] text-[11px] text-[#566074]">
+<span class="text-[#6E2E63] font-semibold">XGBoost Model</span>
+<span>Encrypted tunnel</span>
+</div>
+</div>
+<!-- Signal 03 (Never seen before) -->
+<div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#1D2330]/10 shadow-sm flex flex-col justify-between gap-3 hover:border-[#1D2330]/20 transition-all">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded bg-[#E4EAED] border border-[#1D2330]/10 text-[#566074] text-xs font-semibold">Signal 03</span>
+<div class="flex items-center gap-2">
+<div class="w-16 h-2 rounded-full bg-[#E4EAED] overflow-hidden border border-[#1D2330]/10">
+<div class="h-full bg-[#6E2E63] rounded-full" style="width: 21%;"></div>
+</div>
+<span class="font-['Geist_Mono'] text-xs font-bold text-[#6E2E63] tabular-nums">+21%</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 pt-0.5">
+<h3 class="font-['Manrope'] font-bold text-sm sm:text-base text-[#1D2330]">Never-seen-before pattern</h3>
+<span class="px-1.5 py-0.5 rounded bg-[#E4EAED] border border-[#1D2330]/10 text-[#566074] font-['Geist_Mono'] text-[10px]">(DANN)</span>
+</div>
+<p class="font-['Geist'] text-xs text-[#566074] leading-relaxed">Traffic fingerprint differs sharply from your typical office baseline patterns.</p>
+</div>
+<div class="pt-2 border-t border-[#1D2330]/10 flex items-center justify-between font-['Geist_Mono'] text-[11px] text-[#566074]">
+<span class="text-[#6E2E63] font-semibold">DANN Model</span>
+<span>Never seen before</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Polished Route Row with Plain-Language Chips & 44px "What's this?" Popover Button -->
+<div class="p-3.5 rounded-xl bg-[#EEF2F4] border border-[#1D2330]/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+<!-- Left: Route info -->
+<div class="flex items-center gap-2 flex-wrap">
+<span class="material-symbols-outlined text-[18px] text-[#6E2E63]">alt_route</span>
+<span class="font-semibold text-[#1D2330] font-['Geist']">Guest Wi-Fi → Gateway → Internet</span>
+<span class="text-[#566074] font-['Geist_Mono'] text-xs">([10.0.4.88] → [GW-02] → [194.26.29.112:443])</span>
+</div>
+<!-- Right: 3 Plain-Language Chips (with icons, no colored dots) + 44px What's this? popover -->
+<div class="flex items-center gap-2 flex-wrap">
+<!-- a) Connection is encrypted (lock icon, calm neutral/safe style) -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#BFE3D2] text-[#1A6B4E] font-['Geist'] text-xs font-medium shadow-sm">
+<svg class="w-3.5 h-3.5 text-[#1F7A5A]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect>
+<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+</svg>
+<span>Connection is encrypted</span>
+</div>
+<!-- b) Server identity not verified (warning triangle icon) -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF1D6] border border-[#F2D79B] text-[#8A5200] font-['Geist'] text-xs font-semibold shadow-sm">
+<svg class="w-3.5 h-3.5 text-[#9A5B00]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+<line x1="12" x2="12" y1="9" y2="13"></line>
+<line x1="12" x2="12.01" y1="17" y2="17"></line>
+</svg>
+<span>Server identity not verified</span>
+</div>
+<!-- c) Data looks scrambled (high randomness) (warning triangle icon) -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF1D6] border border-[#F2D79B] text-[#8A5200] font-['Geist'] text-xs font-semibold shadow-sm">
+<svg class="w-3.5 h-3.5 text-[#9A5B00]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+<line x1="12" x2="12" y1="9" y2="13"></line>
+<line x1="12" x2="12.01" y1="17" y2="17"></line>
+</svg>
+<span>Data looks scrambled (high randomness)</span>
+</div>
+<!-- Small Round "What's this?" Info Button (44px hit area) & Popover -->
+<div class="relative inline-block">
+<button aria-controls="route-info-popover" aria-expanded="false" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full hover:bg-white text-[#566074] hover:text-[#6E2E63] flex items-center justify-center transition-colors cursor-pointer" id="route-info-btn" title="What's this?" type="button">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+<div class="hidden absolute right-0 bottom-full mb-2 w-72 p-3.5 rounded-xl bg-white border border-[#1D2330]/10 shadow-[0_8px_24px_rgba(29,35,48,0.12)] z-50 flex flex-col gap-1.5 text-left" id="route-info-popover" role="tooltip">
+<div class="flex items-center justify-between pb-1 border-b border-[#1D2330]/10">
+<span class="font-['Manrope'] font-bold text-xs text-[#1D2330]">Technical Details</span>
+<span class="font-['Geist'] text-[10px] text-[#566074] uppercase font-semibold">Telemetric</span>
+</div>
+<p class="font-['Geist'] text-xs text-[#1D2330] leading-relaxed">
+                  TLS 1.3 encryption, unpinned certificate, entropy 7.94 bits
+                </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Single-Row Footer: "Mark as safe", "Send to security tools", "Block source" -->
+<div class="absolute bottom-0 left-0 right-0 px-8 py-3.5 bg-[#FFFFFF] border-t border-[#1D2330]/10 flex flex-col md:flex-row items-center justify-between gap-3 z-50 shadow-[0_-4px_16px_rgba(29,35,48,0.06)]">
+<div class="flex items-center gap-1.5 text-[#566074] font-['Geist'] text-xs">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>Sample data • Actions shown here are examples only</span>
+</div>
+<div class="flex items-center gap-2.5 flex-nowrap shrink-0">
+<!-- Secondary Button: Outline #DDE3E7 with #1D2330 text -->
+<button class="min-h-[42px] px-4 py-2 rounded-lg border border-[#DDE3E7] bg-[#FFFFFF] text-[#1D2330] font-['Geist'] text-sm font-semibold hover:bg-[#EEF2F4] transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-[#6E2E63] flex items-center justify-center gap-2 whitespace-nowrap" id="action-mark-safe" type="button">
+<span class="material-symbols-outlined text-[18px] text-[#1F7A5A]">verified</span>
+<span>Mark as safe</span>
+</button>
+<!-- Primary Plum Accent Button: solid #6E2E63 fill, white text, hover #5A234F -->
+<button class="min-h-[42px] px-5 py-2 rounded-lg bg-[#6E2E63] text-white font-['Geist'] text-sm font-semibold hover:bg-[#5A234F] transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-[#6E2E63]/40 flex items-center justify-center gap-2 whitespace-nowrap" id="action-export-siem" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span>Send to security tools</span>
+</button>
+<!-- Destructive Button: Red outline #B3221A text and stroke, white background -->
+<div class="relative inline-block">
+<div class="hidden absolute bottom-full right-0 mb-3 w-72 p-4 rounded-xl bg-[#FFFFFF] shadow-[0_8px_24px_rgba(29,35,48,0.16)] border border-[#1D2330]/10 z-50 flex flex-col gap-2.5" id="block-confirm-popover">
+<div class="flex items-start gap-2.5">
+<svg class="w-5 h-5 text-[#B3221A] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+<div>
+<p class="font-['Manrope'] text-sm text-[#1D2330] font-bold leading-tight">Block this device?</p>
+<p class="font-['Geist'] text-xs text-[#566074] mt-1 leading-normal">You can undo this anytime in Gateway settings.</p>
+</div>
+</div>
+<div class="flex items-center justify-end gap-2 pt-2 border-t border-[#1D2330]/10">
+<button class="px-3 py-1.5 rounded-md text-[#566074] hover:bg-[#EEF2F4] text-xs font-semibold" id="cancel-block-btn" type="button">Cancel</button>
+<button class="px-3.5 py-1.5 rounded-md bg-[#B3221A] text-white hover:bg-[#8f1912] text-xs font-bold shadow-sm" id="confirm-block-btn" type="button">Block</button>
+</div>
+</div>
+<button class="min-h-[42px] px-4 py-2 rounded-lg border-2 border-[#B3221A] text-[#B3221A] bg-[#FFFFFF] hover:bg-[#FDE7E4] font-['Geist'] text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#B3221A]/40 flex items-center justify-center gap-2 whitespace-nowrap" id="action-block-source" type="button">
+<svg class="w-4 h-4 text-[#B3221A]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+<span>Block source</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Script -->
+<script>
+    (function initAlertDrawer() {
+      const drawer = document.getElementById('alert-drawer');
+      const closeBtn = document.getElementById('close-drawer-btn');
+      const popoverToggle = document.getElementById('popover-toggle-btn');
+      const popover = document.getElementById('signals-popover');
+      const routeInfoBtn = document.getElementById('route-info-btn');
+      const routeInfoPopover = document.getElementById('route-info-popover');
+      const markSafeBtn = document.getElementById('action-mark-safe');
+      const blockSourceBtn = document.getElementById('action-block-source');
+      const blockConfirmPopover = document.getElementById('block-confirm-popover');
+      const cancelBlockBtn = document.getElementById('cancel-block-btn');
+      const confirmBlockBtn = document.getElementById('confirm-block-btn');
+      const exportSiemBtn = document.getElementById('action-export-siem');
+
+      // Signals Glossary popover
+      if (popoverToggle && popover) {
+        popoverToggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isExpanded = popoverToggle.getAttribute('aria-expanded') === 'true';
+          popoverToggle.setAttribute('aria-expanded', !isExpanded);
+          popover.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!popover.contains(e.target) && e.target !== popoverToggle) {
+            popover.classList.add('hidden');
+            popoverToggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      // Route technical terms popover
+      if (routeInfoBtn && routeInfoPopover) {
+        routeInfoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isExpanded = routeInfoBtn.getAttribute('aria-expanded') === 'true';
+          routeInfoBtn.setAttribute('aria-expanded', !isExpanded);
+          routeInfoPopover.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!routeInfoPopover.contains(e.target) && e.target !== routeInfoBtn) {
+            routeInfoPopover.classList.add('hidden');
+            routeInfoBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      const dismissSheet = () => {
+        if (!drawer) return;
+        drawer.style.transition = 'transform 0.25s ease-out, opacity 0.25s ease-out';
+        drawer.style.transform = 'translateY(100%)';
+        drawer.style.opacity = '0';
+        setTimeout(() => {
+          const backdrop = drawer.previousElementSibling;
+          if (backdrop) backdrop.style.display = 'none';
+          drawer.style.display = 'none';
+        }, 260);
+      };
+
+      if (closeBtn) closeBtn.addEventListener('click', dismissSheet);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (popover && !popover.classList.contains('hidden')) {
+            popover.classList.add('hidden');
+            popoverToggle.setAttribute('aria-expanded', 'false');
+          } else if (routeInfoPopover && !routeInfoPopover.classList.contains('hidden')) {
+            routeInfoPopover.classList.add('hidden');
+            routeInfoBtn.setAttribute('aria-expanded', 'false');
+          } else if (blockConfirmPopover && !blockConfirmPopover.classList.contains('hidden')) {
+            blockConfirmPopover.classList.add('hidden');
+          } else {
+            dismissSheet();
+          }
+        }
+      });
+
+      if (blockSourceBtn && blockConfirmPopover) {
+        blockSourceBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          blockConfirmPopover.classList.toggle('hidden');
+        });
+
+        if (cancelBlockBtn) {
+          cancelBlockBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            blockConfirmPopover.classList.add('hidden');
+          });
+        }
+
+        if (confirmBlockBtn) {
+          confirmBlockBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            blockConfirmPopover.classList.add('hidden');
+            blockSourceBtn.disabled = true;
+            blockSourceBtn.innerHTML = `
+              <span class="material-symbols-outlined text-[18px]">hourglass_empty</span>
+              <span>Blocking source...</span>
+            `;
+            setTimeout(() => {
+              blockSourceBtn.innerHTML = `
+                <span class="material-symbols-outlined text-[18px]">check</span>
+                <span>Source Blocked</span>
+              `;
+              setTimeout(dismissSheet, 700);
+            }, 400);
+          });
+        }
+
+        document.addEventListener('click', (e) => {
+          if (!blockConfirmPopover.contains(e.target) && e.target !== blockSourceBtn) {
+            blockConfirmPopover.classList.add('hidden');
+          }
+        });
+      }
+
+      if (markSafeBtn) {
+        markSafeBtn.addEventListener('click', () => {
+          markSafeBtn.innerHTML = `
+            <span class="material-symbols-outlined text-[18px] text-[#1F7A5A]">done</span>
+            <span>Recorded as safe</span>
+          `;
+          setTimeout(dismissSheet, 600);
+        });
+      }
+
+      if (exportSiemBtn) {
+        exportSiemBtn.addEventListener('click', () => {
+          exportSiemBtn.innerHTML = `
+            <span class="material-symbols-outlined text-[18px]">done_all</span>
+            <span>Sent to security tools</span>
+          `;
+          setTimeout(() => {
+            exportSiemBtn.innerHTML = `
+              <span class="material-symbols-outlined text-[18px]">share</span>
+              <span>Send to security tools</span>
+            `;
+          }, 2000);
+        });
+      }
+    })();
+  </script>
+</body></html>

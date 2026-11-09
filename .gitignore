@@ -32,3 +32,34 @@ reports/aug_checkpoints/*
 scratch/
 CLAUDE.md
 *.log
+
+# Agent / IDE tooling (not part of the project)
+.agents/
+.claude/
+.gemini/
+.planning/.gsd-allow-shrink
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+
+# Heavy or generated artifacts
+reports/aug_checkpoints/
+
+# Frontend (for the upcoming UI)
+node_modules/
+frontend/dist/
+
+# Stitch leftovers
+design/archive/
+
+reports/aug_checkpoints/*.joblib
+*.log

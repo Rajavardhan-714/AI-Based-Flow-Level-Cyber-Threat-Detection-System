@@ -1,0 +1,192 @@
+# Cross-Dataset Feature Mapping Configuration: UNSW-NB15 -> CIC-IDS2017
+# Only genuinely equivalent physical/statistical flow features are mapped.
+# All unmappable features are explicitly listed and must be set to NaN (no silent imputation).
+
+target_dataset: "CIC-IDS2017"
+source_dataset: "UNSW-NB15"
+
+# Direct / Derived Genuine Flow Mappings
+# Expressions operate on source columns:
+# - dur: Duration in seconds
+# - spkts: Source to destination packet count
+# - dpkts: Destination to source packet count
+# - sbytes: Source to destination transaction bytes
+# - dbytes: Destination to source transaction bytes
+# - rate: Total packets per second
+# - smean: Mean packet size transmitted by source
+# - dmean: Mean packet size transmitted by destination
+# - swin: Source TCP window advertisement
+# - dwin: Destination TCP window advertisement
+mappings:
+  Flow Duration:
+    source_type: "derived"
+    formula: "dur * 1e6" # seconds to microseconds
+    description: "Flow duration in microseconds"
+
+  Total Fwd Packets:
+    source_type: "direct"
+    source_col: "spkts"
+    description: "Total packets in forward direction"
+
+  Total Backward Packets:
+    source_type: "direct"
+    source_col: "dpkts"
+    description: "Total packets in backward direction"
+
+  Fwd Packets Length Total:
+    source_type: "direct"
+    source_col: "sbytes"
+    description: "Total bytes sent in forward direction"
+
+  Bwd Packets Length Total:
+    source_type: "direct"
+    source_col: "dbytes"
+    description: "Total bytes sent in backward direction"
+
+  Flow Packets/s:
+    source_type: "derived"
+    formula: "rate" # rate in UNSW-NB15 is (spkts + dpkts) / dur
+    description: "Number of flow packets per second"
+
+  Flow Bytes/s:
+    source_type: "derived"
+    formula: "(sbytes + dbytes) / dur"
+    description: "Number of flow bytes per second"
+
+  Fwd Packet Length Mean:
+    source_type: "direct"
+    source_col: "smean"
+    description: "Mean size of packets in forward direction"
+
+  Bwd Packet Length Mean:
+    source_type: "direct"
+    source_col: "dmean"
+    description: "Mean size of packets in backward direction"
+
+  Avg Fwd Segment Size:
+    source_type: "direct"
+    source_col: "smean"
+    description: "Average segment size observed in forward direction"
+
+  Avg Bwd Segment Size:
+    source_type: "direct"
+    source_col: "dmean"
+    description: "Average segment size observed in backward direction"
+
+  Avg Packet Size:
+    source_type: "derived"
+    formula: "(sbytes + dbytes) / (spkts + dpkts)"
+    description: "Average size of all packets in flow"
+
+  Down/Up Ratio:
+    source_type: "derived"
+    formula: "dpkts / spkts"
+    description: "Download to upload packet ratio"
+
+  Init Fwd Win Bytes:
+    source_type: "direct"
+    source_col: "swin"
+    description: "Initial forward window size in bytes"
+
+  Init Bwd Win Bytes:
+    source_type: "direct"
+    source_col: "dwin"
+    description: "Initial backward window size in bytes"
+
+  Subflow Fwd Packets:
+    source_type: "direct"
+    source_col: "spkts"
+    description: "Average number of packets in a subflow in forward direction"
+
+  Subflow Bwd Packets:
+    source_type: "direct"
+    source_col: "dpkts"
+    description: "Average number of packets in a subflow in backward direction"
+
+  Subflow Fwd Bytes:
+    source_type: "direct"
+    source_col: "sbytes"
+    description: "Average number of bytes in a subflow in forward direction"
+
+  Subflow Bwd Bytes:
+    source_type: "direct"
+    source_col: "dbytes"
+    description: "Average number of bytes in a subflow in backward direction"
+
+  Protocol:
+    source_type: "protocol_mapping"
+    source_col: "proto"
+    description: "IANA Transport layer protocol number (TCP=6, UDP=17, ICMP=1, other=0)"
+
+protocol_number_map:
+  tcp: 6
+  udp: 17
+  icmp: 1
+  other: 0
+
+label_mapping:
+  source_col: "label"
+  attack_cat_col: "attack_cat"
+  target_col: "is_attack"
+
+# Unmappable CIC-IDS2017 features in UNSW-NB15
+# UNSW-NB15 does not log packet header flags individually, IAT min/max/std distributions,
+# or sub-flow active/idle timers.
+unmappable_features:
+  - "ACK Flag Count"
+  - "Active Max"
+  - "Active Mean"
+  - "Active Min"
+  - "Active Std"
+  - "Bwd Avg Bulk Rate"
+  - "Bwd Avg Bytes/Bulk"
+  - "Bwd Avg Packets/Bulk"
+  - "Bwd Header Length"
+  - "Bwd IAT Max"
+  - "Bwd IAT Mean"
+  - "Bwd IAT Min"
+  - "Bwd IAT Std"
+  - "Bwd IAT Total"
+  - "Bwd PSH Flags"
+  - "Bwd Packet Length Max"
+  - "Bwd Packet Length Min"
+  - "Bwd Packet Length Std"
+  - "Bwd Packets/s"
+  - "Bwd URG Flags"
+  - "CWE Flag Count"
+  - "ECE Flag Count"
+  - "FIN Flag Count"
+  - "Flow IAT Max"
+  - "Flow IAT Mean"
+  - "Flow IAT Min"
+  - "Flow IAT Std"
+  - "Fwd Act Data Packets"
+  - "Fwd Avg Bulk Rate"
+  - "Fwd Avg Bytes/Bulk"
+  - "Fwd Avg Packets/Bulk"
+  - "Fwd Header Length"
+  - "Fwd IAT Max"
+  - "Fwd IAT Mean"
+  - "Fwd IAT Min"
+  - "Fwd IAT Std"
+  - "Fwd IAT Total"
+  - "Fwd PSH Flags"
+  - "Fwd Packet Length Max"
+  - "Fwd Packet Length Min"
+  - "Fwd Packet Length Std"
+  - "Fwd Packets/s"
+  - "Fwd Seg Size Min"
+  - "Fwd URG Flags"
+  - "Idle Max"
+  - "Idle Mean"
+  - "Idle Min"
+  - "Idle Std"
+  - "PSH Flag Count"
+  - "Packet Length Max"
+  - "Packet Length Min"
+  - "Packet Length Std"
+  - "Packet Length Variance"
+  - "RST Flag Count"
+  - "SYN Flag Count"
+  - "URG Flag Count"
+

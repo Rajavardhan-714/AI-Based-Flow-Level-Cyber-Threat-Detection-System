@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="en"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta content="web_dashboard" name="shell-type">
+<title>Sentinel AI - Engine Health</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+    }
+    .tnum { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "background": "#EEF2F4",
+            "surface": "#FFFFFF",
+            "surface-sunken": "#E4EAED",
+            "ink": "#1D2330",
+            "ink-muted": "#566074",
+            "hairline": "rgba(29, 35, 48, 0.10)",
+            "hairline-strong": "rgba(29, 35, 48, 0.18)",
+            "accent": "#6E2E63",
+            "accent-hover": "#5A234F",
+            "accent-soft": "#F3E8F1",
+            "safe": "#1F7A5A",
+            "safe-fill": "#E3F3EC",
+            "safe-stroke": "#BFE3D2",
+            "safe-text": "#1A6B4E",
+            "suspicious": "#9A5B00",
+            "suspicious-fill": "#FFF1D6",
+            "suspicious-stroke": "#F2D79B",
+            "suspicious-text": "#8A5200",
+            "threat": "#C4281C",
+            "threat-fill": "#FDE7E4",
+            "threat-stroke": "#F4B9B3",
+            "threat-text": "#B3221A",
+            "surface-glass": "rgba(255, 255, 255, 0.85)"
+          },
+          borderRadius: {
+            "2xl": "1.25rem",
+            "3xl": "1.75rem", // 28px
+            "4xl": "2rem"
+          },
+          fontFamily: {
+            display: ["Manrope", "sans-serif"],
+            body: ["Geist", "sans-serif"],
+            data: ["'Geist Mono'", "monospace"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background font-body text-ink antialiased selection:bg-accent-soft selection:text-accent">
+<!-- Desktop Navigation Sidebar -->
+<aside class="fixed left-0 top-0 h-full w-64 bg-surface border-r border-hairline z-50 flex flex-col justify-between py-6 shadow-sm">
+<div class="flex flex-col gap-8">
+<!-- App Brand Logo -->
+<div class="px-6 flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+</div>
+<div class="flex flex-col">
+<span class="font-display font-extrabold text-[19px] text-ink tracking-tight leading-none">Sentinel AI</span>
+<span class="font-data text-[10px] text-ink-muted uppercase tracking-widest mt-1">Security Suite</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex flex-col gap-1.5 px-4">
+<!-- Monitor -->
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-2xl text-ink-muted font-body font-medium text-[14px] hover:bg-surface-sunken hover:text-ink transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">radar</span>
+<span class="">Monitor</span>
+</a>
+<!-- Alerts -->
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-2xl text-ink-muted font-body font-medium text-[14px] hover:bg-surface-sunken hover:text-ink transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">notifications_active</span>
+<span class="">Alerts</span>
+</a>
+<!-- Health (Active plum pill) -->
+<a aria-current="page" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-accent text-white font-body font-semibold text-[14px] shadow-sm shadow-accent/20 transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">monitor_heart</span>
+<span class="">Health</span>
+</a>
+<!-- Connect -->
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-2xl text-ink-muted font-body font-medium text-[14px] hover:bg-surface-sunken hover:text-ink transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+<span class="">Connect</span>
+</a>
+</nav>
+</div>
+<!-- Node Status Box in Sidebar Tray -->
+<div class="px-4 flex flex-col gap-2">
+<!-- Tray structure with 4px padding -->
+<div class="p-1 bg-surface-sunken rounded-2xl border border-hairline">
+<div class="p-3.5 rounded-xl bg-surface border border-hairline shadow-sm flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-data text-[10px] font-semibold text-ink-muted uppercase tracking-wider">Detection engine</span>
+<span class="w-2 h-2 rounded-full bg-safe"></span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body text-[13px] text-ink font-medium">Engine: v2.4.1</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-data bg-safe-fill text-safe font-semibold">ACTIVE</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between px-3 pt-1">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-safe"></span>
+<span class="font-body text-[12px] text-ink-muted">Live updates</span>
+</div>
+<span class="font-data text-[12px] text-ink-muted tnum font-medium">18ms</span>
+</div>
+</div>
+</aside>
+<!-- Main Viewport Content Area -->
+<div class="pl-64">
+<!-- Top Header Bar -->
+<header class="fixed top-0 left-64 right-0 h-16 bg-surface-glass backdrop-blur-xl z-40 flex items-center justify-between px-8 border-b border-hairline">
+<div class="flex items-center gap-4">
+<!-- Detection engine: Running chip -->
+<div class="flex items-center gap-2 px-3 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe font-body font-semibold text-[13px]">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span class="">Detection engine: Running</span>
+</div>
+<div class="hidden md:flex items-center gap-2 text-ink-muted font-body text-[13px]">
+<span class="w-1.5 h-1.5 rounded-full bg-safe"></span>
+<span class="">Network Status: Watching live traffic</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button aria-label="Notifications" class="w-9 h-9 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-sunken rounded-xl transition-colors relative border border-transparent hover:border-hairline" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent"></span>
+</button>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="relative pt-16 w-full min-h-screen bg-background">
+<div class="p-8 max-w-7xl mx-auto flex flex-col gap-6">
+<!-- Top Title & Timestamp Header -->
+<div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+<div class="flex items-center gap-3">
+<h1 class="font-display font-extrabold text-[28px] md:text-[32px] text-ink tracking-tight leading-tight">
+              AI Detection Engine Health
+            </h1>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-sunken border border-hairline text-ink-muted font-data text-[11px] uppercase tracking-wider font-medium">
+              (sample data)
+            </span>
+</div>
+<div class="flex items-center gap-2 font-data text-[12px] text-ink-muted bg-surface border border-hairline px-3.5 py-1.5 rounded-full shadow-sm tnum">
+<span class="w-2 h-2 rounded-full bg-safe"></span>
+<span class="">Last verified audit: 4 mins ago</span>
+</div>
+</div>
+<!-- 4. Top Engine Status Card: Double bezel tray structure with 4px padding, 28px corners -->
+<div class="p-1 bg-surface-sunken rounded-3xl border border-hairline shadow-sm">
+<div class="rounded-[24px] bg-surface p-6 border border-hairline shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+<div class="flex flex-col lg:flex-row lg:items-center gap-4">
+<div class="flex items-center gap-3 shrink-0">
+<span class="font-display font-bold text-[16px] text-ink">Engine status:</span>
+<span class="px-3.5 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe font-body font-semibold text-[13px] flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span class="">All detection models running normally</span>
+</span>
+</div>
+<p class="font-body text-[14px] text-ink-muted leading-relaxed">
+                The hybrid models (XGBoost and DANN) are actively screening traffic with no drift or errors detected.
+              </p>
+</div>
+<div class="hidden sm:flex items-center gap-2 shrink-0 text-safe font-data text-[12px] font-semibold">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="">100% HEALTHY</span>
+</div>
+</div>
+</div>
+<!-- 5. Key Health Metrics (3 KPI Cards) -->
+<section aria-label="Key Health Metrics" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Metric 1: Detection accuracy -->
+<div class="p-1 bg-surface-sunken rounded-3xl border border-hairline shadow-sm">
+<div class="rounded-[24px] bg-surface p-6 border border-hairline shadow-sm flex flex-col justify-between h-full transition-shadow hover:shadow-md">
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-data text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Overall Reliability</span>
+<span class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center border border-accent/10">
+<span class="material-symbols-outlined text-[18px]">target</span>
+</span>
+</div>
+<div>
+<h2 class="font-body text-[14px] font-medium text-ink-muted">Detection accuracy</h2>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display font-extrabold text-[38px] text-ink tracking-tight tnum leading-tight">98.4%</span>
+<span class="font-data text-[13px] text-ink-muted tnum font-medium">(F1 score: 98.4%)</span>
+</div>
+</div>
+</div>
+<div class="mt-5 p-3.5 bg-surface-sunken rounded-2xl border border-hairline flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[17px] text-accent shrink-0 mt-0.5">info</span>
+<p class="font-body text-[12px] text-ink-muted leading-relaxed">
+<strong class="font-semibold text-ink">What this means:</strong> Out of 1,000 real attacks, the AI catches 984 without missing threats.
+                </p>
+</div>
+</div>
+</div>
+<!-- Metric 2: Disguised attacks caught -->
+<div class="p-1 bg-surface-sunken rounded-3xl border border-hairline shadow-sm">
+<div class="rounded-[24px] bg-surface p-6 border border-hairline shadow-sm flex flex-col justify-between h-full transition-shadow hover:shadow-md">
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-data text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Anti-Camouflage</span>
+<span class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center border border-accent/10">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</span>
+</div>
+<div>
+<h2 class="font-body text-[14px] font-medium text-ink-muted">Disguised attacks caught</h2>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display font-extrabold text-[38px] text-accent tracking-tight tnum leading-tight">96.1%</span>
+<span class="font-data text-[13px] text-ink-muted tnum font-medium">(Resilience score: 96.1%)</span>
+</div>
+</div>
+</div>
+<div class="mt-5 p-3.5 bg-surface-sunken rounded-2xl border border-hairline flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[17px] text-accent shrink-0 mt-0.5">info</span>
+<p class="font-body text-[12px] text-ink-muted leading-relaxed">
+<strong class="font-semibold text-ink">What this means:</strong> When attackers camouflage their traffic to look innocent, the AI still spots 96 out of 100.
+                </p>
+</div>
+</div>
+</div>
+<!-- Metric 3: Response speed -->
+<div class="p-1 bg-surface-sunken rounded-3xl border border-hairline shadow-sm">
+<div class="rounded-[24px] bg-surface p-6 border border-hairline shadow-sm flex flex-col justify-between h-full transition-shadow hover:shadow-md">
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-data text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Interception Latency</span>
+<span class="w-8 h-8 rounded-xl bg-accent-soft text-accent flex items-center justify-center border border-accent/10">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+</span>
+</div>
+<div>
+<h2 class="font-body text-[14px] font-medium text-ink-muted">Response speed</h2>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display font-extrabold text-[38px] text-ink tracking-tight tnum leading-tight">18 ms</span>
+<span class="font-data text-[13px] text-ink-muted tnum font-medium">(target under 50 ms)</span>
+</div>
+</div>
+</div>
+<div class="mt-5 p-3.5 bg-surface-sunken rounded-2xl border border-hairline flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[17px] text-accent shrink-0 mt-0.5">info</span>
+<p class="font-body text-[12px] text-ink-muted leading-relaxed">
+<strong class="font-semibold text-ink">What this means:</strong> Decisions happen instantly before data enters your private computers.
+                </p>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Chart Section: Double bezel tray structure -->
+<div class="p-1 bg-surface-sunken rounded-3xl border border-hairline shadow-sm">
+<section class="rounded-[24px] bg-surface p-6 md:p-8 border border-hairline shadow-sm flex flex-col gap-6">
+<!-- Header & Caption -->
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+<div class="flex flex-col gap-2 max-w-3xl">
+<div class="flex flex-wrap items-center gap-3">
+<h2 class="font-display font-extrabold text-[20px] md:text-[22px] text-ink tracking-tight">
+                    Detection accuracy vs. disguised-attack strength
+                  </h2>
+<span class="px-3 py-1 rounded-full bg-accent-soft text-accent border border-accent/20 font-body font-semibold text-[12px]">
+                    Accuracy stays steady under heavy disguise (sample data)
+                  </span>
+</div>
+<p class="font-body text-[14px] text-ink-muted leading-relaxed">
+                  Sentinel AI uses a hybrid engine (domain-adaptation neural network + XGBoost) to filter noise and resist malicious obfuscation.
+                  <span class="font-semibold text-accent">Higher line = better at catching disguised attacks.</span>
+</p>
+</div>
+<!-- Legend -->
+<div class="flex flex-wrap items-center gap-4 text-[13px] shrink-0 pt-1">
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-3.5 rounded-full bg-accent inline-block shadow-sm"></span>
+<span class="font-body font-semibold text-ink">Sentinel AI (Hybrid DANN + XGB)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-4 h-0.5 border-t-2 border-dashed border-ink-muted inline-block"></span>
+<span class="font-body text-ink-muted">Typical model without hardening (sample)</span>
+</div>
+</div>
+</div>
+<!-- Chart Canvas Tray Container -->
+<div class="w-full bg-surface-sunken rounded-2xl border border-hairline p-5 md:p-6 flex flex-col justify-end">
+<div class="relative w-full aspect-[21/9] min-h-[260px] max-h-[380px]">
+<svg aria-label="Performance curve diagram showing accuracy retention" class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 900 300">
+<defs>
+<linearGradient id="plumGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#6E2E63" stop-opacity="0.22"></stop>
+<stop offset="100%" stop-color="#6E2E63" stop-opacity="0.0"></stop>
+</linearGradient>
+</defs>
+<!-- Horizontal Grid lines (80%, 85%, 90%, 95%, 100%) -->
+<line stroke="rgba(29, 35, 48, 0.08)" stroke-dasharray="4 4" stroke-width="1" x1="60" x2="880" y1="20" y2="20"></line>
+<line stroke="rgba(29, 35, 48, 0.08)" stroke-dasharray="4 4" stroke-width="1" x1="60" x2="880" y1="85" y2="85"></line>
+<line stroke="rgba(29, 35, 48, 0.08)" stroke-dasharray="4 4" stroke-width="1" x1="60" x2="880" y1="150" y2="150"></line>
+<line stroke="rgba(29, 35, 48, 0.08)" stroke-dasharray="4 4" stroke-width="1" x1="60" x2="880" y1="215" y2="215"></line>
+<line stroke="rgba(29, 35, 48, 0.12)" stroke-width="1" x1="60" x2="880" y1="280" y2="280"></line>
+<!-- Y-Axis Labels -->
+<text class="font-data text-[12px] font-medium fill-[#566074]" text-anchor="end" x="50" y="24">100%</text>
+<text class="font-data text-[12px] font-medium fill-[#566074]" text-anchor="end" x="50" y="89">95%</text>
+<text class="font-data text-[12px] font-medium fill-[#566074]" text-anchor="end" x="50" y="154">90%</text>
+<text class="font-data text-[12px] font-medium fill-[#566074]" text-anchor="end" x="50" y="219">85%</text>
+<text class="font-data text-[12px] font-medium fill-[#566074]" text-anchor="end" x="50" y="284">80%</text>
+<!-- Shaded Safe Protection Envelope -->
+<polygon fill="url(#plumGradient)" points="80,41 280,46 480,54 680,66 860,71 860,280 80,280"></polygon>
+<!-- Standard Industry Baseline curve (drops to ~81.3%) -->
+<path d="M 80,75 C 240,90 400,140 560,195 C 680,235 780,260 860,268" fill="none" stroke="#8A93A3" stroke-dasharray="4 4" stroke-width="2.5" class=""></path>
+<!-- Sentinel AI Resilience curve (Plum #6E2E63) -->
+<path d="M 80,41 C 240,46 440,52 640,65 C 720,70 800,71 860,71" fill="none" stroke="#6E2E63" stroke-linecap="round" stroke-width="3.5"></path>
+<!-- Final data markers -->
+<circle cx="860" cy="71" fill="#6E2E63" r="6"></circle>
+<circle cx="860" cy="71" fill="#6E2E63" fill-opacity="0.25" r="11"></circle>
+<circle cx="860" cy="268" fill="#566074" r="4.5"></circle>
+<!-- Callout Tag Sentinel AI -->
+<g transform="translate(620, 22)">
+<rect fill="#6E2E63" filter="drop-shadow(0 2px 4px rgba(110,46,99,0.25))" height="28" rx="8" width="190"></rect>
+<text class="font-data text-[11px] font-semibold tracking-wide" fill="#FFFFFF" text-anchor="middle" x="95" y="18">
+                      Sentinel AI: 96.1% sustained
+                    </text>
+</g>
+<!-- Baseline Callout -->
+<g transform="translate(670, 228)">
+<rect fill="#FFFFFF" height="24" rx="6" stroke="rgba(29,35,48,0.15)" stroke-width="1" width="175"></rect>
+<text class="font-data text-[11px] font-medium" fill="#566074" text-anchor="middle" x="87" y="16">
+                      Standard Models: Drops to 81.3%
+                    </text>
+</g>
+</svg>
+</div>
+<!-- Numeric X-Axis Ticks & Labels -->
+<div class="pt-3 border-t border-hairline mt-2">
+<div class="grid grid-cols-5 text-center font-data text-[12px] font-medium text-ink-muted">
+<div class="text-left pl-14">0.0</div>
+<div class="">0.1</div>
+<div class="">0.2</div>
+<div class="">0.3</div>
+<div class="text-right pr-4">0.4</div>
+</div>
+<div class="flex items-center justify-between text-ink-muted font-body text-[13px] pt-2">
+<div class="flex items-center gap-1.5 pl-14">
+<span class="material-symbols-outlined text-[16px] text-accent">shield</span>
+<span class="font-medium text-ink">Mild</span>
+</div>
+<div class="text-center font-body font-semibold text-ink text-[13px]">
+                    Disguised-attack strength →
+                  </div>
+<div class="flex items-center gap-1.5 pr-4">
+<span class="font-medium text-ink">Heavy</span>
+<span class="material-symbols-outlined text-[16px] text-accent">psychology</span>
+</div>
+</div>
+</div><div class="mt-3 pt-2 text-center"><p class="font-body text-[13px] text-ink-muted"><span class="font-semibold text-accent">Higher line = better at catching disguised attacks.</span></p></div>
+</div>
+<!-- Accessible Table Alternative (collapsible/visible screen reader helper) -->
+<details class="text-[13px] text-ink-muted pt-1">
+<summary class="cursor-pointer font-body font-medium hover:text-accent transition-colors">
+                View tabular data alternative for chart
+              </summary>
+<div class="mt-3 overflow-x-auto">
+<table class="w-full text-left font-data text-[12px] border border-hairline rounded-xl overflow-hidden">
+<thead class="bg-surface-sunken text-ink font-semibold">
+<tr>
+<th class="p-2.5">Attack Strength</th>
+<th class="p-2.5">Sentinel AI (Hybrid DANN + XGB)</th>
+<th class="p-2.5">Typical Baseline</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-hairline bg-surface"><tr class="hover:bg-surface-sunken/50 transition-colors"><td class="py-4 px-4"><div class="flex flex-col"><span class="font-display font-bold text-[15px] text-ink">UNSW-NB15</span><span class="font-data text-[12px] text-ink-muted">Real-world network attack suite</span></div></td><td class="py-4 px-4"><span class="inline-block px-3 py-1 rounded-full bg-surface-sunken border border-hairline font-data text-[12px] text-ink font-medium whitespace-nowrap">Modern Enterprise</span></td><td class="py-4 px-4 font-data text-[14px] text-accent font-semibold tnum">98.6%</td><td class="py-4 px-4 font-data text-[13px] text-ink-muted tnum">14 ms</td><td class="py-4 px-4"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe-text font-body font-semibold text-[12px]"><span class="material-symbols-outlined text-[15px]">verified_user</span><span class="">Passed</span></span></td></tr><tr class="hover:bg-surface-sunken/50 transition-colors"><td class="py-4 px-4"><div class="flex flex-col"><span class="font-display font-bold text-[15px] text-ink">CSE-CIC-IDS2018</span><span class="font-data text-[12px] text-ink-muted">Enterprise infrastructure &amp; clouds</span></div></td><td class="py-4 px-4"><span class="inline-block px-3 py-1 rounded-full bg-surface-sunken border border-hairline font-data text-[12px] text-ink font-medium whitespace-nowrap">Hybrid Cloud</span></td><td class="py-4 px-4 font-data text-[14px] text-accent font-semibold tnum">97.9%</td><td class="py-4 px-4 font-data text-[13px] text-ink-muted tnum">19 ms</td><td class="py-4 px-4"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe-text font-body font-semibold text-[12px]"><span class="material-symbols-outlined text-[15px]">verified_user</span><span class="">Passed</span></span></td></tr><tr class="hover:bg-surface-sunken/50 transition-colors"><td class="py-4 px-4"><div class="flex flex-col"><span class="font-display font-bold text-[15px] text-ink">NSL-KDD</span><span class="font-data text-[12px] text-ink-muted">Long-standing attack standard</span></div></td><td class="py-4 px-4"><span class="inline-block px-3 py-1 rounded-full bg-surface-sunken border border-hairline font-data text-[12px] text-ink font-medium whitespace-nowrap">Classic Network Standard</span></td><td class="py-4 px-4 font-data text-[14px] text-accent font-semibold tnum">99.2%</td><td class="py-4 px-4 font-data text-[13px] text-ink-muted tnum">11 ms</td><td class="py-4 px-4"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe-text font-body font-semibold text-[12px]"><span class="material-symbols-outlined text-[15px]">verified_user</span><span class="">Passed</span></span></td></tr><tr class="hover:bg-surface-sunken/50 transition-colors"><td class="py-4 px-4"><div class="flex flex-col"><span class="font-display font-bold text-[15px] text-ink">CIC-IoT-2023</span><span class="font-data text-[12px] text-ink-muted">Modern smart devices &amp; hardware</span></div></td><td class="py-4 px-4"><span class="inline-block px-3 py-1 rounded-full bg-surface-sunken border border-hairline font-data text-[12px] text-ink font-medium whitespace-nowrap">IoT &amp; Smart Office</span></td><td class="py-4 px-4 font-data text-[14px] text-accent font-semibold tnum">96.8%</td><td class="py-4 px-4 font-data text-[13px] text-ink-muted tnum">21 ms</td><td class="py-4 px-4"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe-text font-body font-semibold text-[12px]"><span class="material-symbols-outlined text-[15px]">verified_user</span><span class="">Passed</span></span></td></tr></tbody>
+</table>
+</div>
+</details>
+</section>
+</div>
+<!-- 7. Works on new networks (Domain shift evaluation) benchmark table -->
+<div class="p-1 bg-surface-sunken rounded-3xl border border-hairline shadow-sm mb-6">
+<section class="rounded-[24px] bg-surface p-6 md:p-8 border border-hairline shadow-sm flex flex-col gap-6">
+<!-- Section Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div class="flex flex-col gap-1.5 max-w-2xl">
+<div class="flex flex-wrap items-center gap-2.5">
+<h2 class="font-display font-extrabold text-[20px] md:text-[22px] text-ink tracking-tight">
+                    Works on new networks
+                  </h2>
+<span class="font-data text-[13px] text-ink-muted">
+                    (Domain shift evaluation)
+                  </span>
+</div>
+<p class="font-body text-[14px] text-ink-muted leading-relaxed">
+                  Tested across 4 industry security benchmarks to verify safety when adding new office devices or cloud services (sample data).
+                </p>
+</div>
+<div class="shrink-0">
+<span class="px-3.5 py-1.5 rounded-full bg-safe-fill border border-safe-stroke text-safe font-body font-semibold text-[13px] flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span class="">All benchmarks verified (sample data)</span>
+</span>
+</div>
+</div>
+<!-- Benchmark Table with Clean Non-Overflowing Chips -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken text-ink-muted font-data text-[11px] font-semibold uppercase tracking-wider rounded-xl">
+<th class="py-3 px-4 rounded-l-xl" scope="col">Benchmark Dataset</th>
+<th class="py-3 px-4" scope="col">Target Environment</th>
+<th class="py-3 px-4" scope="col">Detection Accuracy</th>
+<th class="py-3 px-4" scope="col">Decision Speed</th>
+<th class="py-3 px-4 rounded-r-xl" scope="col">Meets target</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-hairline text-ink font-body text-[14px]"><tr class="hover:bg-surface-sunken/50 transition-colors"><td class="py-4 px-4"><div class="flex flex-col"><span class="font-display font-bold text-[15px] text-ink">UNSW-NB15</span><span class="font-data text-[12px] text-ink-muted">Real-world network attack suite</span></div></td><td class="py-4 px-4"><span class="inline-block px-3 py-1 rounded-full bg-surface-sunken border border-hairline font-data text-[12px] text-ink font-medium whitespace-nowrap">Modern Enterprise</span></td><td class="py-4 px-4 font-data text-[14px] text-accent font-semibold tnum">98.6%</td><td class="py-4 px-4 font-data text-[13px] text-ink-muted tnum">14 ms</td><td class="py-4 px-4"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe-text font-body font-semibold text-[12px]"><span class="material-symbols-outlined text-[15px]">verified_user</span><span class="">Passed</span></span></td></tr><tr class="hover:bg-surface-sunken/50 transition-colors"><td class="py-4 px-4"><div class="flex flex-col"><span class="font-display font-bold text-[15px] text-ink">CSE-CIC-IDS2018</span><span class="font-data text-[12px] text-ink-muted">Enterprise infrastructure &amp; clouds</span></div></td><td class="py-4 px-4"><span class="inline-block px-3 py-1 rounded-full bg-surface-sunken border border-hairline font-data text-[12px] text-ink font-medium whitespace-nowrap">Hybrid Cloud</span></td><td class="py-4 px-4 font-data text-[14px] text-accent font-semibold tnum">97.9%</td><td class="py-4 px-4 font-data text-[13px] text-ink-muted tnum">19 ms</td><td class="py-4 px-4"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe-text font-body font-semibold text-[12px]"><span class="material-symbols-outlined text-[15px]">verified_user</span><span class="">Passed</span></span></td></tr><tr class="hover:bg-surface-sunken/50 transition-colors"><td class="py-4 px-4"><div class="flex flex-col"><span class="font-display font-bold text-[15px] text-ink">NSL-KDD</span><span class="font-data text-[12px] text-ink-muted">Long-standing attack standard</span></div></td><td class="py-4 px-4"><span class="inline-block px-3 py-1 rounded-full bg-surface-sunken border border-hairline font-data text-[12px] text-ink font-medium whitespace-nowrap">Classic Network Standard</span></td><td class="py-4 px-4 font-data text-[14px] text-accent font-semibold tnum">99.2%</td><td class="py-4 px-4 font-data text-[13px] text-ink-muted tnum">11 ms</td><td class="py-4 px-4"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe-text font-body font-semibold text-[12px]"><span class="material-symbols-outlined text-[15px]">verified_user</span><span class="">Passed</span></span></td></tr><tr class="hover:bg-surface-sunken/50 transition-colors"><td class="py-4 px-4"><div class="flex flex-col"><span class="font-display font-bold text-[15px] text-ink">CIC-IoT-2023</span><span class="font-data text-[12px] text-ink-muted">Modern smart devices &amp; hardware</span></div></td><td class="py-4 px-4"><span class="inline-block px-3 py-1 rounded-full bg-surface-sunken border border-hairline font-data text-[12px] text-ink font-medium whitespace-nowrap">IoT &amp; Smart Office</span></td><td class="py-4 px-4 font-data text-[14px] text-accent font-semibold tnum">96.8%</td><td class="py-4 px-4 font-data text-[13px] text-ink-muted tnum">21 ms</td><td class="py-4 px-4"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-safe-fill border border-safe-stroke text-safe-text font-body font-semibold text-[12px]"><span class="material-symbols-outlined text-[15px]">verified_user</span><span class="">Passed</span></span></td></tr></tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+
+
+</body></html>
