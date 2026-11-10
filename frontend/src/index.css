@@ -1,0 +1,60 @@
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: #EEF2F4;
+  --color-surface: #FFFFFF;
+  --color-surface-glass: rgba(255, 255, 255, 0.85);
+  --color-surface-sunken: #E4EAED;
+  --color-ink: #1D2330;
+  --color-ink-muted: #566074;
+  --color-hairline: rgba(29, 35, 48, 0.10);
+  --color-hairline-strong: rgba(29, 35, 48, 0.18);
+  --color-scrim: rgba(29, 35, 48, 0.30);
+  --color-accent: #6E2E63;
+  --color-accent-hover: #5A234F;
+  --color-accent-pressed: #4A1D41;
+  --color-accent-soft: #F3E8F1;
+  --color-on-accent: #FFFFFF;
+  --color-focus-ring: #6E2E63;
+  --color-disabled-fill: #DDE3E7;
+  --color-disabled-ink: #6B7587;
+  --color-safe: #1F7A5A;
+  --color-safe-text: #1A6B4E;
+  --color-safe-fill: #E3F3EC;
+  --color-safe-stroke: #BFE3D2;
+  --color-suspicious: #9A5B00;
+  --color-suspicious-text: #8A5200;
+  --color-suspicious-fill: #FFF1D6;
+  --color-suspicious-stroke: #F2D79B;
+  --color-threat: #C4281C;
+  --color-threat-solid: #B3221A;
+  --color-threat-text: #B3221A;
+  --color-threat-fill: #FDE7E4;
+  --color-threat-stroke: #F4B9B3;
+  --color-chart-primary: #6E2E63;
+  --color-chart-baseline: #8A93A3;
+  --color-chart-grid: rgba(29, 35, 48, 0.08);
+
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-exit: cubic-bezier(0.64, 0, 0.78, 0);
+  --stagger: 40ms;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: 'Geist Variable', 'Geist', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
