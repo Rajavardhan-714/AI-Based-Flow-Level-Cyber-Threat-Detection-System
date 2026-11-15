@@ -14,6 +14,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check:classes": "node scripts/check_classes.mjs",
+    "check:fixture": "node scripts/check_fixture_integrity.mjs",
+    "check:assets": "node scripts/check_build_assets.mjs",
     "copy:benchmarks": "node scripts/copy_benchmarks.mjs",
     "audit:contrast": "node scripts/audit_contrast.js",
     "predev": "npm run copy:benchmarks",
