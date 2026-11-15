@@ -73,6 +73,16 @@ export type HeroStatus =
   - `aria-live="polite"` by default.
   - Announce status changes **once per transition** (e.g. idle -> suspicious, suspicious -> threat, threat -> safe), never per individual flow batch.
   - Escalate to `aria-live="assertive"` **only** upon transitioning to `"threat"` or `"disconnected"`.
+  - Sibling `<div className="sr-only" aria-live="polite" aria-atomic="true" />` announcement region fires only on `heroStatus` changes, never on idle-minute subline ticks.
+
+#### C. Disconnected Failure Modes & Reason Codes (Decision 1)
+`heroStatus = "disconnected"` is shared by three failure modes, distinguished by `disconnectedReason`:
+
+| `disconnectedReason` | Hero Headline | Hero Subline | Top Bar Text | Retry Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `unreachable` | "Can't reach the detection engine" | "Check that the service is running, then try again." | "Engine: Disconnected" | Abort in-flight, re-poll `/health` |
+| `degraded` | "Detection engine degraded" | "The engine is reachable but ML models are not ready to score traffic." | "Engine: Degraded" | Abort in-flight, re-poll `/health` |
+| `thresholds_unavailable` | "Classification thresholds unavailable" | "Threshold calibration data is missing or corrupted. Ingestion paused until configuration is restored." | "Engine: Connected" | Abort in-flight, reload thresholds + re-poll `/health` |
 
 #### C. Component Tests ([`frontend/src/components/StatusHero.test.tsx`](file:///c:/Users/rajavardhan%20reddy/Documents/Software%20Project/frontend/src/components/StatusHero.test.tsx))
 - Test: renders `idle` state with neutral hairline border, `Activity` icon, no `ShieldCheck`, and `"Ready and waiting for traffic"` headline.
@@ -160,10 +170,13 @@ The UI must never invent narrative claims, mock hostnames, or unsupported protoc
 1. **Threshold Calibration Failure (FAIL CLOSED):**
    - Frontend attempts to load `/data/threshold_calibration.json` on startup.
    - If missing, unparseable, or missing required keys (`decision_threshold`, `suspicious_lower_bound`):
-     - System enters **FAIL CLOSED** state.
-     - Displays visible error banner: `"Threshold configuration missing or invalid. Engine cannot classify traffic safely."`
-     - Hero status is forced to `"disconnected"` or error; **never `"safe"`**.
-     - All flows classified as `"Suspicious"` by default to prevent silent uninspected traffic.
+     - System enters **FAIL CLOSED** state with `disconnectedReason = 'thresholds_unavailable'`.
+     - Hero status is forced to `"disconnected"`, headline: `"Classification thresholds unavailable"`, subline: `"Threshold calibration data is missing or corrupted. Ingestion paused until configuration is restored."`; **never `"safe"`**.
+     - Top bar tells the truth: if the detection engine `/health` is reachable and healthy, it displays `"Engine: Connected"` (hero explains the classification problem).
+     - Strict non-classification: `correlateFlows` does NOT classify any flow as suspicious or anything else (`severity: undefined`). Zero alerts created; existing alerts untouched.
+     - Retry button behavior: aborts in-flight request, re-invokes `loadThresholds()` AND re-polls `/health`.
+     > SUPERSEDED (Historical Concept): "All flows classified as 'Suspicious' by default to prevent silent uninspected traffic."
+     > *Rationale for supersession:* Inventing "Suspicious" verdicts without validated thresholds violates the strict "No Invented Facts" principle. The approved fail-closed contract halts classification entirely, creates zero alerts, and visually alerts the user via the hero status card.
 2. **Explicit Demo Mode:**
    - Activated via `VITE_DEMO_MODE=true` environment variable or explicit toggle switch in navigation bar.
    - When active, displays persistent, sticky top banner: `"Demo Mode: simulated data"`.
