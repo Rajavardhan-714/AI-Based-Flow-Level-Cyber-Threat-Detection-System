@@ -228,6 +228,54 @@ function main() {
     results.push({ label, ratio, threshold, status });
   }
 
+  // Threat row tint composite over surface (rgba(253, 231, 228, 0.30) over #FFFFFF)
+  const rowTintRaw = tokens['color-threat-row-tint'];
+  if (rowTintRaw) {
+    const bgRgbForSurface = rgb('color-surface');
+    const tintParsed = parseRgba(rowTintRaw);
+    const tintComposite = [
+      Math.round(tintParsed.a * tintParsed.r + (1 - tintParsed.a) * bgRgbForSurface[0]),
+      Math.round(tintParsed.a * tintParsed.g + (1 - tintParsed.a) * bgRgbForSurface[1]),
+      Math.round(tintParsed.a * tintParsed.b + (1 - tintParsed.a) * bgRgbForSurface[2]),
+    ];
+    const tintPairs = [
+      ['color-ink', 4.5, 'ink on threat-row-tint (30% tint over surface)'],
+      ['color-threat-text', 4.5, 'threat-text on threat-row-tint (30% tint over surface)'],
+    ];
+    for (const [fgKey, threshold, label] of tintPairs) {
+      const fgRgb = rgb(fgKey);
+      const ratio = contrastRatio(fgRgb, tintComposite);
+      const pass = ratio >= threshold;
+      const status = pass ? 'PASS' : 'FAIL';
+      if (!pass) failures++;
+      results.push({ label, ratio, threshold, status });
+    }
+  }
+
+  // Surface sheet composite over surface (rgba(255, 255, 255, 0.95) over #FFFFFF)
+  const sheetRaw = tokens['color-surface-sheet'];
+  if (sheetRaw) {
+    const bgRgbForSurface = rgb('color-surface');
+    const sheetParsed = parseRgba(sheetRaw);
+    const sheetComposite = [
+      Math.round(sheetParsed.a * sheetParsed.r + (1 - sheetParsed.a) * bgRgbForSurface[0]),
+      Math.round(sheetParsed.a * sheetParsed.g + (1 - sheetParsed.a) * bgRgbForSurface[1]),
+      Math.round(sheetParsed.a * sheetParsed.b + (1 - sheetParsed.a) * bgRgbForSurface[2]),
+    ];
+    const sheetPairs = [
+      ['color-ink', 4.5, 'ink on surface-sheet (modal sheet background)'],
+      ['color-ink-muted', 4.5, 'ink-muted on surface-sheet (modal sheet background)'],
+    ];
+    for (const [fgKey, threshold, label] of sheetPairs) {
+      const fgRgb = rgb(fgKey);
+      const ratio = contrastRatio(fgRgb, sheetComposite);
+      const pass = ratio >= threshold;
+      const status = pass ? 'PASS' : 'FAIL';
+      if (!pass) failures++;
+      results.push({ label, ratio, threshold, status });
+    }
+  }
+
   // ── Report ────────────────────────────────────────────────────────────────
   const colW = 58;
   const hdr = `  ${'Pair'.padEnd(colW)} ${'Ratio'.padStart(7)}  ${'Min'.padStart(5)}  Status`;

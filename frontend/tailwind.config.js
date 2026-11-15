@@ -19,6 +19,9 @@ export default {
         surface: 'var(--color-surface, #FFFFFF)',
         'surface-glass': 'var(--color-surface-glass, rgba(255,255,255,0.85))',
         'surface-sunken': 'var(--color-surface-sunken, #E4EAED)',
+        'surface-tray': 'var(--color-surface-tray, rgba(228,234,237,0.50))',
+        'surface-sheet': 'var(--color-surface-sheet, rgba(255,255,255,0.95))',
+        'threat-row-tint': 'var(--color-threat-row-tint, rgba(253,231,228,0.30))',
         // Ink
         ink: 'var(--color-ink, #1D2330)',
         'ink-muted': 'var(--color-ink-muted, #566074)',
@@ -60,6 +63,17 @@ export default {
         display: ['"Manrope Variable"', 'Manrope', 'sans-serif'],
         sans: ['"Geist Variable"', 'Geist', 'sans-serif'],
         mono: ['"Geist Mono Variable"', '"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display': ['44px', { lineHeight: '50px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.025em', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'data': ['13px', { lineHeight: '18px', fontWeight: '400' }],
       },
       borderRadius: {
         sm: '0.5rem',    // 8px

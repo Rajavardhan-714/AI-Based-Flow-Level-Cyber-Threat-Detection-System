@@ -13,6 +13,7 @@
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview",
     "test": "vitest run",
+    "check:classes": "node scripts/check_classes.mjs",
     "copy:benchmarks": "node scripts/copy_benchmarks.mjs",
     "audit:contrast": "node scripts/audit_contrast.js",
     "predev": "npm run copy:benchmarks",
@@ -27,6 +28,7 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.0.1",
     "@types/node": "^22.9.0",
     "@types/react": "^18.3.12",
@@ -44,4 +46,3 @@
     "vitest": "^2.1.4"
   }
 }
-

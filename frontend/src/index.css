@@ -11,6 +11,9 @@
   --color-surface: #FFFFFF;
   --color-surface-glass: rgba(255, 255, 255, 0.85);
   --color-surface-sunken: #E4EAED;
+  --color-surface-tray: rgba(228, 234, 237, 0.50);
+  --color-surface-sheet: rgba(255, 255, 255, 0.95);
+  --color-threat-row-tint: rgba(253, 231, 228, 0.30);
   --color-ink: #1D2330;
   --color-ink-muted: #566074;
   --color-hairline: rgba(29, 35, 48, 0.10);
