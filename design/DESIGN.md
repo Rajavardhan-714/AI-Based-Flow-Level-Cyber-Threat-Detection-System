@@ -1,4 +1,4 @@
----
+ ---
 name: Sentinel Mist & Plum
 version: 2.0
 description: Calm, plain-language security dashboard for non-experts. Soft mist surfaces, one plum accent, status colors reserved for meaning, severity readable without color.
@@ -192,7 +192,7 @@ Thin-line icons, 1.5px stroke, 20px default, drawn on one consistent grid. Icons
   - Only Suspicious: "N item(s) to review", amber edge.
   - None (Safe): "Your network looks safe", green edge. Strictly allowed ONLY when engine is healthy AND flows were scored within the last M minutes (default: 5m) AND zero Suspicious/Threat alerts exist; otherwise idle.
   - Idle: "Ready and waiting for traffic", neutral hairline edge (`border-hairline`), Activity icon (1.5px stroke, `text-ink-muted`), no shield icon. Subline: "The detection engine is running. No traffic has been sent to it yet." (or "The detection engine is running. No traffic seen in the last {N} minutes." if flows were previously seen).
-  - One "What this means" sentence, 18 words or fewer. Status changes are announced to screen readers (`aria-live="polite"` by default; announce once per status transition; escalate to `aria-live="assertive"` only for threat or disconnected).
+  - One "What this means" sentence, 18 words or fewer. Status changes are announced to screen readers via a dedicated visually-hidden sibling live region (`<div class="sr-only" aria-live="…">`) immediately following the hero card, while the visible hero card itself carries no `aria-live` attribute. The sibling element is the sole live region (`aria-live="polite"` by default; escalate to `aria-live="assertive"` for threat or disconnected); its text updates only when the `(heroStatus, disconnectedReason)` pair changes, and never re-announces on idle-minute counter ticks.
   - Disconnected: `heroStatus = "disconnected"` is shared by three distinct failure modes, distinguished by a `disconnectedReason` field. Each reason maps to a fixed headline and subline (see table below). The top bar text is derived independently from the reason (not from `heroStatus`). The `Retry` button always aborts any in-flight poll before starting a new one; for `thresholds_unavailable` it also re-invokes threshold loading.
 
     | `disconnectedReason`      | Hero headline                           | Hero subline                                                                                              | Top bar text        | Retry action                             |

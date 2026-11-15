@@ -69,11 +69,10 @@ export type HeroStatus =
   - Headline: `"Ready and waiting for traffic"`.
   - Subline: `"The detection engine is running. No traffic has been sent to it yet."` (or `"The detection engine is running. No traffic seen in the last {N} minutes."` if flows were previously seen).
   - Invariant guard: If `status === "idle"`, any headline claiming `"looks safe"` is overridden to `"Ready and waiting for traffic"`.
-- **Accessibility (`aria-live`)**:
-  - `aria-live="polite"` by default.
-  - Announce status changes **once per transition** (e.g. idle -> suspicious, suspicious -> threat, threat -> safe), never per individual flow batch.
-  - Escalate to `aria-live="assertive"` **only** upon transitioning to `"threat"` or `"disconnected"`.
-  - Sibling `<div className="sr-only" aria-live="polite" aria-atomic="true" />` announcement region fires only on `heroStatus` changes, never on idle-minute subline ticks.
+- **Accessibility (`aria-live`) (P2-1)**:
+  - The visible hero card carries **no** `aria-live` attribute to eliminate duplicate announcements and prevent periodic idle-minute subline re-renders from speaking.
+  - Sibling `<div className="sr-only" aria-live={status === 'threat' || status === 'disconnected' ? 'assertive' : 'polite'} aria-atomic="true" />` announcement region immediately follows the hero card and is the **sole** live region.
+  - Fires only when the `(heroStatus, disconnectedReason)` pair changes, never on idle-minute subline ticks.
 
 #### C. Disconnected Failure Modes & Reason Codes (Decision 1)
 `heroStatus = "disconnected"` is shared by three failure modes, distinguished by `disconnectedReason`:
@@ -84,14 +83,14 @@ export type HeroStatus =
 | `degraded` | "Detection engine degraded" | "The engine is reachable but ML models are not ready to score traffic." | "Engine: Degraded" | Abort in-flight, re-poll `/health` |
 | `thresholds_unavailable` | "Classification thresholds unavailable" | "Threshold calibration data is missing or corrupted. Ingestion paused until configuration is restored." | "Engine: Connected" | Abort in-flight, reload thresholds + re-poll `/health` |
 
-#### C. Component Tests ([`frontend/src/components/StatusHero.test.tsx`](file:///c:/Users/rajavardhan%20reddy/Documents/Software%20Project/frontend/src/components/StatusHero.test.tsx))
+#### D. Component Tests ([`frontend/src/components/StatusHero.test.tsx`](file:///c:/Users/rajavardhan%20reddy/Documents/Software%20Project/frontend/src/components/StatusHero.test.tsx))
 - Test: renders `idle` state with neutral hairline border, `Activity` icon, no `ShieldCheck`, and `"Ready and waiting for traffic"` headline.
 - Test: enforces `"looks safe"` safety guard when status is `idle`.
-- Test: `aria-live` is `polite` on idle/safe/suspicious, and `assertive` on threat/disconnected.
+- Test (P2-1): asserts exactly one live region exists on the sr-only element (visible hero card has no aria-live); `aria-live` is `polite` on idle/safe/suspicious, and `assertive` on threat/disconnected; fires only on status changes, not on idle-minute ticks.
 
-#### D. Design System Updates ([`design/DESIGN.md`](file:///c:/Users/rajavardhan%20reddy/Documents/Software%20Project/design/DESIGN.md))
-- Under **Components > StatusHero**: Document `"idle"` variant as the neutral state when telemetry is quiescent. Silence is never represented as confirmed safety.
-- Under **Top Navigation / Shell**: Replace hardcoded `"Network Status: Watching live traffic"` with data-driven engine status indicators.
+#### E. Design System Updates ([`design/DESIGN.md`](file:///c:/Users/rajavardhan%20reddy/Documents/Software%20Project/design/DESIGN.md))
+- Under **Components > StatusHero**: Document `"idle"` variant as the neutral state when telemetry is quiescent. Document `disconnected` reason codes table. Update aria-live specification to dedicated sr-only live region.
+- Under **Top Navigation / Shell**: Replace hardcoded `"Network Status: Watching live traffic"` with data-driven engine status indicators derived via `formatEngineStatus(connection, disconnectedReason)`.
 
 ---
 
@@ -101,14 +100,15 @@ export type HeroStatus =
 - **Liveness Authority:** Periodic polling of `GET /health`.
   - **Cadence:** 5.0 seconds.
   - **Timeout:** 2.5 seconds per request (via `AbortController`).
+  - **HTTP 503 Degraded Handling (P1-3):** Per `src/service/routes.py:89–93`, the engine returns HTTP 503 when reachable but ML models are not ready, with `HealthResponse` in `response.json().detail`. `fetchHealth` validates `body.detail` fields (`status`, `model_readiness`, `models_loaded`, `uptime_seconds`, `timestamp`); if valid, returns it as `EngineHealth` (driving `disconnectedReason = 'degraded'`). Any unparseable body, non-503 HTTP error, timeout, or network exception throws, driving `disconnectedReason = 'unreachable'`.
   - **Failure Threshold:** 3 consecutive missed or error responses transition connection state to `disconnected`.
   - **Recovery:** 1 successful response immediately restores connection state to `connected`.
 - **Connection States:** Exactly 3 states:
   1. `loading`: Initial mount while first `/health` request is pending.
   2. `connected`: `/health` returned HTTP 200 with `status: "healthy"` and `model_readiness: true`.
-  3. `disconnected`: 3 consecutive `/health` poll failures, network timeout, or HTTP 5xx.
+  3. `disconnected`: 3 consecutive `/health` poll failures, network timeout, or HTTP error (reason distinguished by `disconnectedReason`: `'unreachable'` | `'degraded'` | `'thresholds_unavailable'`).
 - **Connect Screen Presentation:**
-  - Live status chip: Dynamically rendered based on `/health` (`"Engine: Active"` if connected, `"Engine: Offline"` if disconnected). Never hardcoded.
+  - Live status chip: Dynamically rendered based on `/health` via `formatEngineStatus(connection, disconnectedReason)`. Never hardcoded.
   - Stream endpoint display: Displays `/stream` URL as static, copyable text with documentation explaining external client ingestion format.
 
 ---
@@ -151,15 +151,16 @@ The UI must never invent narrative claims, mock hostnames, or unsupported protoc
 
 ## 6. Time Synchronization & Clock Model
 
-### Server Clock Offset
+### Server Clock Offset (P3-1)
 - On every successful `GET /health` response, compute:
-  $$\text{clockOffsetMs} = \text{Date.now()} - \text{Date.parse}(health.\text{timestamp})$$
-- Smooth clock offset using exponential moving average or replace on each 5s poll.
+  $$\text{rawOffset} = \text{Date.now()} - \text{Date.parse}(health.\text{timestamp})$$
+  $$\text{clockOffsetMs} = \text{Number.isFinite}(\text{rawOffset}) ? \max(-300000, \min(300000, \text{rawOffset})) : 0$$
+- Clamped strictly to $\pm 300\,\text{s}$ to protect against clock desynchronization or NTP spikes; unparseable timestamps safely fall back to 0.
 
 ### Clock Usage Assignment
 1. **Alert 60-Second Inactivity Window:** Evaluated using flow timestamps (server epoch normalized: `flow.timestamp * 1000`).
 2. **Alert 15-Minute Duration Ceiling:** Evaluated using flow timestamps (`last_flow.timestamp - first_flow.timestamp >= 900`).
-3. **5-Second Alert Background Sweeper:** Evaluates inactivity on client timer: `Date.now() - (alert.lastSeenServerMs + clockOffsetMs) >= 60_000`.
+3. **5-Second Alert Background Sweeper (P2-4):** Evaluates client elapsed time on `last_seen_client_ms`: `nowMs - alert.last_seen_client_ms >= 60_000` transitions status to `'Ended'`.
 4. **Hero Idle Check ("last $M$ minutes"):** Evaluates client elapsed time: `(Date.now() - lastFlowReceivedClientMs) >= M * 60_000`.
 5. **Rolling p95 Latency:** Operates purely on array of `latency_ms` floats; independent of any clock.
 
@@ -183,9 +184,9 @@ The UI must never invent narrative claims, mock hostnames, or unsupported protoc
    - Never activates silently on connection failure or timeout.
 3. **Rolling p95 Window:**
    - Window size: exactly the **last 100 scored flows** (`samples.slice(-100)`).
-   - Calculation: Nearest-rank index $\lceil 0.95 \times N \rceil$ on sorted latencies.
+   - Calculation: Nearest-rank index $\lceil 0.95 \times N \rceil$ on sorted latencies (filtering finite non-negative numbers).
    - Display: When $N < 10$, display `"Calibrating (N/100)"`.
 4. **Volume & Performance Limits:**
    - Micro-batching: Inbound scored flows buffered for 100ms before dispatching state reducer to prevent React rendering thrash.
    - Traffic Table Cap: Max 500 rows retained in memory (oldest trimmed).
-   - Alert Store Cap: Max 100 alerts retained in memory.
+   - Alert Store Cap & Priority Eviction (P2-3): Max 100 alerts retained in memory via pure `evictAlerts` helper. Evicts `Ended` alerts oldest first, then `Ongoing` lowest risk. Ongoing `threat` alerts are never evicted while lower-severity Ongoing alerts exist. Total evictions tracked in `state.evicted_alert_count` and surfaced in hero subline as `" (${evicted_alert_count} older alert(s) not shown)"`.
