@@ -8,10 +8,11 @@
 - **Target Features:**
   - Standardized web frontend in `frontend/` powered by Vite, React, TypeScript, and Tailwind CSS v3.4.x matching `design/DESIGN.md` tokens.
   - Shared atomic component library strictly adhering to the 10 primitives in `DESIGN.md`.
-  - Live WebSocket telemetry streaming (`/stream`) and REST health probing (`/health`) with rolling $p_{95}$ inference latency tracking against the $50\text{ ms}$ SLA.
+  - Engine REST health probing (`GET /health`) with 5s cadence, batch dev flow replay (`POST /predict`), and rolling $p_{95}$ inference latency tracking against the $50\text{ ms}$ SLA. (WebSocket client deferred to Milestone 14 alongside backend push feeds).
   - 60s / 15m `src_ip` flow-to-alert correlation engine reducing noise into actionable incidents.
   - Real Model Health reporting sourced dynamically from benchmark JSON files with provenance paths.
   - Motion hardening (Status Settle once), keyboard navigation, and WCAG 2.x AA accessibility verification.
+  - Offline developer tooling exemption: `scripts/generate_sample_flows.py` generating deterministic `sample_flows.json` (20 flows using RFC 5737 `TEST-NET-2`), verified byte-identical upon regeneration and excluded from production `dist/`.
 
 ---
 

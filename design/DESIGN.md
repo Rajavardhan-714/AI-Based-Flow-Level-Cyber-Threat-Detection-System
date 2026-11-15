@@ -190,8 +190,9 @@ Thin-line icons, 1.5px stroke, 20px default, drawn on one consistent grid. Icons
 - **Status hero:** its state follows the WORST active alert.
   - Any Threat: "N threat(s) need your attention", red edge, primary button "Review threat".
   - Only Suspicious: "N item(s) to review", amber edge.
-  - None: "Your network looks safe", green edge.
-  - One "What this means" sentence, 18 words or fewer. Status changes are announced to screen readers (aria-live polite).
+  - None (Safe): "Your network looks safe", green edge. Strictly allowed ONLY when engine is healthy AND flows were scored within the last M minutes (default: 5m) AND zero Suspicious/Threat alerts exist; otherwise idle.
+  - Idle: "Ready and waiting for traffic", neutral hairline edge (`border-hairline`), Activity icon (1.5px stroke, `text-ink-muted`), no shield icon. Subline: "The detection engine is running. No traffic has been sent to it yet." (or "The detection engine is running. No traffic seen in the last {N} minutes." if flows were previously seen).
+  - One "What this means" sentence, 18 words or fewer. Status changes are announced to screen readers (`aria-live="polite"` by default; announce once per status transition; escalate to `aria-live="assertive"` only for threat or disconnected).
 - **Gauge:** a semicircle where fill equals value divided by 50 ms. The number is centered inside the arc with "ms" below.
 - **Alert sheet:** drag handle, plain summary, detection confidence bar, top 3 signals with neutral plum influence bars, route row, and a single-row footer (Mark as safe, Send to security tools, Block source).
 - **Traffic table:** Time, Source device, Destination, Protocol, Plain meaning, Status. "What's this?" opens a glossary popover. Provide sorting on Time and Status.

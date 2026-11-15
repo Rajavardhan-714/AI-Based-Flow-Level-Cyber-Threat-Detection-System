@@ -1,0 +1,178 @@
+# Concepts Brief: Plan 13-03 — Frontend Data Layer
+
+* **Author:** Rajavardhan Reddy & Elephant-Goldfish Review System
+* **Date:** 2026-11-15
+* **Target Milestone:** Phase 13 (Sentinel UI)
+* **Status:** Approved (Incorporating User Decisions)
+
+---
+
+## 1. Approved Architectural Model: Option A (Client-Side Replay & Demo Mode)
+
+Per user ratification, **Option A** is the approved architecture for Phase 13.
+
+| Dimension | Option A (Approved) | Option B (Rejected) | Option C (Deferred to M14) |
+| :--- | :--- | :--- | :--- |
+| **What it is** | `ApiSource` connects to `GET /health` (engine liveness authority). Dev replay utility sends batches of schema-compliant flows to HTTP `POST /predict`. Demo Mode (`MockSource`) drives offline simulation. | Browser tab runs background loop synthesizing raw network packets. | Backend FastAPI service adds autonomous packet sniffer / log tailer worker broadcasting scored flows over WebSocket. |
+| **What Live Monitor shows in real use** | When engine runs without traffic: displays neutral `"Ready and waiting for traffic"`. When replay runs: displays scored flows with persistent badge `"Replay: simulated data"`. When demo mode runs: displays badge `"Demo Mode: simulated data"`. | Shows synthetic traffic as if real. | Shows genuine host network interface telemetry. |
+| **Backend changes** | **Zero.** Strictly adheres to Milestone 13 backend freeze. | **Zero.** | **Substantial.** Breaks Milestone 13 frontend-only constraint. |
+| **Decision** | **APPROVED.** | **REJECTED.** Violates browser security boundaries and architecture. | **DEFERRED to Milestone 14** as a dedicated future requirement. |
+
+### Enforced Option A UI Invariants
+1. **Never Imply Live Monitoring When Silent:**
+   - Remove `"Network Status: Watching live traffic"` from the top bar of all screens in `design/DESIGN.md`. Top bar displays data-driven status: `"Engine: Connected"` / `"Engine: Disconnected"` / `"Engine: Loading"`.
+   - Remove `"Watching network traffic"` hero copy.
+   - Idle hero copy is strictly data-driven:
+     - Headline: `"Ready and waiting for traffic"`
+     - Subline: `"The detection engine is running. No traffic has been sent to it yet."` (uses `"yet"` when 0 flows have ever arrived; uses `"in the last N minutes"` only after flows were previously scored).
+2. **Persistent Simulation Labels:**
+   - Dev Replay: Displays persistent amber label `"Replay: simulated data"`.
+   - Demo Mode: Displays persistent amber label `"Demo Mode: simulated data"` (with top banner).
+3. **No WebSocket Client in Phase 13:**
+   - Investigation proved `/stream` has no heartbeat, no request correlation IDs, and no autonomous push feed.
+   - Building a `/stream` client in 13-03 is **dropped**. All telemetry ingestion in 13-03 uses `POST /predict` (replay) and `GET /health` (liveness). WebSocket client is deferred to Milestone 14 alongside backend push feeds.
+
+---
+
+## 2. HeroStatus Additive Specification
+
+Per user decision, **ONLY `"idle"`** is added. `"feed_down"` is **DROPPED** (no push feed exists to be down).
+
+### Status Hierarchy & Transition Rules
+- `"safe"` is **strictly forbidden** unless:
+  1. Engine is healthy (`health.status === "healthy"` AND `model_readiness === true`), **AND**
+  2. Flows were scored within the last $M$ minutes (default: $M = 5$), **AND**
+  3. There are zero active `Suspicious` or `Threat` alerts.
+- If engine is healthy but zero flows have been scored in the last $M$ minutes: status is `"idle"`.
+- If engine is unreachable or `/health` fails 3 times: status is `"disconnected"`.
+- If engine is initializing: status is `"loading"`.
+- If active alerts exist: status is `"threat"` (if any threat alert is ongoing) or `"suspicious"` (if suspicious alerts exist but no threats).
+
+### Additive Specification Details
+
+#### A. Type Contract ([`frontend/src/types/index.ts`](file:///c:/Users/rajavardhan%20reddy/Documents/Software%20Project/frontend/src/types/index.ts#L12))
+```typescript
+// Existing: export type HeroStatus = 'safe' | 'suspicious' | 'threat' | 'disconnected' | 'loading';
+export type HeroStatus =
+  | 'safe'
+  | 'suspicious'
+  | 'threat'
+  | 'disconnected'
+  | 'loading'
+  | 'idle';
+```
+
+#### B. Component Presentation ([`frontend/src/components/StatusHero.tsx`](file:///c:/Users/rajavardhan%20reddy/Documents/Software%20Project/frontend/src/components/StatusHero.tsx))
+- **`status === "idle"`**:
+  - Border edge: `border-hairline` (neutral slate `border-[var(--color-border-hairline)]`, no green/amber/red accent).
+  - Icon: `Activity` from `lucide-react` (strokeWidth 1.5, `text-ink-muted`). Verified available in installed `lucide-react@0.460.0`. No `ShieldCheck` icon.
+  - Headline: `"Ready and waiting for traffic"`.
+  - Subline: `"The detection engine is running. No traffic has been sent to it yet."` (or `"The detection engine is running. No traffic seen in the last {N} minutes."` if flows were previously seen).
+  - Invariant guard: If `status === "idle"`, any headline claiming `"looks safe"` is overridden to `"Ready and waiting for traffic"`.
+- **Accessibility (`aria-live`)**:
+  - `aria-live="polite"` by default.
+  - Announce status changes **once per transition** (e.g. idle -> suspicious, suspicious -> threat, threat -> safe), never per individual flow batch.
+  - Escalate to `aria-live="assertive"` **only** upon transitioning to `"threat"` or `"disconnected"`.
+
+#### C. Component Tests ([`frontend/src/components/StatusHero.test.tsx`](file:///c:/Users/rajavardhan%20reddy/Documents/Software%20Project/frontend/src/components/StatusHero.test.tsx))
+- Test: renders `idle` state with neutral hairline border, `Activity` icon, no `ShieldCheck`, and `"Ready and waiting for traffic"` headline.
+- Test: enforces `"looks safe"` safety guard when status is `idle`.
+- Test: `aria-live` is `polite` on idle/safe/suspicious, and `assertive` on threat/disconnected.
+
+#### D. Design System Updates ([`design/DESIGN.md`](file:///c:/Users/rajavardhan%20reddy/Documents/Software%20Project/design/DESIGN.md))
+- Under **Components > StatusHero**: Document `"idle"` variant as the neutral state when telemetry is quiescent. Silence is never represented as confirmed safety.
+- Under **Top Navigation / Shell**: Replace hardcoded `"Network Status: Watching live traffic"` with data-driven engine status indicators.
+
+---
+
+## 3. Transport & Connection State Machine
+
+### Authority & Protocol
+- **Liveness Authority:** Periodic polling of `GET /health`.
+  - **Cadence:** 5.0 seconds.
+  - **Timeout:** 2.5 seconds per request (via `AbortController`).
+  - **Failure Threshold:** 3 consecutive missed or error responses transition connection state to `disconnected`.
+  - **Recovery:** 1 successful response immediately restores connection state to `connected`.
+- **Connection States:** Exactly 3 states:
+  1. `loading`: Initial mount while first `/health` request is pending.
+  2. `connected`: `/health` returned HTTP 200 with `status: "healthy"` and `model_readiness: true`.
+  3. `disconnected`: 3 consecutive `/health` poll failures, network timeout, or HTTP 5xx.
+- **Connect Screen Presentation:**
+  - Live status chip: Dynamically rendered based on `/health` (`"Engine: Active"` if connected, `"Engine: Offline"` if disconnected). Never hardcoded.
+  - Stream endpoint display: Displays `/stream` URL as static, copyable text with documentation explaining external client ingestion format.
+
+---
+
+## 4. Test Data Fixture & Feeder (`sample_flows.json`)
+
+### Benchmark Verification Finding
+- Direct inspection of `reports/benchmarks/evasion_hardening_benchmark.json` confirmed it contains only aggregate evaluation metrics (`Precision`, `Recall`, `F1`, `PR-AUC`), containing **zero** raw flow rows or 77-feature vectors.
+- Therefore, a dedicated test flow fixture is required.
+
+### Deterministic Generator Script
+- **Script Path:** `scripts/generate_sample_flows.py` (committed in root).
+- **Output Destination:** `frontend/src/dev/fixtures/sample_flows.json`.
+- **Contents:** Exactly 20 schema-compliant flow records adhering to `FlowInputRecord`:
+  - 15 Benign flows (representing standard DNS, HTTPS, NTP traffic).
+  - 5 Adversarial / Threat flows (triggering elevated risk scores).
+  - All IP addresses strictly use RFC 5737 `TEST-NET-2` documentation range (`198.51.100.0/24`).
+- **Dev-Only Boundary:**
+  - `sample_flows.json` is imported strictly inside dev-only code using `import.meta.env.DEV`.
+  - Production build verification check (`npm run build`) verifies that `dist/` contains zero references to `sample_flows.json` or fixture mock generators.
+- **Requirement Amendment:** Propose amendment to Milestone 13's "only new Python file" constraint to permit `scripts/generate_sample_flows.py` as an approved offline dev tooling artifact.
+
+---
+
+## 5. "No Invented Facts" Field Provenance & Schema Mapping
+
+The UI must never invent narrative claims, mock hostnames, or unsupported protocol details.
+
+| UI Column / Field | Source of Truth | Transformation / Display Rule |
+| :--- | :--- | :--- |
+| **Time** | API `timestamp` (float epoch seconds) | Format as `HH:mm:ss` local time. Relative elapsed time formatted with `clockOffsetMs`. |
+| **Source** | API `src_ip:src_port` | Direct string concatenation (e.g. `198.51.100.14:52410`). |
+| **Destination** | API `dst_ip:dst_port` | Direct string concatenation (e.g. `198.51.100.1:443`). |
+| **Protocol** | API `protocol` (integer) | Deterministic IANA lookup table: `6 -> "TCP"`, `17 -> "UDP"`, `1 -> "ICMP"`. All others format as `"IP {n}"`. |
+| **Plain Meaning** | Derived objective fact | For live flows, format strictly as objective derived fact: `"{Protocol} port {dst_port} flow"`. Invented narrative strings (e.g. `"Suspected Cobalt Strike beacon"`) are strictly forbidden unless flow comes from sample fixture explicitly labelled `"Sample data"`. |
+| **Status** | API `fused_risk` vs thresholds | `fused_risk >= decision_threshold` -> **Threat**;<br>`fused_risk >= suspicious_lower_bound` -> **Suspicious**;<br>otherwise -> **Safe**. |
+| **Action** | Status-driven | Threat -> `"Investigate"`; Suspicious -> `"Review"`; Safe -> `"Inspect"`. |
+
+---
+
+## 6. Time Synchronization & Clock Model
+
+### Server Clock Offset
+- On every successful `GET /health` response, compute:
+  $$\text{clockOffsetMs} = \text{Date.now()} - \text{Date.parse}(health.\text{timestamp})$$
+- Smooth clock offset using exponential moving average or replace on each 5s poll.
+
+### Clock Usage Assignment
+1. **Alert 60-Second Inactivity Window:** Evaluated using flow timestamps (server epoch normalized: `flow.timestamp * 1000`).
+2. **Alert 15-Minute Duration Ceiling:** Evaluated using flow timestamps (`last_flow.timestamp - first_flow.timestamp >= 900`).
+3. **5-Second Alert Background Sweeper:** Evaluates inactivity on client timer: `Date.now() - (alert.lastSeenServerMs + clockOffsetMs) >= 60_000`.
+4. **Hero Idle Check ("last $M$ minutes"):** Evaluates client elapsed time: `(Date.now() - lastFlowReceivedClientMs) >= M * 60_000`.
+5. **Rolling p95 Latency:** Operates purely on array of `latency_ms` floats; independent of any clock.
+
+---
+
+## 7. Explicit Decision Invariants
+
+1. **Threshold Calibration Failure (FAIL CLOSED):**
+   - Frontend attempts to load `/data/threshold_calibration.json` on startup.
+   - If missing, unparseable, or missing required keys (`decision_threshold`, `suspicious_lower_bound`):
+     - System enters **FAIL CLOSED** state.
+     - Displays visible error banner: `"Threshold configuration missing or invalid. Engine cannot classify traffic safely."`
+     - Hero status is forced to `"disconnected"` or error; **never `"safe"`**.
+     - All flows classified as `"Suspicious"` by default to prevent silent uninspected traffic.
+2. **Explicit Demo Mode:**
+   - Activated via `VITE_DEMO_MODE=true` environment variable or explicit toggle switch in navigation bar.
+   - When active, displays persistent, sticky top banner: `"Demo Mode: simulated data"`.
+   - Never activates silently on connection failure or timeout.
+3. **Rolling p95 Window:**
+   - Window size: exactly the **last 100 scored flows** (`samples.slice(-100)`).
+   - Calculation: Nearest-rank index $\lceil 0.95 \times N \rceil$ on sorted latencies.
+   - Display: When $N < 10$, display `"Calibrating (N/100)"`.
+4. **Volume & Performance Limits:**
+   - Micro-batching: Inbound scored flows buffered for 100ms before dispatching state reducer to prevent React rendering thrash.
+   - Traffic Table Cap: Max 500 rows retained in memory (oldest trimmed).
+   - Alert Store Cap: Max 100 alerts retained in memory.
