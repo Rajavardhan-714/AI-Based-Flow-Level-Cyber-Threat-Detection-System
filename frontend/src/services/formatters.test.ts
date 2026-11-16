@@ -7,8 +7,10 @@ import {
   formatP95Latency,
   formatEngineStatus,
   formatStreamChip,
+  computeClockOffsetMs,
+  mapPredictionToFlowRecord,
 } from './formatters';
-import type { EngineHealth } from '../types';
+import type { EngineHealth, FlowInputRecord, PredictionResponse, ThresholdConfig } from '../types';
 
 describe('Derived State & Formatters Service', () => {
   // -------------------------------------------------------------------------
@@ -189,6 +191,109 @@ describe('Derived State & Formatters Service', () => {
   });
 
   // -------------------------------------------------------------------------
+  // computeClockOffsetMs
+  // -------------------------------------------------------------------------
+  describe('computeClockOffsetMs', () => {
+    it('rule: clock offset NaN = 0 and out-of-range values clamped', () => {
+      const nowMs = 1_700_000_100_000;
+
+      // 1. Invalid / unparseable timestamp -> rawOffset is NaN -> returns 0
+      expect(computeClockOffsetMs('invalid-date', 0, nowMs)).toBe(0);
+
+      // 2. Normal timestamp (5 seconds server delay, 200ms RTT)
+      // serverMs = nowMs - 5000; rawOffset = nowMs - (nowMs - 5000) - 100 = 4900
+      const validIso = new Date(nowMs - 5000).toISOString();
+      expect(computeClockOffsetMs(validIso, 200, nowMs)).toBe(4900);
+
+      // 3. Extreme future timestamp (> +300s): clamps to -300_000 ms
+      const extremeFuture = new Date(nowMs + 400_000).toISOString();
+      expect(computeClockOffsetMs(extremeFuture, 0, nowMs)).toBe(-300_000);
+
+      // 4. Extreme past timestamp (> -300s): clamps to +300_000 ms
+      const extremePast = new Date(nowMs - 400_000).toISOString();
+      expect(computeClockOffsetMs(extremePast, 0, nowMs)).toBe(300_000);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // mapPredictionToFlowRecord
+  // -------------------------------------------------------------------------
+  describe('mapPredictionToFlowRecord', () => {
+    const basePred: PredictionResponse = {
+      flow_id: 'pred-1',
+      src_ip: '198.51.100.10',
+      dst_ip: '198.51.100.200',
+      src_port: 54321,
+      dst_port: 443,
+      protocol: 6,
+      timestamp: 1_700_000_000,
+      duration: 0.12,
+      xgb_prob: 0.8,
+      ueba_risk: 0.7,
+      fused_risk: 0.75,
+      is_threat: false,
+      latency_ms: 12.3,
+    };
+    const baseInput: FlowInputRecord = {
+      flow_id: 'pred-1',
+      src_ip: '198.51.100.10',
+      dst_ip: '198.51.100.200',
+      src_port: 54321,
+      dst_port: 443,
+      protocol: 6,
+    };
+
+    it('rule: mapPredictionToFlowRecord leaves severity undefined when thresholds are null', () => {
+      const record = mapPredictionToFlowRecord(basePred, baseInput, null, 1_700_000_000_100);
+      expect(record.severity).toBeUndefined();
+      expect(record.plainMeaning).toBe('TCP port 443 flow');
+    });
+
+    it('rule: mapPredictionToFlowRecord assigns threat, suspicious, or safe when thresholds are present', () => {
+      const thresholds: ThresholdConfig = {
+        decision_threshold: 0.45,
+        suspicious_lower_bound: 0.35,
+      };
+
+      // Threat by fused_risk >= 0.45
+      const threatRec = mapPredictionToFlowRecord(
+        { ...basePred, fused_risk: 0.5 },
+        baseInput,
+        thresholds,
+        1_000
+      );
+      expect(threatRec.severity).toBe('threat');
+
+      // Threat by is_threat true
+      const threatFlagRec = mapPredictionToFlowRecord(
+        { ...basePred, fused_risk: 0.1, is_threat: true },
+        baseInput,
+        thresholds,
+        1_000
+      );
+      expect(threatFlagRec.severity).toBe('threat');
+
+      // Suspicious
+      const suspRec = mapPredictionToFlowRecord(
+        { ...basePred, fused_risk: 0.4, is_threat: false },
+        baseInput,
+        thresholds,
+        1_000
+      );
+      expect(suspRec.severity).toBe('suspicious');
+
+      // Safe
+      const safeRec = mapPredictionToFlowRecord(
+        { ...basePred, fused_risk: 0.2, is_threat: false },
+        baseInput,
+        thresholds,
+        1_000
+      );
+      expect(safeRec.severity).toBe('safe');
+    });
+  });
+
+  // -------------------------------------------------------------------------
   // Purity check (no Date.now() or Math.random())
   // -------------------------------------------------------------------------
   it('rule: no function reads Date.now() or Math.random() (time is always an argument)', () => {
@@ -202,6 +307,27 @@ describe('Derived State & Formatters Service', () => {
     formatP95Latency([1, 2, 3]);
     formatEngineStatus('connected');
     formatStreamChip(null, 'disconnected');
+    computeClockOffsetMs('2026-11-16T08:00:00Z', 100, 1_700_000_000_000);
+    mapPredictionToFlowRecord(
+      {
+        flow_id: '1',
+        src_ip: '1.1.1.1',
+        dst_ip: '2.2.2.2',
+        src_port: 1,
+        dst_port: 2,
+        protocol: 6,
+        timestamp: 1,
+        duration: 1,
+        xgb_prob: 0,
+        ueba_risk: 0,
+        fused_risk: 0,
+        is_threat: false,
+        latency_ms: 1,
+      },
+      {},
+      null,
+      1_700_000_000_000
+    );
 
     expect(dateSpy).not.toHaveBeenCalled();
     expect(mathSpy).not.toHaveBeenCalled();

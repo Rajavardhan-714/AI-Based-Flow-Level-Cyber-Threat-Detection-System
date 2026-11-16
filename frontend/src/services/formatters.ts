@@ -8,7 +8,16 @@
  *   - Calling Date.now() or Math.random() (time is always an argument)
  */
 
-import type { ConnectionState, DisconnectedReason, EngineHealth } from '../types';
+import type {
+  ConnectionState,
+  DisconnectedReason,
+  EngineHealth,
+  FlowInputRecord,
+  FlowRecord,
+  PredictionResponse,
+  Severity,
+  ThresholdConfig,
+} from '../types';
 
 /**
  * Maps IANA protocol numbers to standard uppercase acronyms.
@@ -156,4 +165,70 @@ export function formatStreamChip(
   }
   return { label: 'Live Alert Stream: Inactive', active: false };
 }
+
+/**
+ * Computes safe server clock offset in milliseconds.
+ * Clamps to [-300s, +300s] ([-300_000ms, +300_000ms]).
+ * Checks Number.isFinite BEFORE clamping: NaN or non-finite returns 0.
+ * Subtracts half of the measured round-trip time.
+ */
+export function computeClockOffsetMs(
+  serverTimestamp: string,
+  roundTripMs = 0,
+  nowMs = Date.now()
+): number {
+  const serverMs = Date.parse(serverTimestamp);
+  const rawOffset = nowMs - serverMs - roundTripMs / 2;
+  if (!Number.isFinite(rawOffset)) {
+    return 0;
+  }
+  return Math.max(-300_000, Math.min(300_000, rawOffset));
+}
+
+/**
+ * Maps raw backend PredictionResponse and FlowInputRecord to application FlowRecord.
+ * Fail Closed: if thresholds is null, severity is undefined (strict non-classification).
+ */
+export function mapPredictionToFlowRecord(
+  pred: PredictionResponse,
+  input: FlowInputRecord,
+  thresholds: ThresholdConfig | null,
+  clientReceivedMs: number,
+  isSample = false
+): FlowRecord {
+  let severity: Severity | undefined = undefined;
+  if (thresholds !== null) {
+    if (pred.is_threat || pred.fused_risk >= thresholds.decision_threshold) {
+      severity = 'threat';
+    } else if (pred.fused_risk >= thresholds.suspicious_lower_bound) {
+      severity = 'suspicious';
+    } else {
+      severity = 'safe';
+    }
+  }
+
+  const protocol = pred.protocol ?? input.protocol ?? 6;
+  const dst_port = pred.dst_port ?? input.dst_port ?? 0;
+
+  return {
+    flow_id: pred.flow_id || input.flow_id || '',
+    timestamp: pred.timestamp ?? input.timestamp ?? 0,
+    clientReceivedMs,
+    src_ip: pred.src_ip || input.src_ip || '',
+    src_port: pred.src_port ?? input.src_port ?? 0,
+    dst_ip: pred.dst_ip || input.dst_ip || '',
+    dst_port,
+    protocol,
+    duration: pred.duration ?? input.duration ?? 0,
+    fused_risk: pred.fused_risk,
+    xgb_prob: pred.xgb_prob,
+    ueba_risk: pred.ueba_risk,
+    is_threat: pred.is_threat,
+    latency_ms: pred.latency_ms,
+    severity,
+    plainMeaning: formatPlainMeaning({ protocol, dst_port, isSample }),
+    isSample,
+  };
+}
+
 
