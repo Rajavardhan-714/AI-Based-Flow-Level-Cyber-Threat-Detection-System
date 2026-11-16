@@ -95,40 +95,23 @@ export function computeP95(latencies: number[]): number | null {
 }
 
 /**
- * Formats p95 latency.
- * Supports:
- *   1. formatP95Latency(latencies: number[]): string | null
- *      - empty or all-filtered -> null
- *      - valid count < 10 -> "Calibrating ({count}/100)"
- *      - valid count >= 10 -> "{round(p95)} ms"
- *   2. formatP95Latency(latencyMs: number | null, sampleCount: number): string
+ * Formats p95 latency from an array of latency samples.
+ *   - empty or all-filtered -> null
+ *   - valid count < 10 -> "Calibrating ({count}/10)"
+ *   - valid count >= 10 -> "{round(p95)} ms"
  */
-export function formatP95Latency(latencies: number[]): string | null;
-export function formatP95Latency(latencyMs: number | null, sampleCount: number): string;
-export function formatP95Latency(
-  arg1: number[] | number | null,
-  arg2?: number
-): string | null {
-  if (Array.isArray(arg1)) {
-    const valid = arg1.filter(
-      (l) => typeof l === 'number' && Number.isFinite(l) && l >= 0
-    );
-    if (valid.length === 0) {
-      return null;
-    }
-    if (valid.length < 10) {
-      return `Calibrating (${valid.length}/100)`;
-    }
-    const p95 = computeP95(valid);
-    return p95 !== null ? `${Math.round(p95)} ms` : null;
+export function formatP95Latency(latencies: number[]): string | null {
+  const valid = latencies.filter(
+    (l) => typeof l === 'number' && Number.isFinite(l) && l >= 0
+  );
+  if (valid.length === 0) {
+    return null;
   }
-
-  const latencyMs = arg1;
-  const sampleCount = arg2 ?? 0;
-  if (sampleCount < 10 || latencyMs === null) {
-    return `Calibrating (${sampleCount}/100)`;
+  if (valid.length < 10) {
+    return `Calibrating (${valid.length}/10)`;
   }
-  return `${Math.round(latencyMs)} ms`;
+  const p95 = computeP95(valid);
+  return p95 !== null ? `${Math.round(p95)} ms` : null;
 }
 
 /**

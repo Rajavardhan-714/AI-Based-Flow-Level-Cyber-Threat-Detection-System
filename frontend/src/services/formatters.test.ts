@@ -100,12 +100,9 @@ describe('Derived State & Formatters Service', () => {
       expect(formatP95Latency([NaN, -1, -100])).toBeNull();
     });
 
-    it('rule: formatP95Latency returns calibration state when valid samples are fewer than calibration count (10)', () => {
+    it('rule: formatP95Latency returns calibration state with denominator 10 when valid samples are fewer than calibration count (10)', () => {
       const few = [12, 14, 15, 11, 10]; // 5 samples
-      expect(formatP95Latency(few)).toBe('Calibrating (5/100)');
-
-      // Overload check with null latency
-      expect(formatP95Latency(null, 5)).toBe('Calibrating (5/100)');
+      expect(formatP95Latency(few)).toBe('Calibrating (5/10)');
     });
 
     it('rule: formatP95Latency filters NaN and negative values', () => {

@@ -4,6 +4,16 @@ import {
   sweepExpiredAlerts,
   evictAlerts,
 } from './alertCorrelation';
+import { loadThresholds, ThresholdLoadError } from './thresholds';
+import {
+  formatProtocol,
+  formatPlainMeaning,
+  formatRelativeTime,
+  computeP95,
+  formatP95Latency,
+  formatEngineStatus,
+  formatStreamChip,
+} from './formatters';
 import type { Alert, FlowRecord, ThresholdConfig } from '../types';
 
 const defaultThresholds: ThresholdConfig = {
@@ -118,21 +128,59 @@ describe('Bounded Alert Correlation Engine', () => {
     expect(updated[0].last_seen_server_ts).toBe(1_700_000_040);
   });
 
-  it('rule: grouping 15-minute maximum duration limit splits into a new Ongoing alert', () => {
+  it('rule: a gap of exactly 60 s between flows starts a NEW alert while 59.9 s continues the old one', () => {
     const t0 = 1_700_000_000;
-    const flow1 = makeFlow({ timestamp: t0, fused_risk: 0.4 });
-    // 900 seconds later (15 min)
-    const flow2 = makeFlow({ timestamp: t0 + 900, fused_risk: 0.4 });
+    const flow1 = makeFlow({ flow_id: 'f1', timestamp: t0, fused_risk: 0.4 });
+    const alerts1 = correlateFlows([], [flow1], defaultThresholds, 0, t0 * 1000);
+    expect(alerts1.length).toBe(1);
+    expect(alerts1[0].status).toBe('Ongoing');
+    expect(alerts1[0].flow_count).toBe(1);
 
-    const initial = correlateFlows([], [flow1], defaultThresholds, 0, t0 * 1000);
-    const updated = correlateFlows(initial, [flow2], defaultThresholds, 0, (t0 + 900) * 1000);
+    // 59.9 seconds later: continues the old alert
+    const flow2 = makeFlow({ flow_id: 'f2', timestamp: t0 + 59.9, fused_risk: 0.4 });
+    const alerts2 = correlateFlows(alerts1, [flow2], defaultThresholds, 0, (t0 + 59.9) * 1000);
+    expect(alerts2.length).toBe(1);
+    expect(alerts2[0].status).toBe('Ongoing');
+    expect(alerts2[0].flow_count).toBe(2);
+    expect(alerts2[0].last_seen_server_ts).toBe(t0 + 59.9);
 
-    expect(updated.length).toBe(2);
-    // First alert ended at 15m
-    expect(updated[0].status).toBe('Ended');
-    // New alert started
-    expect(updated[1].status).toBe('Ongoing');
-    expect(updated[1].flow_count).toBe(1);
+    // Exactly 60.0 seconds after flow 2 (timestamp = t0 + 59.9 + 60.0 = t0 + 119.9):
+    // starts a NEW alert and marks the previous alert as Ended
+    const flow3 = makeFlow({ flow_id: 'f3', timestamp: t0 + 119.9, fused_risk: 0.4 });
+    const alerts3 = correlateFlows(alerts2, [flow3], defaultThresholds, 0, (t0 + 119.9) * 1000);
+    expect(alerts3.length).toBe(2);
+    expect(alerts3[0].status).toBe('Ended');
+    expect(alerts3[1].status).toBe('Ongoing');
+    expect(alerts3[1].flow_count).toBe(1);
+    expect(alerts3[1].first_seen_server_ts).toBe(t0 + 119.9);
+  });
+
+  it('rule: a duration of exactly 900 s starts a new alert while 899.9 s does not', () => {
+    const t0 = 1_700_000_000;
+    // Send periodic flows every 50 seconds up to t0 + 850 so gap is never >= 60s
+    let currentAlerts: Alert[] = [];
+    for (let offset = 0; offset <= 850; offset += 50) {
+      const flow = makeFlow({ flow_id: `f-${offset}`, timestamp: t0 + offset, fused_risk: 0.4 });
+      currentAlerts = correlateFlows(currentAlerts, [flow], defaultThresholds, 0, (t0 + offset) * 1000);
+    }
+    expect(currentAlerts.length).toBe(1);
+    expect(currentAlerts[0].status).toBe('Ongoing');
+
+    // At 899.9 s (duration = 899.9 < 900s, gap from 850 is 49.9s < 60s): continues old alert
+    const flow899 = makeFlow({ flow_id: 'f-899.9', timestamp: t0 + 899.9, fused_risk: 0.4 });
+    const alerts899 = correlateFlows(currentAlerts, [flow899], defaultThresholds, 0, (t0 + 899.9) * 1000);
+    expect(alerts899.length).toBe(1);
+    expect(alerts899[0].status).toBe('Ongoing');
+    expect(alerts899[0].last_seen_server_ts).toBe(t0 + 899.9);
+
+    // At exactly 900.0 s (duration = 900.0 >= 900s, gap from 899.9 is 0.1s < 60s):
+    // starts a new alert and marks old alert Ended
+    const flow900 = makeFlow({ flow_id: 'f-900', timestamp: t0 + 900.0, fused_risk: 0.4 });
+    const alerts900 = correlateFlows(alerts899, [flow900], defaultThresholds, 0, (t0 + 900.0) * 1000);
+    expect(alerts900.length).toBe(2);
+    expect(alerts900[0].status).toBe('Ended');
+    expect(alerts900[1].status).toBe('Ongoing');
+    expect(alerts900[1].flow_count).toBe(1);
   });
 
   it('rule: grouping an out-of-order batch does NOT mutate input array and maintains monotonic timestamps', () => {
@@ -391,18 +439,84 @@ describe('Bounded Alert Correlation Engine', () => {
       ).length;
       expect(remainingSuspiciousCount).toBe(20);
     });
+
+    it('rule: evictAlerts returns the exact evicted count and never exceeds the cap', () => {
+      const alerts: Alert[] = Array.from({ length: 125 }, (_, i) => ({
+        alert_id: `alt-${i}`,
+        src_ip: `198.51.100.${i % 200}`,
+        status: i < 50 ? 'Ended' : 'Ongoing',
+        severity: i % 2 === 0 ? 'threat' : 'suspicious',
+        flow_count: 1,
+        destination_ips: ['198.51.100.200'],
+        destination_count: 1,
+        first_seen_server_ts: 1000 + i,
+        last_seen_server_ts: 1000 + i,
+        last_seen_client_ms: 1000 + i,
+        peak_fused_risk: 0.4 + (i * 0.001),
+        flows: [],
+      }));
+
+      // Test with cap = 100
+      const res100 = evictAlerts(alerts, 100);
+      expect(res100.alerts.length).toBe(100);
+      expect(res100.evictedCount).toBe(25);
+      expect(res100.alerts.length).toBeLessThanOrEqual(100);
+
+      // Test with cap = 50
+      const res50 = evictAlerts(alerts, 50);
+      expect(res50.alerts.length).toBe(50);
+      expect(res50.evictedCount).toBe(75);
+      expect(res50.alerts.length).toBeLessThanOrEqual(50);
+
+      // Test with cap = 150 (cap > alerts count)
+      const res150 = evictAlerts(alerts, 150);
+      expect(res150.alerts.length).toBe(125);
+      expect(res150.evictedCount).toBe(0);
+      expect(res150.alerts.length).toBeLessThanOrEqual(150);
+    });
   });
 
   // -------------------------------------------------------------------------
-  // Purity
+  // Purity (Comprehensive across all services)
   // -------------------------------------------------------------------------
-  it('rule: no function reads Date.now() or Math.random() (time is always an argument)', () => {
+  it('rule: no function reads Date.now() or Math.random() (spy on them across all exported functions in thresholds, formatters, and alertCorrelation)', async () => {
     const dateSpy = vi.spyOn(Date, 'now');
     const mathSpy = vi.spyOn(Math, 'random');
 
-    const flow = makeFlow({ fused_risk: 0.4 });
-    const alerts = correlateFlows([], [flow], defaultThresholds, 0, 1_700_000_000_000);
+    // 1. thresholds.ts exports:
+    //    - ThresholdLoadError
+    const err = new ThresholdLoadError('test error');
+    expect(err.name).toBe('ThresholdLoadError');
+    //    - loadThresholds
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ decision_threshold: 0.5, suspicious_lower_bound: 0.3 }),
+    } as unknown as Response);
+    await loadThresholds(mockFetch);
+
+    // 2. formatters.ts exports:
+    //    - formatProtocol
+    formatProtocol(6);
+    //    - formatPlainMeaning
+    formatPlainMeaning({ protocol: 6, dst_port: 443 });
+    //    - formatRelativeTime
+    formatRelativeTime(1000, 0, 2000);
+    //    - computeP95
+    computeP95([10, 20]);
+    //    - formatP95Latency
+    formatP95Latency([10, 20]);
+    //    - formatEngineStatus
+    formatEngineStatus('connected');
+    //    - formatStreamChip
+    formatStreamChip(null, 'disconnected');
+
+    // 3. alertCorrelation.ts exports:
+    //    - correlateFlows
+    const testFlow = makeFlow({ fused_risk: 0.4 });
+    const alerts = correlateFlows([], [testFlow], defaultThresholds, 0, 1_700_000_000_000);
+    //    - sweepExpiredAlerts
     sweepExpiredAlerts(alerts, 1_700_000_060_000);
+    //    - evictAlerts
     evictAlerts(alerts, 100);
 
     expect(dateSpy).not.toHaveBeenCalled();

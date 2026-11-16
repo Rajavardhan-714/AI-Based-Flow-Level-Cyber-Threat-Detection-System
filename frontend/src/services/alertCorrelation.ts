@@ -65,9 +65,10 @@ export function correlateFlows(
 
     if (ongoingIndex !== -1) {
       const existing = alerts[ongoingIndex];
-      // 15-minute maximum duration limit (900 seconds)
+      // Inactivity gap rule (>= 60s) OR 15-minute maximum duration limit (>= 900s)
+      const gapSeconds = flow.timestamp - existing.last_seen_server_ts;
       const durationSeconds = flow.timestamp - existing.first_seen_server_ts;
-      if (durationSeconds >= 900) {
+      if (gapSeconds >= 60 || durationSeconds >= 900) {
         // Mark existing alert Ended, start a new Ongoing alert
         existing.status = 'Ended';
         idCounter++;
