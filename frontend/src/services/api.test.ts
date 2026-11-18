@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { fetchHealth, postPredictBatch, fetchBenchmarkSummary } from './api';
+import { ApiValidationError, fetchHealth, postPredictBatch, fetchBenchmarkSummary } from './api';
 import type { EngineHealth, FlowInputRecord } from '../types';
 
 describe('HTTP ApiSource Service', () => {
@@ -160,14 +160,60 @@ describe('HTTP ApiSource Service', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('rule: postPredictBatch returns empty response for empty batch without network call', async () => {
+  it('rule: postPredictBatch rejects empty flows array before sending without network call', async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
 
-    const result = await postPredictBatch([]);
-    expect(result.predictions).toEqual([]);
-    expect(result.count).toBe(0);
+    await expect(postPredictBatch([])).rejects.toThrow(
+      /Cannot send empty flows batch/
+    );
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('rule: postPredictBatch on HTTP 422 throws ApiValidationError with joined loc and msg', async () => {
+    const pydanticErrorBody = {
+      detail: [
+        {
+          type: 'int_parsing',
+          loc: ['body', 'BatchPredictRequest', 'flows', 0, 'src_port'],
+          msg: 'Input should be a valid integer, unable to parse string as an integer',
+          input: 'not_an_int_value',
+        },
+        {
+          type: 'value_error',
+          loc: ['body', 'FlowInputRecord'],
+          msg: "Payload with 'flows' key must be processed as a batch request.",
+          input: { flows: [] },
+        },
+      ],
+    };
+
+    const fetchSpy = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 422,
+      statusText: 'Unprocessable Entity',
+      json: async () => pydanticErrorBody,
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const input: FlowInputRecord[] = [{ flow_id: 'test-1', src_port: 0 }];
+
+    let thrown: unknown;
+    try {
+      await postPredictBatch(input);
+    } catch (err) {
+      thrown = err;
+    }
+
+    expect(thrown).toBeInstanceOf(ApiValidationError);
+    const valErr = thrown as ApiValidationError;
+    expect(valErr.status).toBe(422);
+    expect(valErr.message).toBe(
+      'body.BatchPredictRequest.flows.0.src_port: Input should be a valid integer, unable to parse string as an integer'
+    );
+    // UI-facing text must never contain raw FastAPI/Pydantic error objects or [object Object]
+    expect(valErr.message).not.toContain('[object Object]');
+    expect(valErr.message).not.toContain('"type": "int_parsing"');
   });
 
   it('rule: fetchBenchmarkSummary loads benchmark JSON', async () => {

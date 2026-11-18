@@ -107,7 +107,7 @@ describe('Dev Replay Utility', () => {
     expect(chunks[2].length).toBe(500);
   });
 
-  it('rule: runReplay returns empty array when given empty flows', async () => {
+  it('rule: runReplay returns empty array when given empty flows and sends nothing', async () => {
     const postSpy = vi.fn();
     const result = await runReplay({
       flows: [],

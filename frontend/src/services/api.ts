@@ -14,6 +14,19 @@ import type {
   FlowInputRecord,
 } from '../types';
 
+export class ApiValidationError extends Error {
+  public readonly status = 422;
+  public readonly loc?: string;
+  public readonly detailMsg?: string;
+
+  constructor(message: string, loc?: string, detailMsg?: string) {
+    super(message);
+    this.name = 'ApiValidationError';
+    this.loc = loc;
+    this.detailMsg = detailMsg;
+  }
+}
+
 /**
  * Validates that an unknown object has the complete, valid EngineHealth shape.
  */
@@ -180,11 +193,7 @@ export async function postPredictBatch(
   baseUrl = ''
 ): Promise<BatchPredictResponse> {
   if (flows.length === 0) {
-    return {
-      predictions: [],
-      count: 0,
-      batch_latency_ms: 0,
-    };
+    throw new Error('Cannot send empty flows batch: at least 1 flow record required');
   }
 
   if (flows.length > 1000) {
@@ -203,6 +212,28 @@ export async function postPredictBatch(
     body: JSON.stringify({ flows }),
     signal: callerSignal,
   });
+
+  if (response.status === 422) {
+    let readable = 'Validation error';
+    let locStr: string | undefined;
+    let detailMsg: string | undefined;
+    try {
+      const errBody = await response.json();
+      if (errBody && Array.isArray(errBody.detail) && errBody.detail.length > 0) {
+        const first = errBody.detail[0];
+        locStr = Array.isArray(first.loc) ? first.loc.join('.') : undefined;
+        detailMsg = typeof first.msg === 'string' ? first.msg : undefined;
+        if (locStr && detailMsg) {
+          readable = `${locStr}: ${detailMsg}`;
+        } else if (detailMsg) {
+          readable = detailMsg;
+        }
+      }
+    } catch {
+      // Fallback if error body is unparseable
+    }
+    throw new ApiValidationError(readable, locStr, detailMsg);
+  }
 
   if (!response.ok) {
     throw new Error(

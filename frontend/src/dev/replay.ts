@@ -85,6 +85,9 @@ export async function runReplay(options: ReplayOptions): Promise<FlowRecord[]> {
   const allRecords: FlowRecord[] = [];
 
   for (const batch of batches) {
+    if (batch.length === 0) {
+      continue;
+    }
     const clientReceivedMs = Date.now();
     const batchResponse = await postBatchFn(batch, signal);
 
