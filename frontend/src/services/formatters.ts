@@ -15,9 +15,9 @@ import type {
   FlowInputRecord,
   FlowRecord,
   PredictionResponse,
-  Severity,
   ThresholdConfig,
 } from '../types';
+import { classifySeverity } from './thresholds';
 
 /**
  * Maps IANA protocol numbers to standard uppercase acronyms.
@@ -196,16 +196,7 @@ export function mapPredictionToFlowRecord(
   clientReceivedMs: number,
   isSample = false
 ): FlowRecord {
-  let severity: Severity | undefined = undefined;
-  if (thresholds !== null) {
-    if (pred.is_threat || pred.fused_risk >= thresholds.decision_threshold) {
-      severity = 'threat';
-    } else if (pred.fused_risk >= thresholds.suspicious_lower_bound) {
-      severity = 'suspicious';
-    } else {
-      severity = 'safe';
-    }
-  }
+  const severity = classifySeverity(pred.fused_risk, pred.is_threat, thresholds);
 
   const protocol = pred.protocol ?? input.protocol ?? 6;
   const dst_port = pred.dst_port ?? input.dst_port ?? 0;

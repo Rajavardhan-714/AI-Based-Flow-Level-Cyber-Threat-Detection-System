@@ -6,13 +6,35 @@
  * throws ThresholdLoadError. Never falls back to optimistic defaults.
  */
 
-import type { ThresholdConfig } from '../types';
+import type { Severity, ThresholdConfig } from '../types';
 
 export class ThresholdLoadError extends Error {
   constructor(message: string, public readonly cause?: unknown) {
     super(message);
     this.name = 'ThresholdLoadError';
   }
+}
+
+/**
+ * Classifies a flow into a Severity level given fused_risk, is_threat, and thresholds.
+ * Single source of truth for flow classification across Sentinel AI.
+ * Fail Closed: if thresholds is null, returns undefined (strict non-classification).
+ */
+export function classifySeverity(
+  fused_risk: number,
+  is_threat: boolean,
+  thresholds: ThresholdConfig | null
+): Severity | undefined {
+  if (thresholds === null) {
+    return undefined;
+  }
+  if (is_threat || fused_risk >= thresholds.decision_threshold) {
+    return 'threat';
+  }
+  if (fused_risk >= thresholds.suspicious_lower_bound) {
+    return 'suspicious';
+  }
+  return 'safe';
 }
 
 /**

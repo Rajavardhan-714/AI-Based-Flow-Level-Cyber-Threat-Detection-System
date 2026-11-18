@@ -212,4 +212,33 @@ describe('HealthPoller Service', () => {
 
     poller.destroy();
   });
+
+  it('rule: idle traffic is never a failure (/health returns healthy with no flows ingested for 10 minutes)', async () => {
+    const fetchHealthFn = vi.fn().mockResolvedValue(healthyEngine);
+
+    const poller = new HealthPoller({
+      pollIntervalMs: 5000,
+      fetchHealthFn,
+    });
+
+    poller.start();
+    // Initial poll
+    await vi.advanceTimersByTimeAsync(0);
+    expect(poller.getState().connection).toBe('connected');
+    expect(poller.getState().disconnectedReason).toBeNull();
+
+    // Advance 10 minutes (600,000 ms = 120 polling cycles at 5s intervals)
+    // No flows are ingested; health checks continuously succeed
+    for (let i = 0; i < 120; i++) {
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(poller.getState().connection).toBe('connected');
+      expect(poller.getState().disconnectedReason).toBeNull();
+    }
+
+    expect(fetchHealthFn).toHaveBeenCalledTimes(121);
+    expect(poller.getState().connection).toBe('connected');
+    expect(poller.getState().disconnectedReason).toBeNull();
+
+    poller.destroy();
+  });
 });

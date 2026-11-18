@@ -255,7 +255,16 @@ describe('Derived State & Formatters Service', () => {
         suspicious_lower_bound: 0.35,
       };
 
-      // Threat by fused_risk >= 0.45
+      // Threat by exact fused_risk == decision_threshold (0.45)
+      const threatExactRec = mapPredictionToFlowRecord(
+        { ...basePred, fused_risk: 0.45, is_threat: false },
+        baseInput,
+        thresholds,
+        1_000
+      );
+      expect(threatExactRec.severity).toBe('threat');
+
+      // Threat by fused_risk > 0.45
       const threatRec = mapPredictionToFlowRecord(
         { ...basePred, fused_risk: 0.5 },
         baseInput,
@@ -272,6 +281,15 @@ describe('Derived State & Formatters Service', () => {
         1_000
       );
       expect(threatFlagRec.severity).toBe('threat');
+
+      // Suspicious by exact fused_risk == suspicious_lower_bound (0.35)
+      const suspExactRec = mapPredictionToFlowRecord(
+        { ...basePred, fused_risk: 0.35, is_threat: false },
+        baseInput,
+        thresholds,
+        1_000
+      );
+      expect(suspExactRec.severity).toBe('suspicious');
 
       // Suspicious
       const suspRec = mapPredictionToFlowRecord(

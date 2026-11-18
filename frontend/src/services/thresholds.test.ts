@@ -1,5 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { loadThresholds, ThresholdLoadError } from './thresholds';
+import { loadThresholds, ThresholdLoadError, classifySeverity } from './thresholds';
+import { mapPredictionToFlowRecord } from './formatters';
+import { correlateFlows } from './alertCorrelation';
+import type { FlowInputRecord, PredictionResponse, ThresholdConfig } from '../types';
 
 describe('Threshold Loader Service', () => {
   it('rule: valid file parses decision_threshold and suspicious_lower_bound correctly', async () => {
@@ -136,11 +139,121 @@ describe('Threshold Loader Service', () => {
     } as unknown as Response);
 
     await loadThresholds(mockFetch);
+    classifySeverity(0.5, false, { decision_threshold: 0.5, suspicious_lower_bound: 0.3 });
 
     expect(dateSpy).not.toHaveBeenCalled();
     expect(mathSpy).not.toHaveBeenCalled();
 
     dateSpy.mockRestore();
     mathSpy.mockRestore();
+  });
+
+  describe('classifySeverity & Single-Source-of-Truth Agreement', () => {
+    const thresholds: ThresholdConfig = {
+      decision_threshold: 0.45,
+      suspicious_lower_bound: 0.35,
+    };
+
+    it('rule: null thresholds returns undefined (fail-closed non-classification)', () => {
+      expect(classifySeverity(0.99, true, null)).toBeUndefined();
+      expect(classifySeverity(0.1, false, null)).toBeUndefined();
+    });
+
+    it('rule: classifySeverity applies boundaries correctly', () => {
+      // Just below suspicious lower bound
+      expect(classifySeverity(0.349, false, thresholds)).toBe('safe');
+      // At suspicious lower bound
+      expect(classifySeverity(0.350, false, thresholds)).toBe('suspicious');
+      // Just below decision threshold
+      expect(classifySeverity(0.449, false, thresholds)).toBe('suspicious');
+      // At decision threshold
+      expect(classifySeverity(0.450, false, thresholds)).toBe('threat');
+      // Above decision threshold
+      expect(classifySeverity(0.850, false, thresholds)).toBe('threat');
+      // is_threat true overrides fused_risk
+      expect(classifySeverity(0.01, true, thresholds)).toBe('threat');
+    });
+
+    it('rule: mapPredictionToFlowRecord and correlateFlows agree on boundary values', () => {
+      const cases = [
+        {
+          name: 'just below lower bound',
+          fused_risk: 0.349,
+          is_threat: false,
+          expectedSeverity: 'safe' as const,
+          alertGenerated: false,
+        },
+        {
+          name: 'at lower bound',
+          fused_risk: 0.350,
+          is_threat: false,
+          expectedSeverity: 'suspicious' as const,
+          alertGenerated: true,
+        },
+        {
+          name: 'just below decision',
+          fused_risk: 0.449,
+          is_threat: false,
+          expectedSeverity: 'suspicious' as const,
+          alertGenerated: true,
+        },
+        {
+          name: 'at decision',
+          fused_risk: 0.450,
+          is_threat: false,
+          expectedSeverity: 'threat' as const,
+          alertGenerated: true,
+        },
+        {
+          name: 'is_threat true regardless of score',
+          fused_risk: 0.05,
+          is_threat: true,
+          expectedSeverity: 'threat' as const,
+          alertGenerated: true,
+        },
+      ];
+
+      for (const c of cases) {
+        // Call site 1: mapPredictionToFlowRecord (formatters.ts)
+        const pred: PredictionResponse = {
+          flow_id: `flow-${c.fused_risk}`,
+          src_ip: '10.0.0.1',
+          dst_ip: '10.0.0.2',
+          src_port: 1234,
+          dst_port: 80,
+          protocol: 6,
+          timestamp: 1_700_000_000,
+          duration: 0.1,
+          fused_risk: c.fused_risk,
+          xgb_prob: c.fused_risk,
+          ueba_risk: c.fused_risk,
+          is_threat: c.is_threat,
+          latency_ms: 5,
+        };
+        const input: FlowInputRecord = {
+          flow_id: `flow-${c.fused_risk}`,
+          src_ip: '10.0.0.1',
+          dst_ip: '10.0.0.2',
+          src_port: 1234,
+          dst_port: 80,
+          protocol: 6,
+        };
+        const mapped = mapPredictionToFlowRecord(pred, input, thresholds, 1_700_000_000_000);
+        expect(mapped.severity, `mapPredictionToFlowRecord failed on ${c.name}`).toBe(
+          c.expectedSeverity
+        );
+
+        // Call site 2: correlateFlows (alertCorrelation.ts)
+        const alerts = correlateFlows([], [mapped], thresholds, 0, 1_700_000_000_000);
+        if (c.alertGenerated) {
+          expect(alerts.length, `correlateFlows should produce 1 alert on ${c.name}`).toBe(1);
+          expect(alerts[0].severity, `correlateFlows severity mismatch on ${c.name}`).toBe(
+            c.expectedSeverity
+          );
+        } else {
+          expect(alerts.length, `correlateFlows should produce 0 alerts on ${c.name}`).toBe(0);
+        }
+      }
+    });
   });
 });

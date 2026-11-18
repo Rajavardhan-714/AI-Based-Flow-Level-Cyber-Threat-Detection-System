@@ -12,6 +12,7 @@
  */
 
 import type { Alert, FlowRecord, ThresholdConfig } from '../types';
+import { classifySeverity } from './thresholds';
 
 /**
  * Correlates incoming flows into ongoing or new alerts.
@@ -43,18 +44,12 @@ export function correlateFlows(
   let idCounter = 0;
 
   for (const flow of sortedFlows) {
-    // Classification boundaries:
-    // Threat: is_threat === true OR fused_risk >= decision_threshold
-    // Suspicious: fused_risk >= suspicious_lower_bound
-    // Safe: otherwise (ignored for alert generation)
-    const isThreat = flow.is_threat === true || flow.fused_risk >= thresholds.decision_threshold;
-    const isSuspicious = !isThreat && flow.fused_risk >= thresholds.suspicious_lower_bound;
-
-    if (!isThreat && !isSuspicious) {
+    const flowSeverity = classifySeverity(flow.fused_risk, flow.is_threat, thresholds);
+    if (!flowSeverity || flowSeverity === 'safe') {
       continue;
     }
 
-    const flowSeverity: 'threat' | 'suspicious' = isThreat ? 'threat' : 'suspicious';
+    const isThreat = flowSeverity === 'threat';
 
     // Look for active Ongoing alert matching flow.src_ip
     // (Note on responder flows: if server is src_ip, this may group under server IP.
