@@ -45,7 +45,7 @@
 
 ## Out of Scope (Explicit Exclusions)
 
-- Any modifications to the existing Python backend, ML model artifacts, or FastAPI microservice (`src/service/`). (Approved developer tooling exemption: offline deterministic generator `scripts/generate_sample_flows.py` emitting `frontend/src/dev/fixtures/sample_flows.json` with 20 RFC 5737 `TEST-NET-2` flow records; a check must confirm regenerating it is byte-identical to the committed file, and a build check confirms `dist/` excludes the fixture).
+- Any modifications to the existing Python backend, ML model artifacts, or FastAPI microservice (`src/service/`). (Approved developer tooling exemption: offline deterministic extractor `scripts/extract_sample_flows.py` emitting `frontend/src/dev/fixtures/sample_flows.json` with 20 RFC 5737 `TEST-NET-2` flow records from real test parquet vectors; a pure Node check `check_fixture_integrity.mjs` confirms fixture SHA-256 equals recorded provenance, and a build check confirms `dist/` excludes the fixture).
 - Backend remediation endpoints (actions like blocking firewall rules or isolating hosts are strictly disabled or demo-only)
 - Synthetic device naming or heuristic attack categorization (must remain raw IP and "Unusual traffic detected" with real numerical scores)
 - Silent fallback to mock data (unreachable engine must trigger disconnected error state)

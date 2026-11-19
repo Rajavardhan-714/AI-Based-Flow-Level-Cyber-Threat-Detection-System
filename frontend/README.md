@@ -19,41 +19,25 @@ npm run dev        # start Vite dev server
 | `npm test` | Run Vitest unit tests |
 | `npm run check:classes` | Audit Tailwind class usage |
 | `npm run audit:contrast` | Colour contrast audit |
-| `npm run check:fixture` | Verify sample_flows.json matches generator (see below) |
+| `npm run check:fixture` | Verify sample_flows.json matches provenance & 77-feature schema |
 | `npm run check:assets` | Verify no fixture data leaked into production build |
 
 ## Fixture Integrity Check (`check:fixture`)
 
-`npm run check:fixture` regenerates `frontend/src/dev/fixtures/sample_flows.json`
-to a temp file using `scripts/generate_sample_flows.py` and compares SHA-256 hashes
-against the committed copy. If they differ, the check fails and prints the expected
-regeneration command.
+`npm run check:fixture` runs a pure Node.js verification script (`frontend/scripts/check_fixture_integrity.mjs`)
+that validates:
+1. `sample_flows.json` SHA-256 matches `sample_flows_provenance.json` exactly.
+2. All 20 rows contain the 9 required keys and conform to the canonical 77-feature schema in authoritative order.
+3. Class distribution matches expected bounds (12 Safe, 2-3 Suspicious, 5-6 Threat).
+4. Model drift check: verifies current `saved_models/` hashes match provenance (or skips if absent).
 
-The script is **stdlib-only** — it runs on any Python ≥ 3.8 without installing
-packages. The check resolves the Python interpreter in this order:
+The check is **pure Node.js** — zero external or Python dependencies required.
 
-1. `$PYTHON` environment variable (if set)
-2. `python3`
-3. `python`
-4. `py -3` (Windows py launcher)
-
-If none of these work, the check exits 1 with a clear message.
-
-**To specify a custom interpreter:**
+**To re-extract the fixture from test dataset parquet vectors:**
 
 ```bash
-# Unix
-PYTHON=/path/to/python npm run check:fixture
-
-# Windows PowerShell
-$env:PYTHON = ".\.venv\Scripts\python.exe"; npm run check:fixture
-```
-
-**To regenerate the fixture after editing the generator:**
-
-```bash
-python scripts/generate_sample_flows.py
-# Then commit frontend/src/dev/fixtures/sample_flows.json
+python scripts/extract_sample_flows.py
+# Updates frontend/src/dev/fixtures/sample_flows.json and sample_flows_provenance.json
 ```
 
 > [!NOTE]

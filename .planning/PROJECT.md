@@ -12,7 +12,7 @@
   - 60s / 15m `src_ip` flow-to-alert correlation engine reducing noise into actionable incidents.
   - Real Model Health reporting sourced dynamically from benchmark JSON files with provenance paths.
   - Motion hardening (Status Settle once), keyboard navigation, and WCAG 2.x AA accessibility verification.
-  - Offline developer tooling exemption: `scripts/generate_sample_flows.py` generating deterministic `sample_flows.json` (20 flows using RFC 5737 `TEST-NET-2`), verified byte-identical upon regeneration and excluded from production `dist/`.
+  - Offline developer tooling exemption: `scripts/extract_sample_flows.py` extracting deterministic `sample_flows.json` (20 flows using RFC 5737 `TEST-NET-2` from real test parquet vectors), verified against `sample_flows_provenance.json` via pure Node `check_fixture_integrity.mjs` and excluded from production `dist/`.
 
 ---
 

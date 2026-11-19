@@ -18,17 +18,21 @@ import { postPredictBatch } from '../services/api';
 import { mapPredictionToFlowRecord } from '../services/formatters';
 
 /**
- * Re-bases fixture timestamps to current wall clock.
+ * Re-bases fixture timestamps to current wall clock by applying a single constant shift.
+ * Shifts all flows so that the final flow lands at `nowSeconds`, preserving all
+ * inter-flow relative gaps exactly.
  * Pure function: shallow-clones every record, never mutates input array or objects.
  */
 export function rebaseFlowTimestamps(
   flows: FlowInputRecord[],
   nowSeconds: number = Date.now() / 1000
 ): FlowInputRecord[] {
-  const total = flows.length;
-  return flows.map((flow, idx) => ({
+  if (flows.length === 0) return [];
+  const lastTs = flows[flows.length - 1].timestamp ?? nowSeconds;
+  const shift = nowSeconds - lastTs;
+  return flows.map((flow) => ({
     ...flow,
-    timestamp: nowSeconds - (total - idx) * 2,
+    timestamp: (flow.timestamp ?? 0) + shift,
   }));
 }
 

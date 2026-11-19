@@ -74,3 +74,34 @@ Executed against FastAPI threat detection microservice (`src.service.app:app`) u
 3. The sample flow fixture produces 20 Threat flows under the current calibrated thresholds (`0.35` / `0.45`). The frontend alert correlation engine groups these into ongoing threat alerts as intended.
 4. FastAPIs 422 error structures confirm that frontend error handling should expect `detail` array of validation errors for unprocessable entities.
 
+---
+
+## 4. Probe 2 Retest: Option A Parquet Feature Extraction
+
+Executed against FastAPI threat detection microservice (`src.service.app:app`) following Option A fixture amendments using real test parquet feature vectors (`data/processed/std_test.parquet`).
+
+### Environment & Execution
+- **Command**: `uvicorn src.service.app:app --host 127.0.0.1 --port 8000`
+- **PID**: 1936
+- **Startup Latency**: 11.29 seconds to healthy status
+- **Teardown**: Process terminated cleanly via PID termination; zero active listeners on port 8000 confirmed.
+- **Fixture Source**: `frontend/src/dev/fixtures/sample_flows.json` (extracted via `scripts/extract_sample_flows.py`)
+
+### Results
+- **HTTP Status**: `200 OK`
+- **Total Predictions**: 20 flows
+- **HTTP Round-Trip Time**: 621.36 ms (full batch network RTT)
+- **Classification Tally (Calibrated Thresholds: Suspicious=0.35, Decision=0.45)**:
+  - **Safe** (`fused_risk < 0.35` and not threat): **12**
+  - **Suspicious** (`0.35 <= fused_risk < 0.45` and not threat): **3**
+  - **Threat** (`fused_risk >= 0.45` or `is_threat == True`): **5**
+- **Score Distribution**:
+  - `fused_risk` range: `0.1771` to `0.9983`
+  - Safe flows: `0.1771` to `0.2924`
+  - Suspicious flows: `0.3805`, `0.3992`, `0.4336`
+  - Threat flows: `0.9118`, `0.9317`, `0.9971`, `0.9981`, `0.9983`
+- **Latency Semantics Confirmation**:
+  - Per-flow ML inference latency (`PredictionResponse.latency_ms`): `16.67 ms` (identical per-flow time for uniform micro-batch inside worker threadpool)
+  - Distinguishes per-flow ML scoring latency from client-observed batch HTTP RTT (`621.36 ms`). Comfortably satisfies the $\le 50\text{ ms}$ SLA target.
+
+

@@ -32,18 +32,20 @@ describe('Dev Replay Utility', () => {
     },
   ];
 
-  it('rule: replay does not mutate the fixture, re-bases timestamps, marks flows simulated, never sends a batch over 1000', async () => {
+  it('rule: replay does not mutate the fixture, re-bases timestamps with constant shift, marks flows simulated, never sends a batch over 1000', async () => {
     // Deep clone copy to assert absolute purity
     const frozenFixture: FlowInputRecord[] = JSON.parse(JSON.stringify(sampleFlows));
     const nowSeconds = 1_700_100_000;
 
-    // 1. Re-base timestamps check
+    // 1. Re-base timestamps check (constant shift preserves original 10s gap, ends at nowSeconds)
     const rebased = rebaseFlowTimestamps(sampleFlows, nowSeconds);
     expect(rebased.length).toBe(2);
-    // flow 0 (idx 0, total 2): 1_700_100_000 - (2 - 0)*2 = 1_700_100_000 - 4 = 1_700_099_996
-    expect(rebased[0].timestamp).toBe(nowSeconds - 4);
-    // flow 1 (idx 1, total 2): 1_700_100_000 - (2 - 1)*2 = 1_700_100_000 - 2 = 1_700_099_998
-    expect(rebased[1].timestamp).toBe(nowSeconds - 2);
+    // flow 0: 1_700_000_000 + (nowSeconds - 1_700_000_010) = nowSeconds - 10
+    expect(rebased[0].timestamp).toBe(nowSeconds - 10);
+    // flow 1: 1_700_000_010 + (nowSeconds - 1_700_000_010) = nowSeconds
+    expect(rebased[1].timestamp).toBe(nowSeconds);
+    // Preserves inter-flow gap exactly (10 seconds)
+    expect(rebased[1].timestamp! - rebased[0].timestamp!).toBe(10);
 
     // Assert input fixture was NOT mutated
     expect(sampleFlows).toEqual(frozenFixture);
@@ -116,6 +118,30 @@ describe('Dev Replay Utility', () => {
     });
     expect(result).toEqual([]);
     expect(postSpy).not.toHaveBeenCalled();
+  });
+
+  it('rule: rebaseFlowTimestamps preserves relative gaps between flows across arbitrary non-uniform intervals', () => {
+    const flowsWithGaps: FlowInputRecord[] = [
+      { flow_id: 'g-1', timestamp: 100 },
+      { flow_id: 'g-2', timestamp: 105.5 }, // +5.5s gap
+      { flow_id: 'g-3', timestamp: 130 },   // +24.5s gap
+      { flow_id: 'g-4', timestamp: 190.2 }, // +60.2s gap
+      { flow_id: 'g-5', timestamp: 220 },   // +29.8s gap (last)
+    ];
+
+    const targetNow = 1_700_500_000;
+    const rebased = rebaseFlowTimestamps(flowsWithGaps, targetNow);
+
+    expect(rebased.length).toBe(5);
+    // Last flow lands precisely at targetNow
+    expect(rebased[4].timestamp).toBe(targetNow);
+
+    // Assert every original delta equals rebased delta
+    for (let i = 1; i < flowsWithGaps.length; i++) {
+      const origDelta = flowsWithGaps[i].timestamp! - flowsWithGaps[i - 1].timestamp!;
+      const rebasedDelta = rebased[i].timestamp! - rebased[i - 1].timestamp!;
+      expect(rebasedDelta).toBeCloseTo(origDelta, 5);
+    }
   });
 });
 
