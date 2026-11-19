@@ -104,4 +104,36 @@ Executed against FastAPI threat detection microservice (`src.service.app:app`) f
   - Per-flow ML inference latency (`PredictionResponse.latency_ms`): `16.67 ms` (identical per-flow time for uniform micro-batch inside worker threadpool)
   - Distinguishes per-flow ML scoring latency from client-observed batch HTTP RTT (`621.36 ms`). Comfortably satisfies the $\le 50\text{ ms}$ SLA target.
 
+---
+
+## Probe 2 Re-Test: Full-Precision Serialization & Re-Selected Margin Fixture
+
+**Re-test Date:** 2026-11-19  
+Executed against FastAPI threat detection microservice (`src.service.app:app`) following Option 2 implementation (unrounded `float(val)` repr-faithful serialization) and margin re-selection.
+
+### Environment & Execution
+- **Command**: `uvicorn src.service.app:app --host 127.0.0.1 --port 8000`
+- **PID**: 10824
+- **Startup Latency**: 7.16 seconds to healthy status
+- **Teardown**: Process terminated cleanly via PID termination; zero active listeners on port 8000 confirmed (`port_free: True`).
+- **Fixture Source**: `frontend/src/dev/fixtures/sample_flows.json` (SHA-256: `501b3fad993f1d47802daef1c25e288e30d411a599f816f143194efc8bc59618`)
+
+### Results
+- **HTTP Status**: `200 OK`
+- **Total Predictions**: 20 flows
+- **HTTP Round-Trip Time**: 134.20 ms (micro-batch network RTT)
+- **Classification Tally (Calibrated Thresholds: Suspicious=0.35, Decision=0.45)**:
+  - **Safe** (`fused_risk < 0.35` and not threat): **12**
+  - **Suspicious** (`0.35 <= fused_risk < 0.45` and not threat): **3**
+  - **Threat** (`fused_risk >= 0.45` or `is_threat == True`): **5**
+- **Score Distribution**:
+  - `fused_risk` range: `0.1712` to `0.9983`
+  - Safe flows: `0.1712` to `0.2571` (all $\ge 0.09$ below $0.35$)
+  - Suspicious flows: `0.3724`, `0.3732`, `0.4037` (margins $\ge 0.0224$ from $0.35$, $\ge 0.0463$ from $0.45$)
+  - Threat flows: `0.9339`, `0.9355`, `0.9970`, `0.9980`, `0.9983` (all true attacks with `is_threat=True`)
+- **Latency Semantics Confirmation**:
+  - Per-flow ML inference latency (`PredictionResponse.latency_ms`): `2.13 ms`
+  - Well within the $\le 50\text{ ms}$ SLA target.
+
+
 

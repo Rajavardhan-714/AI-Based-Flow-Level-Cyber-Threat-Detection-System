@@ -47,8 +47,8 @@ SELECTED_PARQUET_ROWS = [
     # 12 Safe flows (Benign, risk < 0.30)
     139917, 266792, 113194, 136336, 315439, 227377,
     72590, 22416, 159456, 295272, 191818, 306031,
-    # 3 Suspicious flows (Benign/anomaly, 0.38 <= risk <= 0.44)
-    215285, 79697, 265200,
+    # 3 Suspicious flows (Benign/anomaly, 0.37 <= risk <= 0.41, margins >= 0.02 from boundaries)
+    215285, 79697, 37832,
     # 5 Threat flows (True attacks: DDoS, DoS Hulk, DoS slowloris; risk >= 0.90)
     96252, 19370, 264627, 223828, 102427,
 ]
@@ -105,7 +105,7 @@ def main() -> None:
             if not np.isfinite(val):
                 print(f"ERROR: Non-finite feature {feat_name} at pos {row_pos}: {val}", file=sys.stderr)
                 sys.exit(1)
-            row_features[feat_name] = round(val, 6)
+            row_features[feat_name] = float(val)
 
         # IP addresses (RFC 5737 TEST-NET-2)
         if expected_cls == "Threat":

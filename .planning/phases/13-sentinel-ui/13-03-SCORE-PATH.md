@@ -111,17 +111,38 @@ The 50,000 natural traffic sample from `data/processed/std_test.parquet` (seed 4
 - At the mathematical model level, `StreamingInferencePipeline` executes the identical computation as the calibration script (exact $0.0$ difference when unquantized).
 - When flow features are rounded to 6 decimal places during JSON serialization, small shifts near sharp XGBoost decision thresholds increase the false positive rate on the natural test distribution from $3.83\%$ to $5.55\%$, while recall improves from $99.51\%$ to $99.75\%$.
 
-### Architectural Options (For Future Consideration; None Applied)
+### Calibration Note (Authoritative Specification)
+> **Calibration numbers refer to unrounded features. A client that rounds feature values to 6 decimals shifted the false-alarm rate from 3.83% to 5.55% on the same sample; clients must send full-precision floats.**
 
-1. **Option 1: Preserve Calibration Baseline & Document Quantization Shift (Recommended)**
-   - **What it does:** Keep `threshold_calibration.json` unchanged as the authoritative clean-data ML benchmark. Document in planning notes that network JSON serialization with 6-decimal float rounding induces a minor ($\approx 1.7\%$) FPR variance.
-   - **Impact:** Zero code changes, preserves audited model benchmark numbers, maintains established Phase 10-12 baseline.
+### Frontend Replay Precision
+The frontend's replay mechanism (`JSON.stringify` of the parsed fixture) preserves full IEEE 754 double precision without truncation or rounding. Under ECMAScript specification (ECMA-262), `JSON.stringify` serializes numbers to the shortest decimal string that parses back to the identical 64-bit float representation. Unit testing in `frontend/src/dev/replay.test.ts` confirms that floating-point numbers with 17 significant digits survive JSON serialization and parsing without loss of precision.
 
-2. **Option 2: Eliminate Float Rounding in Extraction Script**
-   - **What it does:** Change `round(val, 6)` to native `float(val)` in `scripts/extract_sample_flows.py` so JSON stores full double-precision numbers.
-   - **Impact:** Eliminates all quantization drift between parquet and JSON. File size of `sample_flows.json` increases by $\approx 15\%$.
+### Option 2 Implementation (Adopted)
+Option 2 was selected and implemented:
+- `scripts/extract_sample_flows.py` was updated to serialize unrounded `float(val)` values.
+- Selected rows were reinforced with margins:
+  - 12 Safe rows: all fused risks $\le 0.2571$ (margin $> 0.09$ below $0.35$).
+  - 3 Suspicious rows: pos `215285` (0.3724, margin $0.0224$ from 0.35, $0.0776$ from 0.45), pos `79697` (0.3732, margin $0.0232$ from 0.35, $0.0768$ from 0.45), pos `37832` (0.4037, margin $0.0537$ from 0.35, $0.0464$ from 0.45). All $\ge 0.01$ from both boundaries.
+  - 5 Threat rows: pos `96252`, `19370`, `264627`, `223828`, `102427` (`is_threat=True`, risks $0.9339$ to $0.9983$, well above $0.45$).
+- Robustness verified: All 20 rows scored through `StreamingInferencePipeline` from full-precision JSON match direct-parquet scores with maximum difference of $0.00\text{e-}00$.
 
-3. **Option 3: Recompute `threshold_calibration.json` via Pipeline Micro-Batches**
-   - **What it does:** Modify `scripts/audit/generate_threshold_calibration.py` to route the 50,000 flows through `FlowInputRecord` and `StreamingInferencePipeline` with 6-decimal rounding before computing calibration metrics.
-   - **Impact:** Updates `threshold_calibration.json` to reflect JSON-quantized performance ($TP=7565, FP=2352, TN=40064, FN=19, \text{FPR}=0.0555$). Requires updating Phase 13 benchmark reporting artifacts.
+---
+
+## 5. Product Implication (for a later milestone)
+
+### Verification of Standardized-Features Pipeline Behavior
+A thorough code audit across training, serialization, and streaming pipeline modules reveals:
+1. **Model Training Distribution (`src/models/train.py:40-42`, `src/models/adversarial_trainer.py:48-60`, `src/models/ueba_model.py:23-35`)**:
+   - The production models (`xgb_adversarial_model.joblib` and `ueba_model.joblib`) were fitted directly on pre-standardized parquet features (`data/processed/std_train.parquet`), where each column has mean $\mu = 0.0$ and unit standard deviation $\sigma = 1.0$.
+   - Neither model includes an embedded data scaling step.
+2. **Unapplied Preprocessing Scaler (`src/models/baseline_trainer.py:486-495`, `saved_models/scaler_full_d1.joblib`)**:
+   - `StandardScaler` was fitted during baseline preparation on raw tabular features and serialized to `saved_models/scaler_full_d1.joblib` (77 features) and `saved_models/scaler_cross_dataset.joblib` (11 features).
+   - However, `StreamingInferencePipeline` (`src/streaming/pipeline.py:161`) and `StreamFeatureNormalizer` (`src/streaming/feature_normalizer.py:247-273`) **do not load or apply either scaler**.
+3. **Live Streaming Telemetry (`src/streaming/feature_normalizer.py:38-245`)**:
+   - The streaming normalizer contains logic to compute raw telemetry metrics (durations in microseconds, raw packet byte counts, TCP window sizes such as `14600.0`).
+   - If raw unscaled PCAP/Zeek features are passed to `to_feature_matrix`, they enter the models unstandardized, creating severe out-of-distribution values (e.g. durations of $10^6$ evaluated against a model expecting $z$-scores typically within $[-3, +3]$).
+
+### Summary for Milestone Planning
+Pre-trained models (`xgb_adversarial_model.joblib` and `ueba_model.joblib`) were trained directly on pre-standardized parquet features (`src/models/train.py:40`, `src/models/adversarial_trainer.py:48`), while `saved_models/scaler_full_d1.joblib` (fitted in `src/models/baseline_trainer.py:492`) is never loaded by `StreamingInferencePipeline`. As a result, the current live pipeline can only correctly score pre-standardized feature vectors; feeding raw unscaled PCAP/Zeek features produces extreme out-of-distribution values unless `scaler_full_d1.joblib` is integrated into `StreamFeatureNormalizer`.
+
 

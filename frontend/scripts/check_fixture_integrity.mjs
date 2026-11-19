@@ -12,7 +12,7 @@
  *   4. Every row's features dictionary contains exactly the 77 canonical CIC-IDS2017
  *      features in the authoritative order from src/streaming/feature_normalizer.py.
  *   5. All 77 feature values are finite numbers.
- *   6. Class distribution in provenance matches expected bounds: 12 Safe, 2-3 Suspicious, 5-6 Threat.
+ *   6. Class distribution in provenance matches expected bounds: exactly 12 Safe, 3 Suspicious, 5 Threat.
  *   7. Model drift check: if saved_models/ artifacts exist, assert their SHA-256s match
  *      provenance.model_sha256. If absent, logs that the check was skipped and continues.
  *
@@ -259,9 +259,9 @@ function main() {
   const suspCount = Number(dist.Suspicious || 0);
   const threatCount = Number(dist.Threat || 0);
 
-  if (safeCount !== 12 || (suspCount < 2 || suspCount > 3) || (threatCount < 5 || threatCount > 6)) {
+  if (safeCount !== 12 || suspCount !== 3 || threatCount !== 5) {
     fail(
-      `class distribution outside acceptable bounds (expected 12 Safe, 2-3 Suspicious, 5-6 Threat):\n` +
+      `class distribution outside acceptable bounds (expected exactly 12 Safe, 3 Suspicious, 5 Threat):\n` +
       `  Safe: ${safeCount}, Suspicious: ${suspCount}, Threat: ${threatCount}`
     );
   }

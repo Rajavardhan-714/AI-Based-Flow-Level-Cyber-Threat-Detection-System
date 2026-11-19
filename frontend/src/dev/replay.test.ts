@@ -143,5 +143,28 @@ describe('Dev Replay Utility', () => {
       expect(rebasedDelta).toBeCloseTo(origDelta, 5);
     }
   });
+
+  it('rule: JSON serialization round-trip preserves full float precision with 17 significant digits', () => {
+    const fullPrecisionFloat = 0.12345678901234567;
+    const testRecord: FlowInputRecord = {
+      flow_id: 'precision-test',
+      src_ip: '198.51.100.1',
+      dst_ip: '203.0.113.1',
+      protocol: 6,
+      dst_port: 443,
+      timestamp: 1_700_000_000,
+      features: {
+        'Flow Bytes/s': fullPrecisionFloat,
+        'Active Mean': 987654.3210987654,
+      },
+    };
+
+    const serialized = JSON.stringify(testRecord);
+    const parsed = JSON.parse(serialized) as FlowInputRecord;
+
+    expect(parsed.features!['Flow Bytes/s']).toBe(fullPrecisionFloat);
+    expect(parsed.features!['Flow Bytes/s']).toBe(0.12345678901234567);
+    expect(parsed.features!['Active Mean']).toBe(987654.3210987654);
+  });
 });
 

@@ -8,7 +8,7 @@
   },
   "seed": 1337,
   "subsample_seed": 42,
-  "fixture_sha256": "6013ae0f50a3afcf2a2bc493aa89189895f7319541c3f05cf10853c7a4ac25fe",
+  "fixture_sha256": "501b3fad993f1d47802daef1c25e288e30d411a599f816f143194efc8bc59618",
   "threshold_file_sha256": "38b70313a544447d77226aad3fc81a551fefd415ed3a7190d310dac11b18148a",
   "model_sha256": {
     "xgb_adversarial_model.joblib": "4db9f5bc7b4eb8f85cd3c7107dc83dfd682f21fec4238db00fd5b51c8ac43a8e",
@@ -26,133 +26,133 @@
       "parquet_row": 139917,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.1817
+      "expected_fused_risk": 0.1746
     },
     {
       "flow_id": "flow-sample-02",
       "parquet_row": 266792,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.2924
+      "expected_fused_risk": 0.2323
     },
     {
       "flow_id": "flow-sample-03",
       "parquet_row": 113194,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.1771
+      "expected_fused_risk": 0.1712
     },
     {
       "flow_id": "flow-sample-04",
       "parquet_row": 136336,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.2411
+      "expected_fused_risk": 0.2088
     },
     {
       "flow_id": "flow-sample-05",
       "parquet_row": 315439,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.2594
+      "expected_fused_risk": 0.247
     },
     {
       "flow_id": "flow-sample-06",
       "parquet_row": 227377,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.2783
+      "expected_fused_risk": 0.2241
     },
     {
       "flow_id": "flow-sample-07",
       "parquet_row": 72590,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.2629
+      "expected_fused_risk": 0.2171
     },
     {
       "flow_id": "flow-sample-08",
       "parquet_row": 22416,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.2158
+      "expected_fused_risk": 0.2157
     },
     {
       "flow_id": "flow-sample-09",
       "parquet_row": 159456,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.1773
+      "expected_fused_risk": 0.1713
     },
     {
       "flow_id": "flow-sample-10",
       "parquet_row": 295272,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.2807
+      "expected_fused_risk": 0.2571
     },
     {
       "flow_id": "flow-sample-11",
       "parquet_row": 191818,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.1791
+      "expected_fused_risk": 0.1718
     },
     {
       "flow_id": "flow-sample-12",
       "parquet_row": 306031,
       "true_label": "Benign",
       "expected_class": "Safe",
-      "expected_fused_risk": 0.2275
+      "expected_fused_risk": 0.2274
     },
     {
       "flow_id": "flow-sample-13",
       "parquet_row": 215285,
       "true_label": "Benign",
       "expected_class": "Suspicious",
-      "expected_fused_risk": 0.3805
+      "expected_fused_risk": 0.3724
     },
     {
       "flow_id": "flow-sample-14",
       "parquet_row": 79697,
       "true_label": "Benign",
       "expected_class": "Suspicious",
-      "expected_fused_risk": 0.3992
+      "expected_fused_risk": 0.3732
     },
     {
       "flow_id": "flow-sample-15",
-      "parquet_row": 265200,
+      "parquet_row": 37832,
       "true_label": "Benign",
       "expected_class": "Suspicious",
-      "expected_fused_risk": 0.4336
+      "expected_fused_risk": 0.4037
     },
     {
       "flow_id": "flow-sample-16",
       "parquet_row": 96252,
       "true_label": "DDoS",
       "expected_class": "Threat",
-      "expected_fused_risk": 0.9971
+      "expected_fused_risk": 0.997
     },
     {
       "flow_id": "flow-sample-17",
       "parquet_row": 19370,
       "true_label": "DoS Hulk",
       "expected_class": "Threat",
-      "expected_fused_risk": 0.9317
+      "expected_fused_risk": 0.9355
     },
     {
       "flow_id": "flow-sample-18",
       "parquet_row": 264627,
       "true_label": "DoS slowloris",
       "expected_class": "Threat",
-      "expected_fused_risk": 0.9118
+      "expected_fused_risk": 0.9339
     },
     {
       "flow_id": "flow-sample-19",
       "parquet_row": 223828,
       "true_label": "DDoS",
       "expected_class": "Threat",
-      "expected_fused_risk": 0.9981
+      "expected_fused_risk": 0.998
     },
     {
       "flow_id": "flow-sample-20",
