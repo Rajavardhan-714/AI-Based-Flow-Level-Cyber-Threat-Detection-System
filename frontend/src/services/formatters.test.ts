@@ -9,6 +9,9 @@ import {
   formatStreamChip,
   computeClockOffsetMs,
   mapPredictionToFlowRecord,
+  formatPort,
+  formatEncryptionChip,
+  isLikelyEncrypted,
 } from './formatters';
 import type { EngineHealth, FlowInputRecord, PredictionResponse, ThresholdConfig } from '../types';
 
@@ -28,6 +31,42 @@ describe('Derived State & Formatters Service', () => {
       expect(formatProtocol(47)).toBe('IP 47'); // GRE
       expect(formatProtocol(50)).toBe('IP 50'); // ESP
       expect(formatProtocol(0)).toBe('IP 0');
+    });
+
+    it('rule: replay protocol shows "TCP (assumed)"', () => {
+      expect(formatProtocol(6, true)).toBe('TCP (assumed)');
+      expect(formatProtocol(17, true)).toBe('TCP (assumed)');
+      expect(formatProtocol(1, true)).toBe('TCP (assumed)');
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // formatPort & Encryption Chip
+  // -------------------------------------------------------------------------
+  describe('formatPort and Encryption Chip rules', () => {
+    it('rule: port 0 shows n/a', () => {
+      expect(formatPort(0)).toBe('n/a');
+      expect(formatPort(80)).toBe('80');
+      expect(formatPort(443)).toBe('443');
+      expect(formatPort(8080)).toBe('8080');
+    });
+
+    it('rule: the encryption chip rule: only when port is truly 443 and flow is not simulated', () => {
+      // True live 443 flow -> chip shown
+      expect(formatEncryptionChip(443, false)).toBe('Likely encrypted (based on port 443)');
+      expect(isLikelyEncrypted(443, false)).toBe(true);
+
+      // Replay / sample flow with port 443 -> hidden (null)
+      expect(formatEncryptionChip(443, true)).toBeNull();
+      expect(isLikelyEncrypted(443, true)).toBe(false);
+
+      // Non-443 live flow -> hidden (null)
+      expect(formatEncryptionChip(80, false)).toBeNull();
+      expect(isLikelyEncrypted(80, false)).toBe(false);
+
+      // Port 0 flow -> hidden (null)
+      expect(formatEncryptionChip(0, false)).toBeNull();
+      expect(isLikelyEncrypted(0, false)).toBe(false);
     });
   });
 

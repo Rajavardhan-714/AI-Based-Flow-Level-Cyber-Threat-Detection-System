@@ -19,12 +19,20 @@ import type {
 } from '../types';
 import { classifySeverity } from './thresholds';
 
+export const REPLAY_DATASET_LABEL = 'Replay: simulated network data from a research dataset';
+export const DEMO_BANNER_TEXT = 'Demo Mode: simulated data';
+export const REPLAY_BADGE_TEXT = 'Replay: simulated data';
+
 /**
  * Maps IANA protocol numbers to standard uppercase acronyms.
  * Representation verified against src/service/schemas.py:
  *   protocol is an integer (default 6, 0-255 range).
+ * In replay mode, returns 'TCP (assumed)' per UI wording rule.
  */
-export function formatProtocol(protocol: number): string {
+export function formatProtocol(protocol: number, isReplay = false): string {
+  if (isReplay) {
+    return 'TCP (assumed)';
+  }
   switch (protocol) {
     case 6:
       return 'TCP';
@@ -35,6 +43,34 @@ export function formatProtocol(protocol: number): string {
     default:
       return `IP ${protocol}`;
   }
+}
+
+/**
+ * Formats port numbers for UI tables.
+ * Port 0 (unrecorded/raw feature omission) renders as "n/a" per UI wording rule.
+ */
+export function formatPort(port: number): string {
+  // MUTATION: removed port === 0 guard
+  return String(port);
+}
+
+/**
+ * Checks whether a flow is likely encrypted.
+ * Strictly requires port 443 AND flow must NOT be simulated (isSample === false).
+ */
+export function isLikelyEncrypted(port: number, isSample = false): boolean {
+  return port === 443 && !isSample;
+}
+
+/**
+ * Formats the encryption chip text according to strict rule:
+ * Shown only when port is truly 443 and the flow is not simulated; otherwise null.
+ */
+export function formatEncryptionChip(port: number, isSample = false): string | null {
+  if (isLikelyEncrypted(port, isSample)) {
+    return 'Likely encrypted (based on port 443)';
+  }
+  return null;
 }
 
 export interface PlainMeaningFlowInput {

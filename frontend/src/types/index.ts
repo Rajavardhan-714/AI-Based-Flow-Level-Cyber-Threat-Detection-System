@@ -177,3 +177,45 @@ export interface Alert {
   flows: FlowRecord[];
 }
 
+// ---------------------------------------------------------------------------
+// Telemetry Reducer & Context Types (Task 13-03-04)
+// ---------------------------------------------------------------------------
+
+export interface TelemetryState {
+  connection: ConnectionState;
+  disconnectedReason: DisconnectedReason | null;
+  health: EngineHealth | null;
+  clockOffsetMs: number;
+  thresholds: ThresholdConfig | null;
+  thresholdError: string | null;
+  flows: FlowRecord[]; // Capped at 500
+  alerts: Alert[];     // Capped at 100
+  evicted_alert_count: number;
+  p95LatencyMs: number | null;
+  recentLatencies: number[]; // Rolling buffer of up to 50 samples
+  lastFlowReceivedClientMs: number | null;
+  isDemoMode: boolean;
+  isReplaying: boolean;
+  heroStatus: HeroStatus;
+  heroHeadline: string;
+  heroSubline: string;
+}
+
+export type TelemetryAction =
+  | { type: 'SET_HEALTH'; payload: { health: EngineHealth; nowMs: number } }
+  | { type: 'SET_CONNECTION'; payload: { connection: ConnectionState; reason?: DisconnectedReason | null } }
+  | { type: 'SET_THRESHOLDS'; payload: { thresholds?: ThresholdConfig | null; error?: string | null; nowMs: number } }
+  | { type: 'INGEST_FLOW_BATCH'; payload: { flows: FlowRecord[]; nowMs: number; isWarmup?: boolean } }
+  | { type: 'SWEEP_ALERTS'; payload: { nowMs: number } }
+  | { type: 'TOGGLE_DEMO_MODE'; payload: { isDemoMode: boolean } }
+  | { type: 'SET_REPLAY_ACTIVE'; payload: { isReplaying: boolean } };
+
+export interface TelemetryContextValue {
+  state: TelemetryState;
+  ingestFlows: (flows: FlowRecord[], isWarmup?: boolean) => void;
+  retryConnection: () => void;
+  toggleDemoMode: (on: boolean) => void;
+  triggerDevReplay: () => Promise<void>;
+}
+
+
