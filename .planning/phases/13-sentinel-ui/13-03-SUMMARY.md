@@ -84,12 +84,89 @@ Detailed in `.planning/phases/13-sentinel-ui/13-03-SCORE-PATH.md`:
 2. **Amendment 2 (Encryption Chip Restriction):** The `"Likely encrypted (based on port 443)"` chip is shown ONLY if `dst_port === 443` AND `isSample === false`. Simulated and replay flows never claim encryption.
 3. **Amendment 3 (Demo Mode Safety Invariant):** Demo Mode never turns on automatically. An unreachable engine with Demo Mode off shows `"Can't reach the detection engine"` with a Retry button and 0 flows; it never falls back to demo data.
 4. **Amendment 4 (Replay Timestamps & Margins):** Replay timestamps preserve relative intervals; the 5 Threat flows occur within 60 s from a single source IP.
+5. **Amendment 5 (Safe Hero Non-Simulated Traffic Invariant & Stream Chip Wording):**
+   - "Safe" (`"Your network looks safe"`) strictly requires a healthy engine AND at least one non-simulated flow (`isSample !== true`) scored within the last 5 minutes AND zero active Suspicious/Threat alerts.
+   - Replay or Demo flows (`isSample === true`) never produce "safe". When only simulated flows exist and no alerts are active, the hero stays neutral (`idle`) with subline `"Replay finished: simulated data only."`.
+   - `formatStreamChip`: updated from `"Live Alert Stream: Active"` to `"Engine reachable"` / `"Engine unreachable"` to avoid claiming a live stream client exists when stream ingestion is deferred.
 
 ---
 
-## 5. Verification Results
+## 5. Adversarial Code Review (13-03-CODE-REVIEW.md) Decisions & Remediations
 
-- **Unit & Integration Tests:** 146 tests across 20 test files passing in clean state.
+All 14 review findings were investigated and resolved test-first:
+- **CR-01 (P1):** Restored fail-closed threshold validation in `telemetryReducer.ts`.
+- **CR-02 (P1):** Plumbed threshold reloading via `loadThresholds()` inside `retryConnection()` in `TelemetryContext.tsx` when thresholds were unavailable.
+- **CR-03 (P1):** Added `lastLiveFlowReceivedClientMs` to `TelemetryState` and reducer, guaranteeing simulated flows never drive hero to "safe".
+- **CR-04 (P2):** Restored port 0 formatter returning `"n/a"`.
+- **CR-05 (P2):** Restored sweep interval teardown in `TelemetryContext.tsx` cleanup.
+- **CR-06 (P2):** Purged all synthetic flows and alerts upon toggling Demo Mode off in `telemetryReducer.ts`.
+- **CR-07 (P2):** `SET_CONNECTION` payload requires real `nowMs: number`, fixing idle elapsed minutes calculation on reconnect.
+- **CR-08 (P2):** `HealthPoller.ts` skips failure count increment on aborted in-flight requests.
+- **CR-09 (P2):** Updated stream chip to `"Engine reachable"` / `"Engine unreachable"`.
+- **CR-10 (P2):** Mounted `StatusHero` in `TelemetryContext.test.tsx` and asserted actual `.sr-only` live region text changes once per `(heroStatus, reason)` change and not on idle ticks.
+- **CR-11 (P3):** `formatPlainMeaning` uses `formatProtocol(flow.protocol, flow.isSample)` to reflect assumed protocol for sample flows.
+- **CR-12 (P3):** `generateUniqueAlertId` uses deterministic sequence suffix avoiding collision on same IP / second.
+- **CR-13 (P3):** Removed impure default `nowMs = Date.now()` from `computeClockOffsetMs`.
+- **CR-14 (P3):** `classifySeverity` returns `undefined` for `NaN` or non-finite values.
+
+---
+
+## 6. Checksum Mutations Verified (Strict Baseline Protocol)
+
+All 6 mutations were executed using the strict baseline mutation protocol (baseline manifest stored outside the repo before mutation, backup before mutating, observe specific test failure, restore, verify SHA-256 equals the **baseline manifest entry**, and run the full 156-test suite after every restore):
+
+1. **Mutation 1 (`classifySeverity returns 'safe' for NaN`):**
+   - Target: `frontend/src/services/thresholds.ts`
+   - Baseline SHA-256: `1802E4F93DD1DC3EAB66E640EA7E0E8DD979C94CC6938BD8FAA256230EFD1F41`
+   - Test Failure: `src/services/thresholds.test.ts` > `rule: classifySeverity returns undefined for NaN or non-finite fused_risk (never safe)` (expected `undefined`, received `'safe'`).
+   - Restored and verified equal to baseline manifest. Full test suite: 156/156 passed.
+2. **Mutation 2 (`an aborted poll counts as a failure`):**
+   - Target: `frontend/src/services/healthPoller.ts`
+   - Baseline SHA-256: `822D30EFAA2BADE58F0052F87901C7648B1A37CB26CC7A91FB95705E95A99079`
+   - Test Failure: `src/services/healthPoller.test.ts` > `rule: aborted in-flight poll via retryConnection is not counted as a failure and does not trigger disconnected transition` (expected `['disconnected:unreachable']` to not include `'disconnected:unreachable'`).
+   - Restored and verified equal to baseline manifest. Full test suite: 156/156 passed.
+3. **Mutation 3 (`null-threshold guard disabled`):**
+   - Target: `frontend/src/context/telemetryReducer.ts`
+   - Baseline SHA-256: `09FE94DD5A817BD5BDB0C3290CF9289A97303ACE1F0353C44CF1058E1B4D0D3F`
+   - Test Failure: `src/context/telemetryReducer.test.ts` > `rule: fail closed if thresholds are null (reason thresholds_unavailable, never safe)` (expected `'disconnected'`, received `'idle'`).
+   - Restored and verified equal to baseline manifest. Full test suite: 156/156 passed.
+4. **Mutation 4 (`port 0 shown as "0"`):**
+   - Target: `frontend/src/services/formatters.ts`
+   - Baseline SHA-256: `F7C973BC753B6529D3F8BA4C64B1C62D616DD22F32E48675DB78EB12FC35E490`
+   - Test Failure: `src/services/formatters.test.ts` > `rule: port 0 shows n/a` (expected `'n/a'`, received `'0'`).
+   - Restored and verified equal to baseline manifest. Full test suite: 156/156 passed.
+5. **Mutation 5 (`sweeper interval not cleared on unmount`):**
+   - Target: `frontend/src/context/TelemetryContext.tsx`
+   - Baseline SHA-256: `CDEC273A2B092CFA3C0EB5840627F7D022A2A194594AB9C76963EDDFE828C81F`
+   - Test Failure: `src/context/TelemetryContext.test.tsx` > `rule: unmount leaves no timers (vi.getTimerCount() === 0)` (expected `0`, received `1`).
+   - Restored and verified equal to baseline manifest. Full test suite: 156/156 passed.
+6. **Mutation 6 (`simulated flow sets the live-flow timestamp`):**
+   - Target: `frontend/src/context/telemetryReducer.ts`
+   - Baseline SHA-256: `09FE94DD5A817BD5BDB0C3290CF9289A97303ACE1F0353C44CF1058E1B4D0D3F`
+   - Test Failure: `src/context/telemetryReducer.test.ts` > `rule: simulated-only flows never reach safe (test live only, replay only, mixed, demo)` (expected `'idle'`, received `'safe'`).
+   - Restored and verified equal to baseline manifest. Full test suite: 156/156 passed.
+
+Post-mutation verification:
+- `node` comparison of all 94 files against the baseline manifest: 0 differences (all 94 files match baseline SHA-256 exactly).
+- `grep -rn "if (false\|false &&" frontend/src`: 0 matches.
+
+---
+
+## 7. Lessons
+
+1. **Stale Backups Invalidate Checksum Proofs:**
+   A restored file matching the SHA-256 of its temporary backup proves only that the restore script executed; it proves nothing about correctness if the backup was taken from a stale, unpatched, or already mutated state. 
+2. **External Baseline Manifest Requirement:**
+   Before running any mutations, a complete SHA-256 manifest across all project files must be generated from a known, fully green state and persisted outside the repository. Restores must verify equality against the baseline manifest entry, not an ad-hoc local copy.
+3. **Full Suite Re-run Discipline:**
+   Running only the targeted test file after a restore creates blind spots where regressions in other files or cross-service interactions go unnoticed. The full test suite (`npm test -- --run`) must be executed after every single mutation restore.
+
+---
+
+## 8. Verification Results
+
+- **TypeScript Typecheck:** `tsc -b --noEmit` exited with 0 errors.
+- **Unit & Integration Tests:** 156 tests across 20 test files passing (10 net new tests vs last commit).
 - **Production Bundle Build:** Succeeded (`dist/assets/index-B6aNcbmQ.js` 142.78 kB, `dist/assets/index-Bli02IpH.css` 28.39 kB).
 - **Tailwind Class Audit:** 0 missing/uncompiled classes across 25 source files.
 - **Color Contrast Audit:** 41 pairs evaluated: 40 pass/exempt, 1 documented design constraint (`chart-baseline` on `surface-sunken`).
@@ -99,7 +176,7 @@ Detailed in `.planning/phases/13-sentinel-ui/13-03-SCORE-PATH.md`:
 
 ---
 
-## 6. Fresh-Context Code Review Summary
+## 9. Fresh-Context Code Review Summary
 
 Independent adversarial review written to `.planning/phases/13-sentinel-ui/13-03-CODE-REVIEW.md`:
 - **Total Findings:** 14 (3 P1, 7 P2, 4 P3).

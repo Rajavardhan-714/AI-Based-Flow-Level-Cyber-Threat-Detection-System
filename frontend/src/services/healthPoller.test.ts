@@ -151,6 +151,91 @@ describe('HealthPoller Service', () => {
     poller.destroy();
   });
 
+  it('rule: aborted in-flight poll via retryConnection is not counted as a failure', async () => {
+    let callCount = 0;
+    const stateTransitions: string[] = [];
+    const fetchHealthFn = vi.fn().mockImplementation((signal?: AbortSignal) => {
+      callCount++;
+      if (callCount === 1) {
+        return Promise.resolve(healthyEngine);
+      }
+      if (callCount === 2 || callCount === 3) {
+        // 2 failures while connected
+        return Promise.reject(new Error('Intermittent error'));
+      }
+      if (callCount === 4) {
+        // Hang poll 4 until aborted by retry
+        return new Promise((_, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('Aborted by retry')));
+        });
+      }
+      // Retry poll (call 5) resolves
+      return Promise.resolve(healthyEngine);
+    });
+
+    const poller = new HealthPoller({
+      pollIntervalMs: 5000,
+      fetchHealthFn,
+      onStateChange: (s) => stateTransitions.push(`${s.connection}:${s.disconnectedReason}`),
+    });
+
+    poller.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(poller.getState().connection).toBe('connected');
+
+    // Poll 2 fails (failure 1)
+    await vi.advanceTimersByTimeAsync(5000);
+    // Poll 3 fails (failure 2)
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(poller.getState().connection).toBe('connected');
+
+    // Poll 4 starts at 15000ms and hangs
+    await vi.advanceTimersByTimeAsync(5000);
+
+    // Call retryConnection while poll 4 is hanging
+    const retryPromise = poller.retryConnection();
+    await retryPromise;
+
+    // During the abort of poll 4, it must NOT have transitioned to disconnected:unreachable
+    expect(stateTransitions).not.toContain('disconnected:unreachable');
+    expect(poller.getState().connection).toBe('connected');
+
+    poller.destroy();
+  });
+
+  it('rule: aborted in-flight poll via retryConnection is not counted as a failure and does not trigger disconnected transition', async () => {
+    let callCount = 0;
+    const stateTransitions: string[] = [];
+    const fetchHealthFn = vi.fn().mockImplementation((signal?: AbortSignal) => {
+      callCount++;
+      if (callCount === 1) {
+        // Initial poll hangs until aborted by retry
+        return new Promise((_, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('Aborted by retry')));
+        });
+      }
+      return new Promise(() => {}); // retry hangs for now
+    });
+
+    const poller = new HealthPoller({
+      fetchHealthFn,
+      onStateChange: (s) => stateTransitions.push(`${s.connection}:${s.disconnectedReason}`),
+    });
+
+    poller.start();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(poller.getState().connection).toBe('loading');
+
+    // Call retry while initial poll is hanging
+    void poller.retryConnection();
+    await vi.advanceTimersByTimeAsync(0);
+
+    // An aborted poll must NOT count as failure or transition to disconnected:unreachable
+    expect(stateTransitions).not.toContain('disconnected:unreachable');
+
+    poller.destroy();
+  });
+
   it('rule: retry reloads thresholds when they failed', async () => {
     const loadThresholdsFn = vi.fn().mockResolvedValue({ decision_threshold: 0.45 });
     const fetchHealthFn = vi.fn().mockResolvedValue(healthyEngine);

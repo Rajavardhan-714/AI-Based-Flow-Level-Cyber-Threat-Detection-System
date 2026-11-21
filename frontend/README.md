@@ -45,3 +45,19 @@ python scripts/extract_sample_flows.py
 > excluded from the production build. Run `npm run check:assets` after
 > `npm run build` to confirm no fixture data is bundled.
 
+## Mutation checks
+
+To guarantee that tests catch real regressions and fail closed, mutation checks are executed against key safety invariants.
+
+### Strict Baseline Protocol
+
+A restored file equal to its ad-hoc backup proves nothing if the backup was taken from a stale or already mutated state. Therefore, mutation checks must follow this protocol:
+
+1. **Establish a Trusted Baseline:** Run the full test suite, typecheck, and build. Only when everything is 100% green, compute SHA-256 hashes of all project files into a baseline manifest stored outside the repository.
+2. **Pre-Mutation Copy:** Take a temporary backup of the target file immediately before mutating.
+3. **Mutate:** Introduce the specific regression (e.g., bypass a guard, drop an error check).
+4. **Demonstrate Test Failure:** Run the targeted test to prove it goes red and catches the regression.
+5. **Restore & Baseline Verification:** Restore the file from backup and verify that its SHA-256 matches the **trusted baseline manifest entry** (not just the ad-hoc backup).
+6. **Full Suite Re-run:** Run the **entire** test suite (`npm test -- --run`) after every restore, not just the single test file, to confirm zero unintended side effects or cross-suite regressions.
+7. **Post-Audit Comparison:** Compare all project files against the baseline manifest at the end of the run to verify that no files drifted.
+

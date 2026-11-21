@@ -159,6 +159,12 @@ describe('Threshold Loader Service', () => {
       expect(classifySeverity(0.1, false, null)).toBeUndefined();
     });
 
+    it('rule: classifySeverity returns undefined for NaN or non-finite fused_risk (never safe)', () => {
+      expect(classifySeverity(NaN, false, thresholds)).toBeUndefined();
+      expect(classifySeverity(Infinity, false, thresholds)).toBeUndefined();
+      expect(classifySeverity(-Infinity, false, thresholds)).toBeUndefined();
+    });
+
     it('rule: classifySeverity applies boundaries correctly', () => {
       // Just below suspicious lower bound
       expect(classifySeverity(0.349, false, thresholds)).toBe('safe');

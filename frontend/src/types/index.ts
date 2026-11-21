@@ -194,6 +194,7 @@ export interface TelemetryState {
   p95LatencyMs: number | null;
   recentLatencies: number[]; // Rolling buffer of up to 50 samples
   lastFlowReceivedClientMs: number | null;
+  lastLiveFlowReceivedClientMs: number | null;
   isDemoMode: boolean;
   isReplaying: boolean;
   heroStatus: HeroStatus;
@@ -203,11 +204,11 @@ export interface TelemetryState {
 
 export type TelemetryAction =
   | { type: 'SET_HEALTH'; payload: { health: EngineHealth; nowMs: number } }
-  | { type: 'SET_CONNECTION'; payload: { connection: ConnectionState; reason?: DisconnectedReason | null } }
+  | { type: 'SET_CONNECTION'; payload: { connection: ConnectionState; reason?: DisconnectedReason | null; nowMs: number } }
   | { type: 'SET_THRESHOLDS'; payload: { thresholds?: ThresholdConfig | null; error?: string | null; nowMs: number } }
   | { type: 'INGEST_FLOW_BATCH'; payload: { flows: FlowRecord[]; nowMs: number; isWarmup?: boolean } }
   | { type: 'SWEEP_ALERTS'; payload: { nowMs: number } }
-  | { type: 'TOGGLE_DEMO_MODE'; payload: { isDemoMode: boolean } }
+  | { type: 'TOGGLE_DEMO_MODE'; payload: { isDemoMode: boolean; nowMs?: number } }
   | { type: 'SET_REPLAY_ACTIVE'; payload: { isReplaying: boolean } };
 
 export interface TelemetryContextValue {

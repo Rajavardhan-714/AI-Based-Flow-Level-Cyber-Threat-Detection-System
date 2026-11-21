@@ -117,7 +117,7 @@ export class HealthPoller {
 
       this.notify();
     } catch (err) {
-      if (this.isDestroyed) return;
+      if (this.isDestroyed || controller.signal.aborted) return;
 
       this.consecutiveFailures += 1;
 

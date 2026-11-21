@@ -50,7 +50,7 @@ export function formatProtocol(protocol: number, isReplay = false): string {
  * Port 0 (unrecorded/raw feature omission) renders as "n/a" per UI wording rule.
  */
 export function formatPort(port: number): string {
-  // MUTATION: removed port === 0 guard
+  if (port === 0) return 'n/a';
   return String(port);
 }
 
@@ -92,7 +92,7 @@ export function formatPlainMeaning(flow: PlainMeaningFlowInput): string {
   if (flow.isSample && flow.sampleMeaning) {
     return flow.sampleMeaning;
   }
-  const proto = formatProtocol(flow.protocol);
+  const proto = formatProtocol(flow.protocol, flow.isSample);
   if (flow.protocol === 1 || flow.dst_port === 0) {
     return `${proto} flow`;
   }
@@ -197,9 +197,9 @@ export function formatStreamChip(
   connection: ConnectionState
 ): { label: string; active: boolean } {
   if (connection === 'connected' && health?.status === 'healthy') {
-    return { label: 'Live Alert Stream: Active', active: true };
+    return { label: 'Engine reachable', active: true };
   }
-  return { label: 'Live Alert Stream: Inactive', active: false };
+  return { label: 'Engine unreachable', active: false };
 }
 
 /**
@@ -210,8 +210,8 @@ export function formatStreamChip(
  */
 export function computeClockOffsetMs(
   serverTimestamp: string,
-  roundTripMs = 0,
-  nowMs = Date.now()
+  roundTripMs: number,
+  nowMs: number
 ): number {
   const serverMs = Date.parse(serverTimestamp);
   const rawOffset = nowMs - serverMs - roundTripMs / 2;

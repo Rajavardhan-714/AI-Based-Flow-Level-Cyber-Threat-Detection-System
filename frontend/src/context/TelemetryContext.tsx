@@ -127,6 +127,7 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             payload: {
               connection: pollerState.connection,
               reason: pollerState.disconnectedReason ?? undefined,
+              nowMs,
             },
           });
         }
@@ -145,7 +146,10 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       poller.destroy();
       pollerRef.current = null;
 
-      // MUTATION: clearInterval(sweepIntervalRef.current) omitted
+      if (sweepIntervalRef.current !== null) {
+        clearInterval(sweepIntervalRef.current);
+        sweepIntervalRef.current = null;
+      }
 
       if (batchTimerRef.current !== null) {
         clearTimeout(batchTimerRef.current);
@@ -162,10 +166,25 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (pollerRef.current) {
       void pollerRef.current.retryConnection();
     }
-  }, []);
+    if (state.thresholds === null || state.disconnectedReason === 'thresholds_unavailable') {
+      loadThresholds()
+        .then((thresholds) => {
+          dispatch({
+            type: 'SET_THRESHOLDS',
+            payload: { thresholds, error: null, nowMs: Date.now() },
+          });
+        })
+        .catch((err: Error) => {
+          dispatch({
+            type: 'SET_THRESHOLDS',
+            payload: { thresholds: null, error: err.message, nowMs: Date.now() },
+          });
+        });
+    }
+  }, [state.thresholds, state.disconnectedReason]);
 
   const toggleDemoMode = useCallback((on: boolean) => {
-    dispatch({ type: 'TOGGLE_DEMO_MODE', payload: { isDemoMode: on } });
+    dispatch({ type: 'TOGGLE_DEMO_MODE', payload: { isDemoMode: on, nowMs: Date.now() } });
   }, []);
 
   const triggerDevReplay = useCallback(async () => {

@@ -212,6 +212,24 @@ describe('Bounded Alert Correlation Engine', () => {
     expect(result.map((a) => a.src_ip).sort()).toEqual(['198.51.100.10', '198.51.100.20']);
   });
 
+  it('rule: alert IDs get deterministic sequence suffix so two alerts from one IP in the same second never collide', () => {
+    const f1 = makeFlow({ src_ip: '198.51.100.10', timestamp: 1000, fused_risk: 0.4 });
+    const batch1 = correlateFlows([], [f1], defaultThresholds, 0, 1_700_000_000_000);
+    expect(batch1).toHaveLength(1);
+    const id1 = batch1[0].alert_id;
+
+    // Mark ended
+    batch1[0].status = 'Ended';
+
+    // Ingest another flow for same IP at exact same second (timestamp 1000)
+    const f2 = makeFlow({ src_ip: '198.51.100.10', timestamp: 1000, fused_risk: 0.4 });
+    const batch2 = correlateFlows(batch1, [f2], defaultThresholds, 0, 1_700_000_000_000);
+    expect(batch2).toHaveLength(2);
+    const id2 = batch2[1].alert_id;
+
+    expect(id1).not.toBe(id2);
+  });
+
   it('rule: grouping destination_ips capped at 50 with a true destination_count', () => {
     // 60 flows with different destination IPs
     const flows = Array.from({ length: 60 }, (_, i) =>

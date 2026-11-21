@@ -42,6 +42,7 @@ export function createInitialTelemetryState(options?: {
     p95LatencyMs: null,
     recentLatencies: [],
     lastFlowReceivedClientMs: null,
+    lastLiveFlowReceivedClientMs: null,
     isDemoMode: isDemo,
     isReplaying: false,
     heroStatus: 'loading',
@@ -78,8 +79,8 @@ export function deriveHeroStatus(
     };
   }
 
-  // 2. Fail-Closed Threshold Invariant — MUTATED: guard removed, null thresholds no longer force disconnected
-  if (false && (state.thresholdError !== null || state.thresholds === null)) {
+  // 2. Fail-Closed Threshold Invariant: null thresholds or thresholdError forces disconnected
+  if (state.thresholdError !== null || state.thresholds === null) {
     heroStatus = 'disconnected';
     disconnectedReason = 'thresholds_unavailable';
     heroHeadline = THRESHOLDS_UNAVAILABLE_HEADLINE;
@@ -131,31 +132,29 @@ export function deriveHeroStatus(
         suspiciousAlerts.length > 1 ? 's' : ''
       } under observation.`;
     }
-    // 6. Inactivity / No traffic received
-    else if (state.lastFlowReceivedClientMs === null) {
-      heroStatus = 'idle';
-      heroHeadline = IDLE_HEADLINE;
-      heroSubline = 'The detection engine is running. No traffic has been sent to it yet.';
-    } else {
-      const elapsedMinutes = Math.floor((nowMs - state.lastFlowReceivedClientMs) / 60_000);
+    // 6. Inactivity / No traffic received / Simulated only
+    else if (state.lastLiveFlowReceivedClientMs !== null) {
+      const elapsedMinutes = Math.floor((nowMs - state.lastLiveFlowReceivedClientMs) / 60_000);
       if (elapsedMinutes >= 5) {
         heroStatus = 'idle';
         heroHeadline = IDLE_HEADLINE;
-        heroSubline = `The detection engine is running. No traffic seen in the last ${elapsedMinutes} minutes.`;
+        heroSubline = `The detection engine is running. No live traffic seen in the last ${elapsedMinutes} minutes.`;
+      } else if (state.health?.status === 'healthy' && state.health.model_readiness) {
+        heroStatus = 'safe';
+        heroHeadline = SAFE_HEADLINE;
+        heroSubline = 'Traffic is flowing normally with no threats detected.';
       } else {
-        // Safe condition strictly requires:
-        //   - Engine healthy (status === 'healthy' and model_readiness === true)
-        //   - Flows scored within the last 5 minutes
-        //   - Zero active threat or suspicious alerts
-        if (state.health?.status === 'healthy' && state.health.model_readiness) {
-          heroStatus = 'safe';
-          heroHeadline = SAFE_HEADLINE;
-          heroSubline = 'Traffic is flowing normally with no threats detected.';
-        } else {
-          heroStatus = 'idle';
-          heroHeadline = IDLE_HEADLINE;
-          heroSubline = 'The detection engine is running. No traffic has been sent to it yet.';
-        }
+        heroStatus = 'idle';
+        heroHeadline = IDLE_HEADLINE;
+        heroSubline = 'The detection engine is running. No live traffic has been sent to it yet.';
+      }
+    } else {
+      heroStatus = 'idle';
+      heroHeadline = IDLE_HEADLINE;
+      if (state.lastFlowReceivedClientMs !== null) {
+        heroSubline = 'Replay finished: simulated data only.';
+      } else {
+        heroSubline = 'The detection engine is running. No live traffic has been sent to it yet.';
       }
     }
   }
@@ -204,7 +203,7 @@ export function telemetryReducer(state: TelemetryState, action: TelemetryAction)
     }
 
     case 'SET_CONNECTION': {
-      const { connection, reason } = action.payload;
+      const { connection, reason, nowMs } = action.payload;
       const nextReason =
         reason !== undefined
           ? reason
@@ -218,8 +217,7 @@ export function telemetryReducer(state: TelemetryState, action: TelemetryAction)
         disconnectedReason: nextReason,
       };
 
-      // When manually set, derive using last known or 0
-      const derived = deriveHeroStatus(intermediate, state.lastFlowReceivedClientMs ?? 0);
+      const derived = deriveHeroStatus(intermediate, nowMs);
       return {
         ...intermediate,
         heroStatus: derived.heroStatus,
@@ -263,6 +261,11 @@ export function telemetryReducer(state: TelemetryState, action: TelemetryAction)
       const nextLastFlowMs =
         newFlows.length > 0 ? nowMs : state.lastFlowReceivedClientMs;
 
+      const hasLiveFlows = newFlows.some((f) => !f.isSample);
+      const nextLastLiveFlowMs = hasLiveFlows
+        ? nowMs
+        : state.lastLiveFlowReceivedClientMs;
+
       // Bound flows buffer at 500
       const cappedFlows = [...newFlows, ...state.flows].slice(0, 500);
 
@@ -296,6 +299,7 @@ export function telemetryReducer(state: TelemetryState, action: TelemetryAction)
         recentLatencies,
         p95LatencyMs,
         lastFlowReceivedClientMs: nextLastFlowMs,
+        lastLiveFlowReceivedClientMs: nextLastLiveFlowMs,
       };
 
       const derived = deriveHeroStatus(intermediate, nowMs);
@@ -328,9 +332,32 @@ export function telemetryReducer(state: TelemetryState, action: TelemetryAction)
     }
 
     case 'TOGGLE_DEMO_MODE': {
+      const isDemoMode = action.payload.isDemoMode;
+      if (!isDemoMode) {
+        // Clear all synthetic/sample flows and any alerts associated with them
+        const liveFlows = state.flows.filter((f) => !f.isSample);
+        const liveAlerts = state.alerts.filter((a) => !a.flows.some((f) => f.isSample));
+        const nowMs = action.payload.nowMs ?? state.lastLiveFlowReceivedClientMs ?? 0;
+        const intermediate = {
+          ...state,
+          isDemoMode: false,
+          flows: liveFlows,
+          alerts: liveAlerts,
+          evicted_alert_count: liveAlerts.length === 0 ? 0 : state.evicted_alert_count,
+          lastFlowReceivedClientMs: state.lastLiveFlowReceivedClientMs,
+        };
+        const derived = deriveHeroStatus(intermediate, nowMs);
+        return {
+          ...intermediate,
+          heroStatus: derived.heroStatus,
+          heroHeadline: derived.heroHeadline,
+          heroSubline: derived.heroSubline,
+          disconnectedReason: derived.disconnectedReason,
+        };
+      }
       return {
         ...state,
-        isDemoMode: action.payload.isDemoMode,
+        isDemoMode: true,
       };
     }
 

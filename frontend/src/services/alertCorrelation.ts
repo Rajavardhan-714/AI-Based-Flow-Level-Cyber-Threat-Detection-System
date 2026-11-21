@@ -14,6 +14,15 @@
 import type { Alert, FlowRecord, ThresholdConfig } from '../types';
 import { classifySeverity } from './thresholds';
 
+function generateUniqueAlertId(srcIp: string, ts: number, alerts: Alert[]): string {
+  const base = `alt-${srcIp.replace(/[^a-zA-Z0-9]/g, '_')}-${Math.floor(ts)}`;
+  let suffix = 1;
+  while (alerts.some((a) => a.alert_id === `${base}-${suffix}`)) {
+    suffix++;
+  }
+  return `${base}-${suffix}`;
+}
+
 /**
  * Correlates incoming flows into ongoing or new alerts.
  * Pure function: shallow-clones and sorts newFlows; does NOT mutate action payloads.
@@ -41,8 +50,6 @@ export function correlateFlows(
     flows: [...a.flows],
   }));
 
-  let idCounter = 0;
-
   for (const flow of sortedFlows) {
     const flowSeverity = classifySeverity(flow.fused_risk, flow.is_threat, thresholds);
     if (!flowSeverity || flowSeverity === 'safe') {
@@ -64,12 +71,9 @@ export function correlateFlows(
       const gapSeconds = flow.timestamp - existing.last_seen_server_ts;
       const durationSeconds = flow.timestamp - existing.first_seen_server_ts;
       if (gapSeconds >= 60 || durationSeconds >= 900) {
-        // Mark existing alert Ended, start a new Ongoing alert
+        // Mark existing alert Ended, start a new Ongoing alert with unique deterministic ID
         existing.status = 'Ended';
-        idCounter++;
-        const newAlertId = `alt-${flow.src_ip.replace(/[^a-zA-Z0-9]/g, '_')}-${Math.floor(
-          flow.timestamp
-        )}-${idCounter}`;
+        const newAlertId = generateUniqueAlertId(flow.src_ip, flow.timestamp, alerts);
         alerts.push({
           alert_id: newAlertId,
           src_ip: flow.src_ip,
@@ -109,11 +113,8 @@ export function correlateFlows(
         }
       }
     } else {
-      // Create new Ongoing alert
-      idCounter++;
-      const newAlertId = `alt-${flow.src_ip.replace(/[^a-zA-Z0-9]/g, '_')}-${Math.floor(
-        flow.timestamp
-      )}-${idCounter}`;
+      // Create new Ongoing alert with unique deterministic ID
+      const newAlertId = generateUniqueAlertId(flow.src_ip, flow.timestamp, alerts);
       alerts.push({
         alert_id: newAlertId,
         src_ip: flow.src_ip,

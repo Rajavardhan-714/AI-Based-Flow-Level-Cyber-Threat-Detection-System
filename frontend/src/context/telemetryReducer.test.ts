@@ -79,13 +79,42 @@ describe('Pure Telemetry Reducer & Hero Derivation (Task 13-03-04)', () => {
     const state = createConnectedBase();
     const disconnected = telemetryReducer(state, {
       type: 'SET_CONNECTION',
-      payload: { connection: 'disconnected', reason: 'unreachable' },
+      payload: { connection: 'disconnected', reason: 'unreachable', nowMs: 1_000_000 },
     });
 
     expect(disconnected.heroStatus).toBe('disconnected');
     expect(disconnected.disconnectedReason).toBe('unreachable');
     expect(disconnected.heroHeadline).toBe(DISCONNECTED_HEADLINE);
     expect(disconnected.heroSubline).toBe('Check that the service is running, then try again.');
+  });
+
+  it('rule: SET_CONNECTION uses real nowMs to calculate idle elapsed minutes after reconnect', () => {
+    const base = createConnectedBase();
+    const t0 = 1_000_000;
+    const withFlow = telemetryReducer(base, {
+      type: 'INGEST_FLOW_BATCH',
+      payload: {
+        flows: [createSampleFlow('f1', 0.1, false)],
+        nowMs: t0,
+      },
+    });
+
+    // Disconnect at t0 + 10s
+    const disconnected = telemetryReducer(withFlow, {
+      type: 'SET_CONNECTION',
+      payload: { connection: 'disconnected', reason: 'unreachable', nowMs: t0 + 10_000 },
+    });
+    expect(disconnected.heroStatus).toBe('disconnected');
+
+    // 20 minutes later (t0 + 20*60_000), reconnect via SET_CONNECTION
+    const reconnected = telemetryReducer(disconnected, {
+      type: 'SET_CONNECTION',
+      payload: { connection: 'connected', nowMs: t0 + 20 * 60_000 },
+    });
+
+    // Must be idle ("No live traffic seen in the last 20 minutes"), NEVER safe
+    expect(reconnected.heroStatus).toBe('idle');
+    expect(reconnected.heroSubline).toContain('No live traffic seen in the last 20 minutes');
   });
 
   it('rule: disconnected with reason degraded when model_readiness is false or status is degraded', () => {
@@ -173,7 +202,7 @@ describe('Pure Telemetry Reducer & Hero Derivation (Task 13-03-04)', () => {
     expect(staleFlowsState.heroStatus).not.toBe('safe');
     expect(staleFlowsState.heroStatus).toBe('idle');
     expect(staleFlowsState.heroHeadline).toBe(IDLE_HEADLINE);
-    expect(staleFlowsState.heroSubline).toContain('No traffic seen in the last 6 minutes');
+    expect(staleFlowsState.heroSubline).toContain('No live traffic seen in the last 6 minutes');
 
     // Condition 3 missing alone: Active alert exists (threat flow ingested)
     const alertState = telemetryReducer(base, {
@@ -188,6 +217,89 @@ describe('Pure Telemetry Reducer & Hero Derivation (Task 13-03-04)', () => {
     expect(alertState.heroHeadline).toBe('Active threats detected');
   });
 
+  it('rule: simulated-only flows never reach safe (test live only, replay only, mixed, demo)', () => {
+    const base = createConnectedBase();
+
+    // 1. Live only: reaches safe
+    const liveFlow: FlowRecord = {
+      ...createSampleFlow('live-1', 0.1),
+      isSample: false,
+    };
+    const stateLive = telemetryReducer(base, {
+      type: 'INGEST_FLOW_BATCH',
+      payload: { flows: [liveFlow], nowMs: 1_000_000 },
+    });
+    expect(stateLive.heroStatus).toBe('safe');
+    expect(stateLive.heroHeadline).toBe(SAFE_HEADLINE);
+
+    // 2. Replay only (isSample = true): never reaches safe, stays idle with replay finished copy
+    const replayFlow: FlowRecord = {
+      ...createSampleFlow('replay-1', 0.1),
+      isSample: true,
+    };
+    const stateReplay = telemetryReducer(base, {
+      type: 'INGEST_FLOW_BATCH',
+      payload: { flows: [replayFlow], nowMs: 1_000_000 },
+    });
+    expect(stateReplay.heroStatus).toBe('idle');
+    expect(stateReplay.heroHeadline).toBe(IDLE_HEADLINE);
+    expect(stateReplay.heroSubline).toBe('Replay finished: simulated data only.');
+
+    // 3. Demo mode with sample flow: never reaches safe
+    const demoBase = telemetryReducer(base, {
+      type: 'TOGGLE_DEMO_MODE',
+      payload: { isDemoMode: true },
+    });
+    const stateDemo = telemetryReducer(demoBase, {
+      type: 'INGEST_FLOW_BATCH',
+      payload: { flows: [replayFlow], nowMs: 1_000_000 },
+    });
+    expect(stateDemo.heroStatus).toBe('idle');
+    expect(stateDemo.heroSubline).toBe('Replay finished: simulated data only.');
+
+    // 4. Mixed (simulated flow + live flow): reaches safe because live flow exists within 5m
+    const stateMixed = telemetryReducer(stateReplay, {
+      type: 'INGEST_FLOW_BATCH',
+      payload: { flows: [liveFlow], nowMs: 1_000_000 },
+    });
+    expect(stateMixed.heroStatus).toBe('safe');
+    expect(stateMixed.heroHeadline).toBe(SAFE_HEADLINE);
+  });
+
+  it('rule: turning Demo Mode off clears demo flows and alerts, leaving no synthetic data', () => {
+    let state = createConnectedBase();
+    // Ingest sample flow (threat) in Demo Mode
+    state = telemetryReducer(state, {
+      type: 'TOGGLE_DEMO_MODE',
+      payload: { isDemoMode: true },
+    });
+    const demoFlow: FlowRecord = {
+      ...createSampleFlow('demo-flow-1', 0.95, true),
+      isSample: true,
+    };
+    state = telemetryReducer(state, {
+      type: 'INGEST_FLOW_BATCH',
+      payload: { flows: [demoFlow], nowMs: 1_000_000 },
+    });
+
+    expect(state.flows).toHaveLength(1);
+    expect(state.alerts).toHaveLength(1);
+    expect(state.heroStatus).toBe('threat');
+
+    // Turn Demo Mode OFF
+    state = telemetryReducer(state, {
+      type: 'TOGGLE_DEMO_MODE',
+      payload: { isDemoMode: false, nowMs: 1_000_001 },
+    });
+
+    expect(state.isDemoMode).toBe(false);
+    expect(state.flows).toEqual([]);
+    expect(state.alerts).toEqual([]);
+    expect(state.lastFlowReceivedClientMs).toBeNull();
+    expect(state.heroStatus).toBe('idle');
+    expect(state.heroSubline).toBe('The detection engine is running. No live traffic has been sent to it yet.');
+  });
+
   // ---------------------------------------------------------------------------
   // Idle Copy Invariants
   // ---------------------------------------------------------------------------
@@ -196,7 +308,7 @@ describe('Pure Telemetry Reducer & Hero Derivation (Task 13-03-04)', () => {
     // 0 flows ever -> "yet"
     expect(base.heroStatus).toBe('idle');
     expect(base.heroHeadline).toBe(IDLE_HEADLINE);
-    expect(base.heroSubline).toBe('The detection engine is running. No traffic has been sent to it yet.');
+    expect(base.heroSubline).toBe('The detection engine is running. No live traffic has been sent to it yet.');
 
     // Ingest flow at t = 100,000
     const withFlow = telemetryReducer(base, {
@@ -215,7 +327,7 @@ describe('Pure Telemetry Reducer & Hero Derivation (Task 13-03-04)', () => {
     });
     expect(quietState.heroStatus).toBe('idle');
     expect(quietState.heroHeadline).toBe(IDLE_HEADLINE);
-    expect(quietState.heroSubline).toBe('The detection engine is running. No traffic seen in the last 7 minutes.');
+    expect(quietState.heroSubline).toBe('The detection engine is running. No live traffic seen in the last 7 minutes.');
   });
 
   // ---------------------------------------------------------------------------

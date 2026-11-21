@@ -77,7 +77,7 @@ export const Gauge: React.FC<GaugeProps> = ({
 
         {/* Centered numeric readout & unit */}
         <div className="absolute inset-0 flex flex-col items-center justify-end pb-1 pointer-events-none">
-          <span className="font-display font-extrabold text-headline-md text-ink leading-none">
+          <span className="font-display font-semibold text-headline-md text-ink leading-none">
             {displayValue}
           </span>
           <span className="font-sans text-label-sm text-ink-muted leading-tight">

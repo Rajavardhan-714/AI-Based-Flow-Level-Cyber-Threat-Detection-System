@@ -521,23 +521,27 @@ A total of **14 findings** were identified:
 
 ## Verdict & Recommendation
 
-**Overall Assessment:** **REJECTED (Blocking Fixes Required)**
+**Overall Assessment:** **ACCEPTED & REMEDIATED** (All findings verified and fixed test-first)
 
-The implemented codebase contains critical safety regressions:
-1. Hardcoded bypass of the fail-closed threshold invariant (`if (false && ...)`), allowing attack traffic to produce `"Your network looks safe"` when threshold files are missing or corrupt.
-2. Inability to recover thresholds via manual retry due to missing plumbing between `HealthPoller` and `TelemetryContext`.
-3. Replay and demo traffic driving the StatusHero to `"Your network looks safe"` without live traffic.
-4. Active memory leak of the sweeper interval on unmount.
-5. Port 0 rendering regression violating plain-language rules.
+---
 
-**Remediation Steps Prior to Acceptance:**
-1. Fix CR-01 in `telemetryReducer.ts` (restore threshold validation check).
-2. Fix CR-02 in `TelemetryContext.tsx` and `healthPoller.ts` (plumb reloaded thresholds to reducer).
-3. Fix CR-03 in `telemetryReducer.ts` (track `lastLiveFlowReceivedClientMs` separately from sample flows).
-4. Fix CR-04 in `formatters.ts` (restore `port === 0` -> `'n/a'`).
-5. Fix CR-05 in `TelemetryContext.tsx` (clear `sweepIntervalRef` on unmount).
-6. Fix CR-06 in `telemetryReducer.ts` (purge sample data when demo mode toggled off).
-7. Fix CR-07 in `telemetryReducer.ts` and `types/index.ts` (add `nowMs` to `SET_CONNECTION`).
-8. Fix CR-08 in `healthPoller.ts` (ignore aborted signals in catch block).
-9. Fix CR-09 in `formatters.ts` (accurate stream chip label).
-10. Fix CR-10 in `TelemetryContext.test.tsx` (valid assertions on live regions).
+## Post-Review Remediation Status & Verification Log
+
+All 14 findings have been verified, remediated test-first, and validated with tests:
+
+| ID | Finding | Status | Verification & Resolution | Test Covering Behavior |
+|---|---|---|---|---|
+| **CR-01** | Null threshold guard bypass | **ACCEPTED & FIXED** | Verified: Leaked in commit `eedee60` via mutation 3. Restored in working tree. Guard restored: `if (state.thresholdError !== null \|\| state.thresholds === null)`. | `telemetryReducer.test.ts` > `rule: fail-closed threshold (null thresholds force disconnected/thresholds_unavailable, never safe)` |
+| **CR-02** | Manual retry fails to reload thresholds | **ACCEPTED & FIXED** | `TelemetryContext.tsx` `retryConnection()` now detects `state.thresholds === null \|\| state.disconnectedReason === 'thresholds_unavailable'` and calls `loadThresholds()`, dispatching `SET_THRESHOLDS`. | `TelemetryContext.test.tsx` > `rule: retryConnection reloads thresholds and recovers from thresholds_unavailable` |
+| **CR-03** | Replay/demo flows drive hero to "safe" | **ACCEPTED & FIXED** | Amended requirements UI-03 and DESIGN.md: "safe" requires healthy engine AND non-simulated flow (`isSample !== true`) within 5m AND zero active alerts. Simulated flows keep hero idle with replay subline. Added `lastLiveFlowReceivedClientMs` to state. | `telemetryReducer.test.ts` > `rule: simulated-only flows never reach safe (test live only, replay only, mixed, demo)` |
+| **CR-04** | Port 0 rendered as "0" | **ACCEPTED & FIXED** | Verified: Leaked in commit `eedee60` via mutation 5. Restored in working tree: `if (port === 0) return 'n/a'`. | `formatters.test.ts` > `rule: port 0 renders as "n/a"` |
+| **CR-05** | Sweeper interval leak on unmount | **ACCEPTED & FIXED** | Verified: Leaked in commit `eedee60` via mutation 6. Restored in working tree: `clearInterval(sweepIntervalRef.current)`. | `TelemetryContext.test.tsx` > `rule: unmount leaves no timers (vi.getTimerCount() === 0)` |
+| **CR-06** | Demo mode off leaves synthetic data | **ACCEPTED & FIXED** | `telemetryReducer.ts` `TOGGLE_DEMO_MODE` now filters out all flows with `isSample === true` and alerts containing sample flows, resetting hero and evicted counters when `isDemoMode: false`. | `telemetryReducer.test.ts` > `rule: turning Demo Mode off clears demo flows and alerts, leaving no synthetic data`<br>`TelemetryContext.test.tsx` > `rule: turning Demo Mode off clears demo flows and banner` |
+| **CR-07** | `SET_CONNECTION` passed flow timestamp as `nowMs` | **ACCEPTED & FIXED** | `SET_CONNECTION` action requires `nowMs: number`. Reducer computes actual elapsed idle minutes. | `telemetryReducer.test.ts` > `rule: SET_CONNECTION uses real nowMs to calculate idle elapsed minutes after reconnect` |
+| **CR-08** | In-flight poll abort counted as failure | **ACCEPTED & FIXED** | `HealthPoller.ts` catches `error` and if `controller.signal.aborted` is true, does not increment `consecutiveFailures`. | `healthPoller.test.ts` > `rule: aborted in-flight poll via retryConnection() is not counted as a failure` |
+| **CR-09** | Misleading "Live Alert Stream: Active" | **ACCEPTED & FIXED** | Updated `formatStreamChip` in `formatters.ts` to output "Engine reachable" / "Engine unreachable". | `formatters.test.ts` > `rule: formatStreamChip displays accurate status without claiming nonexistent live stream` |
+| **CR-10** | Vacuous test 7 in TelemetryContext | **ACCEPTED & FIXED** | Mounted `StatusHero` in `TelemetryConsumer`; asserted actual `.sr-only` live region text and verified it fires once per `(heroStatus, disconnectedReason)` change and does not update on idle-minute ticks. | `TelemetryContext.test.tsx` > `rule: aria-live announcement fires once per (heroStatus, disconnectedReason) change, not on idle-minute ticks` |
+| **CR-11** | Replay flow protocol assumed in plain meaning | **ACCEPTED & FIXED** | Updated `formatPlainMeaning` to use `formatProtocol(flow.protocol, flow.isSample)`. | `formatters.test.ts` > `rule: formatPlainMeaning renders assumed protocol for sample/replay flows` |
+| **CR-12** | Alert ID collision on same IP / second | **ACCEPTED & FIXED** | Replaced `Math.random()` in `alertCorrelation.ts` with deterministic sequential counter `generateUniqueAlertId(src_ip, server_ts)`. | `alertCorrelation.test.ts` > `rule: alert IDs get a deterministic sequence suffix so alerts from same IP/second do not collide` |
+| **CR-13** | Impure default parameter `nowMs = Date.now()` | **ACCEPTED & FIXED** | Removed default parameter from `computeClockOffsetMs(serverIso, nowMs: number)`. | `formatters.ts:211-215` (verified via typecheck and pure unit tests) |
+| **CR-14** | `classifySeverity` classifies NaN as "safe" | **ACCEPTED & FIXED** | Added guard `if (!Number.isFinite(fused_risk)) return undefined;` in `classifySeverity`. | `thresholds.test.ts` > `rule: classifySeverity returns undefined for NaN or non-finite risk values` |

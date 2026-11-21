@@ -80,6 +80,7 @@ vi.mock('../services/api', () => ({
 }));
 
 import { TelemetryProvider, useTelemetry } from './TelemetryContext';
+import { StatusHero } from '../components/StatusHero';
 import { loadThresholds } from '../services/thresholds';
 // @ts-expect-error — accessing module-level mock state
 import { _instances as pollerInstances } from '../services/healthPoller';
@@ -129,14 +130,22 @@ function TelemetryConsumer() {
   const { state, toggleDemoMode, retryConnection, ingestFlows } = useTelemetry();
   return (
     <div>
+      <StatusHero
+        status={state.heroStatus}
+        headline={state.heroHeadline}
+        subline={state.heroSubline}
+        disconnectedReason={state.disconnectedReason}
+      />
       <span data-testid="hero-status">{state.heroStatus}</span>
       <span data-testid="connection">{state.connection}</span>
       <span data-testid="disconnected-reason">{state.disconnectedReason ?? 'none'}</span>
       <span data-testid="flow-count">{state.flows.length}</span>
       <span data-testid="is-demo">{String(state.isDemoMode)}</span>
       <button data-testid="toggle-demo" onClick={() => toggleDemoMode(true)} />
+      <button data-testid="toggle-demo-off" onClick={() => toggleDemoMode(false)} />
       <button data-testid="retry" onClick={() => retryConnection()} />
       <button data-testid="ingest" onClick={() => ingestFlows([makeFlow()], false)} />
+      <button data-testid="ingest-sample" onClick={() => ingestFlows([makeFlow({ isSample: true })], false)} />
     </div>
   );
 }
@@ -323,33 +332,56 @@ describe('TelemetryContext Integration (Task 13-03-04)', () => {
   // 7. aria-live fires once per (heroStatus, disconnectedReason) change
   // -------------------------------------------------------------------------
   it('rule: aria-live announcement fires once per (heroStatus, disconnectedReason) change, not on idle-minute ticks', async () => {
-    renderProvider();
+    const { container } = renderProvider();
     const poller = getLatestPoller();
 
-    // Connect + thresholds
+    // 1. Initial mounted state is loading
+    const liveRegion = container.querySelector('.sr-only');
+    expect(liveRegion).toBeTruthy();
+    expect(liveRegion?.getAttribute('aria-live')).toBe('polite');
+    expect(liveRegion?.textContent).toContain('Connecting to detection engine...');
+
+    // 2. Connect + thresholds -> hero becomes idle
     await act(async () => {
       poller.onStateChange?.({ connection: 'connected', disconnectedReason: null, health: healthyEngine, clockOffsetMs: 0 });
       await vi.advanceTimersByTimeAsync(0);
     });
+    expect(screen.getByTestId('hero-status').textContent).toBe('idle');
+    expect(liveRegion?.textContent).toContain('Ready and waiting for traffic');
 
-    // Ingest a flow
+    // 3. Ingest a live flow -> hero becomes safe
     await act(async () => {
       screen.getByTestId('ingest').click();
       await vi.advanceTimersByTimeAsync(100);
     });
+    expect(screen.getByTestId('hero-status').textContent).toBe('safe');
+    expect(liveRegion?.textContent).toContain('Your network looks safe');
 
-    // Go disconnected — should trigger one aria-live update
+    // 4. Advance 6 minutes -> hero becomes idle (pair changes from safe:: to idle:: at 5 min sweep)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6 * 60 * 1000);
+    });
+    expect(screen.getByTestId('hero-status').textContent).toBe('idle');
+    const idleAnnouncement = liveRegion?.textContent;
+    expect(idleAnnouncement).toContain('No live traffic seen in the last 5 minutes');
+
+    // 5. Advance another 2 minutes (to 8 minutes) -> status is STILL idle, subline text in hero changes to "8 minutes",
+    // BUT the live region announcement must NOT change on idle-minute ticks!
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2 * 60 * 1000);
+    });
+    expect(screen.getByTestId('hero-status').textContent).toBe('idle');
+    expect(liveRegion?.textContent).toBe(idleAnnouncement);
+    expect(liveRegion?.textContent).not.toContain('7 minutes');
+    expect(liveRegion?.textContent).not.toContain('8 minutes');
+
+    // 6. Go disconnected -> pair changes from idle:: to disconnected::unreachable, live region updates!
     await act(async () => {
       poller.onStateChange?.({ connection: 'disconnected', disconnectedReason: 'unreachable', health: null, clockOffsetMs: 0 });
     });
     expect(screen.getByTestId('hero-status').textContent).toBe('disconnected');
-
-    // Advance 10 minutes — sweep fires but (heroStatus, disconnectedReason) pair hasn't changed
-    // The key invariant: hero status stays 'disconnected' (doesn't oscillate)
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
-    });
-    expect(screen.getByTestId('hero-status').textContent).toBe('disconnected');
+    expect(liveRegion?.getAttribute('aria-live')).toBe('assertive');
+    expect(liveRegion?.textContent).toContain("Can't reach the detection engine");
   });
 
   // -------------------------------------------------------------------------
@@ -457,5 +489,60 @@ describe('TelemetryContext Integration (Task 13-03-04)', () => {
     });
 
     expect(poller.retryCalled).toBe(1);
+  });
+
+  // -------------------------------------------------------------------------
+  // 14. retryConnection reloads thresholds when thresholds were unavailable
+  // -------------------------------------------------------------------------
+  it('rule: retryConnection reloads thresholds and recovers from thresholds_unavailable', async () => {
+    vi.mocked(loadThresholds).mockRejectedValueOnce(new Error('HTTP 503 Thresholds unavailable'));
+    renderProvider();
+    const poller = getLatestPoller();
+
+    await act(async () => {
+      poller.onStateChange?.({ connection: 'connected', disconnectedReason: null, health: healthyEngine, clockOffsetMs: 0 });
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(screen.getByTestId('disconnected-reason').textContent).toBe('thresholds_unavailable');
+    expect(screen.getByTestId('hero-status').textContent).toBe('disconnected');
+
+    // On retry, thresholds load successfully
+    vi.mocked(loadThresholds).mockResolvedValueOnce(validThresholds);
+
+    await act(async () => {
+      screen.getByTestId('retry').click();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(screen.getByTestId('disconnected-reason').textContent).toBe('none');
+    expect(screen.getByTestId('hero-status').textContent).toBe('idle');
+  });
+
+  // -------------------------------------------------------------------------
+  // 15. Turning Demo Mode off clears demo flows and alerts
+  // -------------------------------------------------------------------------
+  it('rule: turning Demo Mode off clears demo flows and banner', async () => {
+    renderProvider();
+
+    await act(async () => {
+      screen.getByTestId('toggle-demo').click();
+    });
+    expect(screen.getByTestId('is-demo').textContent).toBe('true');
+
+    // Ingest sample flow in demo mode
+    await act(async () => {
+      screen.getByTestId('ingest-sample').click();
+      await vi.advanceTimersByTimeAsync(150); // flush 100ms micro-batch
+    });
+    expect(screen.getByTestId('flow-count').textContent).toBe('1');
+
+    // Turn demo mode off
+    await act(async () => {
+      screen.getByTestId('toggle-demo-off').click();
+    });
+    expect(screen.getByTestId('is-demo').textContent).toBe('false');
+    expect(screen.queryByTestId('demo-mode-banner')).toBeNull();
+    expect(screen.getByTestId('flow-count').textContent).toBe('0');
   });
 });

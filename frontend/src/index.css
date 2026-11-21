@@ -19,12 +19,13 @@
   --color-hairline: rgba(29, 35, 48, 0.10);
   --color-hairline-strong: rgba(29, 35, 48, 0.18);
   --color-scrim: rgba(29, 35, 48, 0.30);
-  --color-accent: #6E2E63;
-  --color-accent-hover: #5A234F;
-  --color-accent-pressed: #4A1D41;
-  --color-accent-soft: #F3E8F1;
+  /* Accent: cobalt — instrument-panel status blue, not marketing purple */
+  --color-accent: #1D6FA4;
+  --color-accent-hover: #165E8E;
+  --color-accent-pressed: #114E78;
+  --color-accent-soft: #E6F2FA;
   --color-on-accent: #FFFFFF;
-  --color-focus-ring: #6E2E63;
+  --color-focus-ring: #1D6FA4;
   --color-disabled-fill: #DDE3E7;
   --color-disabled-ink: #6B7587;
   --color-safe: #1F7A5A;
@@ -40,7 +41,7 @@
   --color-threat-text: #B3221A;
   --color-threat-fill: #FDE7E4;
   --color-threat-stroke: #F4B9B3;
-  --color-chart-primary: #6E2E63;
+  --color-chart-primary: #1D6FA4;
   --color-chart-baseline: #8A93A3;
   --color-chart-grid: rgba(29, 35, 48, 0.08);
 

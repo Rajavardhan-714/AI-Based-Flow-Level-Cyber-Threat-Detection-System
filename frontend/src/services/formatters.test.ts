@@ -99,6 +99,15 @@ describe('Derived State & Formatters Service', () => {
       };
       expect(formatPlainMeaning(sample)).toBe('HTTP web traffic simulation');
     });
+
+    it('rule: formatPlainMeaning uses "TCP (assumed)" for simulated flow when sampleMeaning is absent', () => {
+      const replayFlow = {
+        protocol: 6,
+        dst_port: 443,
+        isSample: true,
+      };
+      expect(formatPlainMeaning(replayFlow)).toBe('TCP (assumed) port 443 flow');
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -191,7 +200,7 @@ describe('Derived State & Formatters Service', () => {
   // formatStreamChip
   // -------------------------------------------------------------------------
   describe('formatStreamChip', () => {
-    it('rule: formatStreamChip returns Active only when connected AND health is healthy', () => {
+    it('rule: formatStreamChip returns Engine reachable only when connected AND health is healthy', () => {
       const healthyHealth: EngineHealth = {
         status: 'healthy',
         model_readiness: true,
@@ -201,7 +210,7 @@ describe('Derived State & Formatters Service', () => {
       };
 
       expect(formatStreamChip(healthyHealth, 'connected')).toEqual({
-        label: 'Live Alert Stream: Active',
+        label: 'Engine reachable',
         active: true,
       });
 
@@ -211,19 +220,19 @@ describe('Derived State & Formatters Service', () => {
         status: 'degraded',
       };
       expect(formatStreamChip(degradedHealth, 'connected')).toEqual({
-        label: 'Live Alert Stream: Inactive',
+        label: 'Engine unreachable',
         active: false,
       });
 
       // Disconnected connection
       expect(formatStreamChip(healthyHealth, 'disconnected')).toEqual({
-        label: 'Live Alert Stream: Inactive',
+        label: 'Engine unreachable',
         active: false,
       });
 
       // Null health
       expect(formatStreamChip(null, 'connected')).toEqual({
-        label: 'Live Alert Stream: Inactive',
+        label: 'Engine unreachable',
         active: false,
       });
     });

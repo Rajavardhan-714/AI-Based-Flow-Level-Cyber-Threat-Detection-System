@@ -28,13 +28,13 @@ export default {
         hairline: 'var(--color-hairline, rgba(29,35,48,0.10))',
         'hairline-strong': 'var(--color-hairline-strong, rgba(29,35,48,0.18))',
         scrim: 'var(--color-scrim, rgba(29,35,48,0.30))',
-        // Accent (Plum)
-        accent: 'var(--color-accent, #6E2E63)',
-        'accent-hover': 'var(--color-accent-hover, #5A234F)',
-        'accent-pressed': 'var(--color-accent-pressed, #4A1D41)',
-        'accent-soft': 'var(--color-accent-soft, #F3E8F1)',
+        // Accent (Cobalt — instrument-panel status blue)
+        accent: 'var(--color-accent, #1D6FA4)',
+        'accent-hover': 'var(--color-accent-hover, #165E8E)',
+        'accent-pressed': 'var(--color-accent-pressed, #114E78)',
+        'accent-soft': 'var(--color-accent-soft, #E6F2FA)',
         'on-accent': 'var(--color-on-accent, #FFFFFF)',
-        'focus-ring': 'var(--color-focus-ring, #6E2E63)',
+        'focus-ring': 'var(--color-focus-ring, #1D6FA4)',
         // Disabled
         'disabled-fill': 'var(--color-disabled-fill, #DDE3E7)',
         'disabled-ink': 'var(--color-disabled-ink, #6B7587)',
@@ -55,7 +55,7 @@ export default {
         'threat-fill': 'var(--color-threat-fill, #FDE7E4)',
         'threat-stroke': 'var(--color-threat-stroke, #F4B9B3)',
         // Chart
-        'chart-primary': 'var(--color-chart-primary, #6E2E63)',
+        'chart-primary': 'var(--color-chart-primary, #1D6FA4)',
         'chart-baseline': 'var(--color-chart-baseline, #8A93A3)',
         'chart-grid': 'var(--color-chart-grid, rgba(29,35,48,0.08))',
       },
@@ -65,10 +65,10 @@ export default {
         mono: ['"Geist Mono Variable"', '"Geist Mono"', 'monospace'],
       },
       fontSize: {
-        'display': ['44px', { lineHeight: '50px', letterSpacing: '-0.03em', fontWeight: '800' }],
-        'display-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.025em', fontWeight: '800' }],
-        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '800' }],
-        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'display': ['44px', { lineHeight: '50px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '500' }],
         'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
         'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
         'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],

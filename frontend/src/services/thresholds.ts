@@ -25,7 +25,8 @@ export function classifySeverity(
   is_threat: boolean,
   thresholds: ThresholdConfig | null
 ): Severity | undefined {
-  if (thresholds === null) {
+  // CR-14: fail closed for null thresholds and non-finite scores (NaN, ±Infinity → undefined, never 'safe')
+  if (thresholds === null || typeof fused_risk !== 'number' || !Number.isFinite(fused_risk)) {
     return undefined;
   }
   if (is_threat || fused_risk >= thresholds.decision_threshold) {
