@@ -1,8 +1,8 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.3
-status: Awaiting next milestone
-stopped_at: Plans 13-01 to 13-06 complete and verified (196 frontend tests passing); Phase 13 fully complete
+status: v1.3 milestone complete
+stopped_at: Milestone v1.3 completed and archived (196 frontend tests passing)
 last_updated: "2026-12-05T03:10:38.236Z"
 last_activity: 2026-12-05
 last_activity_desc: Milestone v1.3 completed and archived
@@ -58,17 +58,18 @@ Last activity: 2026-12-05 — Milestone v1.3 completed and archived
 
 ## Accumulated Context
 
-### Active Working Rules (v1.2)
-- Do not modify `FeatureAligner` or prior v1.1 transfer-learning code except where strictly required for hardening.
-- Use PCAP replay as primary streaming source; treat Kafka as optional.
+### Active Working Rules (carried forward)
+- Keep the backend boundary intact: the frontend consumes the service API only; no backend edits without an explicit requirement.
+- Never let simulated or replayed flows produce "Your network looks safe" — the safety invariant lives in the telemetry reducer.
+- Use only the approved breakpoints (`mobile:`/`tablet:`/`desktop:`/`wide:`) and the `design/DESIGN.md` token set.
 - Keep changes surgical with zero unnecessary refactors.
-- Every requirement requires a verifiable automated pass/fail test.
+- Every requirement requires a verifiable automated pass/fail gate.
 
 ## Session Continuity
 
 Last session: 2026-12-05  
-Stopped at: Plans 13-01 to 13-06 complete and verified (196 frontend tests passing); Phase 13 fully complete  
-Next command: `/gsd-complete-milestone` to archive v1.3, or `/gsd-new-milestone` to plan the next milestone
+Stopped at: Milestone v1.3 completed, archived, committed, tagged, and pushed  
+Next command: `/gsd-new-milestone` to plan the next milestone
 
 ## Operator Next Steps
 

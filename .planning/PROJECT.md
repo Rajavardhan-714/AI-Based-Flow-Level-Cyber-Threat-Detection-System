@@ -77,6 +77,10 @@ Accurate, low-latency, and explainable detection of rare network intrusion attac
 
 ---
 
+## Requirements
+
+All milestone requirements are archived with their milestones; the active milestone has none until the next `/gsd-new-milestone` run.
+
 <details>
 <summary>v1.3 Requirements (all 7 satisfied — archived)</summary>
 

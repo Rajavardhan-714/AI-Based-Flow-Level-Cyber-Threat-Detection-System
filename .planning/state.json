@@ -66,13 +66,13 @@
     {
       "number": "13",
       "name": "Sentinel AI Mist & Plum Web Frontend",
-      "status": "in_progress"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-12-05T03:10:38.264Z"
+  "updated_at": "2026-12-05T03:19:02.759Z"
 }
