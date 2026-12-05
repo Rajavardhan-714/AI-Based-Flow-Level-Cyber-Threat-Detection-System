@@ -56,6 +56,25 @@ describe('AlertSheet component', () => {
     expect(dialog.contains(document.activeElement)).toBe(true);
   });
 
+  it('traps Tab inside the dialog', () => {
+    const { getByLabelText, getByText } = render(
+      <AlertSheet
+        isOpen={true}
+        onClose={() => {}}
+        title="Focus Trap Test"
+        footer={<button type="button">Footer Action</button>}
+      >
+        <button type="button">Body Action</button>
+      </AlertSheet>
+    );
+
+    const footerAction = getByText('Footer Action');
+    footerAction.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+
+    expect(document.activeElement).toBe(getByLabelText('Close alert sheet'));
+  });
+
   it('restores focus to previously focused element when closed', () => {
     const { rerender, getByTestId } = render(
       <div>

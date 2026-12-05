@@ -1,5 +1,29 @@
 # Milestones
 
+## v1.3 — Sentinel AI Mist & Plum Web Frontend
+
+**Shipped:** 2026-12-05  
+**Phases:** 13 (1 total)  
+**GSD Plans:** 6 (6 complete, 100% verified)  
+**Closeout type:** `verified_closeout` (phase verified, milestone audit passed)  
+
+### Accomplishments
+
+- Scaffolded `frontend/` (Vite + React 18 + TypeScript + Tailwind 3.4.19) with the `design/DESIGN.md` token set and an automated WCAG contrast audit (0 failures).
+- Shipped a 10-primitive shared component library (StatusHero, StatusChip, Gauge, ActionRow, TrafficTable, InfoPopover, AlertSheet, Chart, Button, Card) with 196 passing tests and a Tailwind class-coverage gate.
+- Built the telemetry layer: fail-closed dynamic thresholds from `threshold_calibration.json`, 5s health polling, 60s/15m `src_ip` alert correlation, and a "safe" invariant that simulated flows can never satisfy.
+- Implemented all 7 Stitch screens across 5 dependency-free hash routes (`#/monitor`, `#/alerts`, `#/alerts/:id`, `#/health`, `#/connect`) with honest action gating (endpoint-less controls disabled outside Demo Mode).
+- Hardened motion and accessibility: one-shot Status Settle, reduced-motion/contrast/transparency media queries, modal focus trap + Escape + focus restoration, focus-visible rings, and an automated `check:a11y` gate.
+- Added a zero-dependency visual regression audit (`audit:visual`) comparing 1440px/375px captures against the Stitch references with named differences in `design/VISUAL-AUDIT.md`; confirmed production build, five-file benchmark packaging, and zero backend leaks.
+
+### Archive Files
+
+- [v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) — Full phase details, decisions, and closeout notes
+- [v1.3-REQUIREMENTS.md](milestones/v1.3-REQUIREMENTS.md) — All 7 requirements with outcome notes
+- [v1.3-MILESTONE-AUDIT.md](milestones/v1.3-MILESTONE-AUDIT.md) — Milestone audit verification report
+
+---
+
 ## v1.2 — Evasion Hardening & Production Pipeline
 
 **Shipped:** 2026-11-09  

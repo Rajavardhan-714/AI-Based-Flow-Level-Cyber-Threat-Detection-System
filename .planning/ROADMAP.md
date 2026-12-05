@@ -2,22 +2,25 @@
 
 ## Milestones
 
-- 🟡 **[v1.3 — In Progress](ROADMAP.md)** — Sentinel AI Mist & Plum Web Frontend: 7 Stitch screens, shared component library, telemetry streaming adapter, WCAG 2.x accessibility, and visual diff audit (Phase 13, in progress)
+- ✅ **[v1.3 — Shipped 2026-12-05](milestones/v1.3-ROADMAP.md)** — Sentinel AI Mist & Plum Web Frontend: 7 Stitch screens, shared component library, telemetry streaming adapter, WCAG 2.x accessibility, and visual diff audit (Phase 13, 6/6 plans complete)
 - ✅ **[v1.2 — Shipped 2026-11-09](milestones/v1.2-ROADMAP.md)** — Adversarial evasion hardening, real-time streaming flow inference, and SIEM containerized packaging (Phases 10–12, all complete)
 - ✅ **[v1.1 — Shipped 2026-11-07](milestones/v1.1-ROADMAP.md)** — Cross-dataset generalization: multi-dataset ingestion, semantic feature alignment, transfer learning, unsupervised domain adaptation, and comparative benchmarking (Phases 5–9, all complete)
 - ✅ **[v1.0 — Shipped 2026-11-03](milestones/v1.0-ROADMAP.md)** — Data pipeline, hybrid fusion, SHAP explainability, multi-seed ablation, evasion & cross-dataset evaluation (Phases 1–4, all complete)
 
 ## Phases
 
-### 🟡 v1.3 Sentinel AI Mist & Plum Web Frontend (Phase 13) — IN PROGRESS
+<details>
+<summary>✅ v1.3 Sentinel AI Mist & Plum Web Frontend (Phase 13) — SHIPPED 2026-12-05</summary>
 
-- [ ] **Phase 13: Sentinel AI Mist & Plum Web Frontend** — Production web dashboard implementing the 7 Google Stitch screens (`design/DESIGN.md`) consuming the v1.2 FastAPI service with explicit Demo Mode, strict WCAG 2.x accessibility, and zero backend modifications (0/6 plans)
-  - [ ] 13-01-PLAN.md — Scaffolding, Tailwind v3.4.x Tokens, Benchmark Data Packaging (5 JSON files) & WCAG Contrast Verification Script (UI-01, UI-07)
-  - [ ] 13-02-PLAN.md — Shared Component Library (10 Strict Primitives) (UI-02)
-  - [ ] 13-03-PLAN.md — Telemetry Adapters (`ApiSource`, `MockSource`), 60s/15m Alert Grouping & Disconnected Safety Invariant (UI-03)
-  - [ ] 13-04-PLAN.md — 7 Stitch Screen Implementations with No Fake Controls & Dynamic Model Health (UI-04)
-  - [ ] 13-05-PLAN.md — Motion Hardening (Status Settle once), Keyboard Navigation & Accessibility (UI-05)
-  - [ ] 13-06-PLAN.md — Visual Regression Pixel Diff Audit (1440px & 375px) & Production Build Verification (UI-06, UI-07)
+- [x] **Phase 13: Sentinel AI Mist & Plum Web Frontend** — Production web dashboard implementing the 7 Google Stitch screens (`design/DESIGN.md`) consuming the v1.2 FastAPI service with explicit Demo Mode, strict WCAG 2.x accessibility, and zero backend modifications (6/6 plans)
+  - [x] 13-01-PLAN.md — Scaffolding, Tailwind v3.4.x Tokens, Benchmark Data Packaging (5 JSON files) & WCAG Contrast Verification Script (UI-01, UI-07)
+  - [x] 13-02-PLAN.md — Shared Component Library (10 Strict Primitives) (UI-02)
+  - [x] 13-03-PLAN.md — Telemetry Adapters (`ApiSource`, `MockSource`), 60s/15m Alert Grouping & Disconnected Safety Invariant (UI-03)
+  - [x] 13-04-PLAN.md — 7 Stitch Screen Implementations with No Fake Controls & Dynamic Model Health (UI-04)
+  - [x] 13-05-PLAN.md — Motion Hardening (Status Settle once), Keyboard Navigation & Accessibility (UI-05)
+  - [x] 13-06-PLAN.md — Visual Regression Pixel Diff Audit (1440px & 375px) & Production Build Verification (UI-06, UI-07)
+
+</details>
 
 <details>
 <summary>✅ v1.0 AI-Based Threat Detection System (Phases 1–4) — SHIPPED 2026-11-03</summary>
@@ -67,4 +70,4 @@
 | 10. Adversarial Evasion Hardening | v1.2 | 3/3 | Complete | 2026-11-08 |
 | 11. Streaming Flow Inference Engine | v1.2 | 3/3 | Complete | 2026-11-08 |
 | 12. Production Packaging & SIEM | v1.2 | 3/3 | Complete | 2026-11-09 |
-| 13. Sentinel AI Mist & Plum Web Frontend | v1.3 | 0/6 | In Progress | — |
+| 13. Sentinel AI Mist & Plum Web Frontend | v1.3 | 6/6 | Complete | 2026-12-05 |

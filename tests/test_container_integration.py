@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -69,10 +70,56 @@ def sample_e2e_attack_flow() -> dict:
 
 
 def test_dockerfile_multi_stage_structure(dockerfile_content):
-    """Verify Dockerfile defines distinct builder and runner stages using Python 3.12-slim."""
-    assert "FROM python:3.12-slim AS builder" in dockerfile_content
-    assert "FROM python:3.12-slim AS runner" in dockerfile_content
+    """Verify Dockerfile defines distinct, digest-pinned builder and runner stages."""
+    from_lines = [
+        line.strip()
+        for line in dockerfile_content.splitlines()
+        if line.startswith("FROM ")
+    ]
+    assert any(
+        line.startswith("FROM python:3.12-slim@sha256:") and line.endswith("AS builder")
+        for line in from_lines
+    )
+    assert any(
+        line.startswith("FROM python:3.12-slim@sha256:") and line.endswith("AS runner")
+        for line in from_lines
+    )
     assert "COPY --from=builder" in dockerfile_content
+    assert "--ws-max-size" in dockerfile_content
+    assert "--no-server-header" in dockerfile_content
+    # Runtime image installs only the service dependency subset.
+    assert "requirements-service.txt" in dockerfile_content
+    assert "COPY requirements.txt" not in dockerfile_content
+
+
+def test_service_requirements_exclude_research_stack():
+    """Verify the runtime requirements omit the heavy research stack."""
+    req_path = REPO_ROOT / "requirements-service.txt"
+    assert req_path.exists(), "requirements-service.txt missing"
+    lines = [
+        line.split("#", 1)[0].strip().lower()
+        for line in req_path.read_text(encoding="utf-8").splitlines()
+    ]
+    packages = {re.split(r"[<>=!~ ]", line, maxsplit=1)[0] for line in lines if line}
+    for forbidden in ("torch", "ctgan", "sdv", "streamlit", "shap", "matplotlib", "seaborn"):
+        assert forbidden not in packages, f"{forbidden} must not be a service dependency"
+
+
+def test_service_import_closure_is_lean():
+    """Verify importing the service pulls neither the test tree nor research stack."""
+    code = (
+        "import sys; import src.service.app; "
+        "bad = sorted(m for m in sys.modules if m == 'tests' or m.startswith('tests.') "
+        "or m.split('.')[0] in {'torch','streamlit','sdv','shap','ctgan'}); "
+        "assert not bad, bad"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_dockerfile_non_root_user(dockerfile_content):
@@ -135,10 +182,26 @@ def test_docker_compose_healthcheck_and_env(docker_compose_config):
     env_str = str(env)
     assert "MODEL_DIR" in env_str
     assert "FUSION_METHOD" in env_str
+    assert "CORS_ALLOW_ORIGINS" in env_str
+    assert "MAX_WS_FRAME_BYTES" in env_str
+    assert "MAX_STREAM_BATCH" in env_str
 
     hc = service.get("healthcheck", {})
     assert "test" in hc
     assert any("health" in str(elem) for elem in hc["test"])
+
+
+def test_docker_compose_runtime_hardening(docker_compose_config):
+    """Verify the container runs with an immutable root, no caps, and resource limits."""
+    service = docker_compose_config["services"]["threat-detector"]
+    assert service.get("read_only") is True
+    assert service.get("cap_drop") == ["ALL"]
+    assert "no-new-privileges:true" in service.get("security_opt", [])
+    assert service.get("pids_limit") == 256
+
+    limits = service.get("deploy", {}).get("resources", {}).get("limits", {})
+    assert limits.get("cpus") == "2.0"
+    assert limits.get("memory") == "2g"
 
 
 def test_docker_compose_cli_validation():
@@ -251,9 +314,20 @@ def test_e2e_compose_configuration_and_ports(docker_compose_config):
 
 
 def test_e2e_dockerfile_security_hardened(dockerfile_content):
-    """Verify Dockerfile enforces non-root UID 10001, curl healthcheck, and multi-stage build."""
-    assert "FROM python:3.12-slim AS builder" in dockerfile_content
-    assert "FROM python:3.12-slim AS runner" in dockerfile_content
+    """Verify Dockerfile enforces non-root UID 10001, curl healthcheck, and a digest-pinned multi-stage build."""
+    from_lines = [
+        line.strip()
+        for line in dockerfile_content.splitlines()
+        if line.startswith("FROM ")
+    ]
+    assert any(
+        line.startswith("FROM python:3.12-slim@sha256:") and line.endswith("AS builder")
+        for line in from_lines
+    )
+    assert any(
+        line.startswith("FROM python:3.12-slim@sha256:") and line.endswith("AS runner")
+        for line in from_lines
+    )
     assert "USER 10001:10001" in dockerfile_content or "USER 10001" in dockerfile_content
     assert "HEALTHCHECK" in dockerfile_content
     assert "curl" in dockerfile_content

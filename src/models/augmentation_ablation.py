@@ -20,9 +20,6 @@ Saved per-condition checkpoints in reports/aug_checkpoints/.
 
 import json
 import warnings
-import os
-import time
-from collections import Counter
 from pathlib import Path
 
 import joblib
@@ -83,7 +80,9 @@ def metrics_from_cm(y_true, y_pred, classes):
     per = {}
     f1s_all, f1s_notiny = [], []
     for i, c in enumerate(classes):
-        tp = cm[i, i];  fp = cm[:, i].sum() - tp;  fn = cm[i, :].sum() - tp
+        tp = cm[i, i]
+        fp = cm[:, i].sum() - tp
+        fn = cm[i, :].sum() - tp
         p  = tp/(tp+fp) if tp+fp>0 else 0.
         r  = tp/(tp+fn) if tp+fn>0 else 0.
         f  = 2*p*r/(p+r) if p+r>0 else 0.
@@ -183,7 +182,6 @@ def main():
     y_val   = val_df["Label"].values
 
     classes = sorted(np.unique(y_train))
-    le = LabelEncoder().fit(classes)
 
     # ── Generate synthetic data ───────────────────────────────────────────────
     log("\n" + "="*70)
@@ -259,7 +257,7 @@ def main():
                 log(f"      => {len(s_sc)} rows | KS={q.get('mean_ks',0):.3f} "
                     f"DetAUC={q.get('detector_auc',0):.3f} Leak={q.get('leakage_frac',0):.3f}")
             else:
-                log(f"    CTGAN/TVAE skipped for tiny class (case study only via SMOTE)")
+                log("    CTGAN/TVAE skipped for tiny class (case study only via SMOTE)")
 
         joblib.dump(synth_dict, synth_cache_path)
         with open(quality_cache_path, "w") as f:
@@ -302,7 +300,6 @@ def main():
 
     for seed in range(N_SEEDS):
         log(f"\n--- SEED {seed} ---")
-        rng = np.random.default_rng(seed)
 
         for cond in conditions:
             log(f"  Condition: {cond}")
@@ -396,7 +393,7 @@ def main():
                             random_state=seed, verbosity=0,
                             objective="multi:softprob",
                             num_class=n_cls_c)
-                        clf.fit(X_enc := X_cond, y_enc, sample_weight=sw)
+                        clf.fit(X_cond, y_enc, sample_weight=sw)
                         enc_preds = clf.predict(X_val)
                         preds = le_cond.inverse_transform(enc_preds)
 

@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import yaml
 import joblib
 
 from src.models.ueba_model import UEBAModel
@@ -51,7 +50,7 @@ def main():
         # This replaces the original minority class rows in train_df
         # Or we can just append. Let's just append.
         train_augmented_df = pd.concat([train_df, smote_df[smote_df["Label"] != "Benign"]], ignore_index=True)
-    except:
+    except Exception:
         train_augmented_df = train_df
         logger.warning("SMOTE synthetic data not found. Running without augmentation.")
 

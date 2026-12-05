@@ -8,7 +8,6 @@ Tests:
 """
 
 import numpy as np
-import pytest
 import torch
 
 from src.models.dann_model import (

@@ -7,11 +7,10 @@ standardizing metadata (5 columns) and protocol mapping while preserving raw fea
 
 import logging
 from pathlib import Path
-from typing import Any
 import pandas as pd
 
 from src.data.loaders.base import BaseDatasetLoader
-from tests.fixtures.synthetic_datasets import generate_mock_unsw_nb15
+from src.data.synthetic import generate_mock_unsw_nb15
 
 logger = logging.getLogger(__name__)
 

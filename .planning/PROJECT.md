@@ -2,21 +2,34 @@
 
 ## Current Milestone
 
-**Milestone v1.3: Sentinel AI Mist & Plum Web Frontend** — In Progress.
+**Next milestone: not yet planned.** Run `/gsd-new-milestone` to scope the next milestone.
 
-- **Goal:** Build the Sentinel AI Mist & Plum Web Frontend implementing the 7 Stitch dashboard screens under a single phase (Phase 13), connecting to the existing v1.2 FastAPI service (`/health`, `/predict`, `/stream`) with an explicit, clearly bannered Demo Mode (never a silent fallback), strict WCAG 2.x accessibility, and zero backend code changes.
-- **Target Features:**
-  - Standardized web frontend in `frontend/` powered by Vite, React, TypeScript, and Tailwind CSS v3.4.x matching `design/DESIGN.md` tokens.
-  - Shared atomic component library strictly adhering to the 10 primitives in `DESIGN.md`.
-  - Engine REST health probing (`GET /health`) with 5s cadence, batch dev flow replay (`POST /predict`), and rolling $p_{95}$ inference latency tracking against the $50\text{ ms}$ SLA. (WebSocket client deferred to Milestone 14 alongside backend push feeds).
-  - 60s / 15m `src_ip` flow-to-alert correlation engine reducing noise into actionable incidents.
-  - Real Model Health reporting sourced dynamically from benchmark JSON files with provenance paths.
-  - Motion hardening (Status Settle once), keyboard navigation, and WCAG 2.x AA accessibility verification.
-  - Offline developer tooling exemption: `scripts/extract_sample_flows.py` extracting deterministic `sample_flows.json` (20 flows using RFC 5737 `TEST-NET-2` from real test parquet vectors), verified against `sample_flows_provenance.json` via pure Node `check_fixture_integrity.mjs` and excluded from production `dist/`.
+The most recently shipped milestone is **v1.3: Sentinel AI Mist & Plum Web Frontend** (shipped 2026-12-05), archived under `.planning/milestones/`.
 
----
+## Current State
+
+**Shipped:** v1.3 — Sentinel AI Mist & Plum Web Frontend (2026-12-05)
+
+- Production web dashboard in `frontend/` (Vite + React 18 + TypeScript + Tailwind 3.4.19) implementing the 7 Google Stitch screens against `design/DESIGN.md`.
+- 196 frontend tests across 26 files; every gate green: typecheck, build, `check:classes`, `check:fixture`, `check:assets`, `audit:contrast`, `check:a11y`, `audit:visual`.
+- Consumes the v1.2 FastAPI service (`/health`, `/predict`) with an explicit, clearly bannered Demo Mode (never a silent fallback) and zero backend modifications.
+- Demo/replay safety preserved: simulated or replayed flows can never produce "Your network looks safe".
+
+## Next Milestone Goals
+
+- Add a browser WebSocket `/stream` client once the backend provides heartbeat, request correlation IDs, and an autonomous push feed (deferred from v1.3).
+- Track the deferred multi-source `/predict` refinement and any follow-ups noted in the 13-03 findings.
 
 ## Shipped Milestones
+
+### ✅ v1.3: Sentinel AI Mist & Plum Web Frontend (Shipped: 2026-12-05)
+
+- **Single-phase web frontend:** Phase 13 delivered a Vite/React/TypeScript/Tailwind 3.4.19 dashboard implementing all 7 Stitch screens across 5 dependency-free hash routes.
+- **Shared component library:** 10 strict primitives (StatusHero, StatusChip, Gauge, ActionRow, TrafficTable, InfoPopover, AlertSheet, Chart, Button, Card) with 196 passing tests and a Tailwind class-coverage gate.
+- **Telemetry & safety:** fail-closed dynamic thresholds from `threshold_calibration.json`, 5s health polling, 60s/15m `src_ip` alert correlation, and an invariant that simulated flows never yield "safe".
+- **Motion & accessibility:** one-shot Status Settle, reduced-motion/contrast/transparency media queries, modal focus trap + Escape + restoration, focus-visible rings, and an automated `check:a11y` gate.
+- **Visual regression & packaging:** zero-dependency `audit:visual` pixel diff at 1440px/375px with named differences; production build verified with five-file benchmark packaging and no backend leaks.
+- **Archive:** [v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) · [v1.3-REQUIREMENTS.md](milestones/v1.3-REQUIREMENTS.md) · [v1.3-MILESTONE-AUDIT.md](milestones/v1.3-MILESTONE-AUDIT.md)
 
 ### ✅ v1.2: Evasion Hardening & Production Pipeline (Shipped: 2026-11-09)
 
@@ -49,19 +62,35 @@
 
 ## What This Is
 
-A reproducible ML research and detection system for network intrusion detection across heterogeneous capture environments. It combines an unsupervised anomaly detector (Isolation Forest / UEBA) with a supervised XGBoost classifier, generates per-alert SHAP explanations, utilizes quality-gated synthetic augmentation (SMOTE), and deploys statistical (CORAL) and adversarial (DANN) domain adaptation to generalize across enterprise LAN and IoT networks without target domain labels. In v1.2, it introduces adversarial evasion hardening, PCAP/Zeek streaming inference, and SIEM-ready microservice packaging.
+A reproducible ML research and detection system for network intrusion detection across heterogeneous capture environments. It combines an unsupervised anomaly detector (Isolation Forest / UEBA) with a supervised XGBoost classifier, generates per-alert SHAP explanations, utilizes quality-gated synthetic augmentation (SMOTE), and deploys statistical (CORAL) and adversarial (DANN) domain adaptation to generalize across enterprise LAN and IoT networks without target domain labels. In v1.2, it introduces adversarial evasion hardening, PCAP/Zeek streaming inference, and SIEM-ready microservice packaging. In v1.3, it adds the Sentinel AI web dashboard: a React/TypeScript frontend implementing the Stitch Mist & Plum design system over the v1.2 service.
 
 ## Core Value
 
 Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion, quality-gated synthetic data augmentation, domain-invariant unsupervised representation learning, and evasion-hardened streaming telemetry inference.
 
-## Out of Scope (v1.2)
+## Out of Scope (v1.3)
 
 - Hardware FPGA/ASIC acceleration
 - Deep packet inspection / payload extraction (metadata and statistical flow features only)
 - Real-time kernel packet capture driver (operates strictly at flow record/PCAP level)
+- Browser WebSocket `/stream` push client (deferred until the backend provides heartbeat, correlation IDs, and an autonomous push feed)
 
 ---
+
+<details>
+<summary>v1.3 Requirements (all 7 satisfied — archived)</summary>
+
+- `UI-01`: Scaffold Vite/React/TypeScript/Tailwind v3.4.x app with `design/DESIGN.md` tokens and a WCAG contrast audit
+- `UI-02`: Shared atomic component library (10 strict primitives)
+- `UI-03`: Telemetry adapters (`ApiSource`, `MockSource`), 60s/15m `src_ip` alert correlation, and the disconnected/simulated safety invariant
+- `UI-04`: 7 Stitch screens with no fake controls and dynamic model health
+- `UI-05`: One-shot Status Settle, preference media queries, keyboard navigation, and accessibility compliance
+- `UI-06`: Automated visual regression pixel diff audit at 1440px and 375px with named differences
+- `UI-07`: Production build verification, five-file benchmark packaging, and dynamic thresholds from `threshold_calibration.json`
+
+See: [`.planning/milestones/v1.3-REQUIREMENTS.md`](milestones/v1.3-REQUIREMENTS.md)
+
+</details>
 
 <details>
 <summary>v1.2 Requirements (all 12 satisfied — archived)</summary>

@@ -17,9 +17,30 @@ services:
       - MODEL_DIR=/app/saved_models
       - BATCH_SIZE=50
       - FUSION_METHOD=soft_or
+      # Comma-separated exact origins; "*" disables credentials automatically.
+      - CORS_ALLOW_ORIGINS=${CORS_ALLOW_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      - MAX_WS_FRAME_BYTES=${MAX_WS_FRAME_BYTES:-1048576}
+      - MAX_STREAM_BATCH=${MAX_STREAM_BATCH:-1000}
     volumes:
       # Read-only model artifact mount prevents runtime tampering (D-01, T-12-02)
       - ./saved_models:/app/saved_models:ro
+    # Runtime hardening: immutable root filesystem, no Linux capabilities,
+    # and a small writable /tmp for Python/uvicorn scratch files.
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2g
+        reservations:
+          memory: 512m
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s

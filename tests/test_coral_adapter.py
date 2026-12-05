@@ -8,7 +8,6 @@ Tests:
 """
 
 import numpy as np
-import pytest
 
 from src.models.coral_adapter import CORALAdapter, CORALThreatClassifier, compute_mmd
 

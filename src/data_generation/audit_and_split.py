@@ -18,7 +18,6 @@ The operation order (which matters!) is:
 
 import pandas as pd
 import numpy as np
-import hashlib
 import json
 from pathlib import Path
 from sklearn.model_selection import train_test_split
@@ -118,7 +117,7 @@ def audit_and_split():
 
     # ─── Arithmetic check ───
     expected = raw_count - dropped_exact_dupes - int(neg_count) - conflict_count
-    logger.info(f"\nARITHMETIC CHECK:")
+    logger.info("\nARITHMETIC CHECK:")
     logger.info(f"  {raw_count:,} - {dropped_exact_dupes:,} (dedup) - {neg_count} (neg dur) - {conflict_count} (conflicts) = {expected:,}")
     logger.info(f"  Actual final count: {final_count:,}")
     logger.info(f"  Match: {expected == final_count}")
@@ -153,7 +152,7 @@ def audit_and_split():
     audit["split_sum"] = split_sum
     audit["split_matches_final"] = (split_sum == final_count)
 
-    logger.info(f"\nSPLIT COUNTS:")
+    logger.info("\nSPLIT COUNTS:")
     logger.info(f"  Train: {split_train:,}")
     logger.info(f"  Val:   {split_val:,}")
     logger.info(f"  Test:  {split_test:,}")
@@ -197,7 +196,7 @@ def audit_and_split():
     counts_df['Total'] = counts_df.sum(axis=1)
     counts_df.loc['TOTAL'] = counts_df.sum()
 
-    logger.info(f"\n--- EXACT FINAL PER-CLASS SPLIT TABLE ---")
+    logger.info("\n--- EXACT FINAL PER-CLASS SPLIT TABLE ---")
     logger.info(counts_df.to_markdown())
 
     # Verify table sums
@@ -206,7 +205,7 @@ def audit_and_split():
     table_sum_test = int(counts_df.loc['TOTAL', 'Test'])
     table_sum_total = int(counts_df.loc['TOTAL', 'Total'])
 
-    logger.info(f"\nTABLE CHECKSUM:")
+    logger.info("\nTABLE CHECKSUM:")
     logger.info(f"  Table Train sum: {table_sum_train:,} == actual {split_train:,}? {table_sum_train == split_train}")
     logger.info(f"  Table Val sum:   {table_sum_val:,} == actual {split_val:,}? {table_sum_val == split_val}")
     logger.info(f"  Table Test sum:  {table_sum_test:,} == actual {split_test:,}? {table_sum_test == split_test}")

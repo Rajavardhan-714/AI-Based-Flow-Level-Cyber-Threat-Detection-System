@@ -10,11 +10,11 @@ from pathlib import Path
 import warnings
 warnings.filterwarnings("ignore")
 
-import pandas as pd
-import yaml
-from imblearn.over_sampling import SMOTE
-from sdv.single_table import CTGANSynthesizer, TVAESynthesizer
-from sdv.metadata import SingleTableMetadata
+import pandas as pd  # noqa: E402
+import yaml  # noqa: E402
+from imblearn.over_sampling import SMOTE  # noqa: E402
+from sdv.single_table import CTGANSynthesizer, TVAESynthesizer  # noqa: E402
+from sdv.metadata import SingleTableMetadata  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -41,7 +41,6 @@ def run_smote(df: pd.DataFrame, target_classes: list[str]) -> pd.DataFrame:
     # We want to oversample the minority classes to a reasonable number (e.g. 5000)
     # But SMOTE usually targets the majority class size. We'll specify a dict.
     strategy = {}
-    benign_count = (y == "Benign").sum()
     for cls in target_classes:
         count = (y == cls).sum()
         if count < 6:
@@ -92,7 +91,6 @@ def main():
         
     df = pd.read_parquet(train_path)
     
-    rare_classes = config.get("rare_classes", [])
     mid_classes = config.get("mid_sized_classes", [])
     target_groups = ["Rare"] + mid_classes
     

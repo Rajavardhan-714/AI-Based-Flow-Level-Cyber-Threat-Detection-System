@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 export interface AlertSheetProps {
   isOpen: boolean;
@@ -22,47 +23,19 @@ export const AlertSheet: React.FC<AlertSheetProps> = ({
   className = '',
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
 
-  // Focus restoration & body scroll lock
-  useEffect(() => {
-    if (isOpen) {
-      previouslyFocusedRef.current = document.activeElement as HTMLElement;
-      // Lock body scroll
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
+  // Initial focus, Tab/Shift+Tab trap, Escape dismissal, focus restoration.
+  useFocusTrap(isOpen, dialogRef, onClose);
 
-      // Move focus into dialog
-      const focusable = dialogRef.current?.querySelector<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusable) {
-        focusable.focus();
-      } else {
-        dialogRef.current?.focus();
-      }
-
-      return () => {
-        document.body.style.overflow = originalOverflow;
-        previouslyFocusedRef.current?.focus();
-      };
-    }
-  }, [isOpen]);
-
-  // Escape key handler
+  // Body scroll lock while the sheet is open.
   useEffect(() => {
     if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
     };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   // Nothing is rendered when closed
   if (!isOpen) return null;
@@ -100,7 +73,7 @@ export const AlertSheet: React.FC<AlertSheetProps> = ({
             type="button"
             onClick={onClose}
             aria-label={closeLabel}
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded text-ink-muted hover:text-ink hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded text-ink-muted hover:text-ink hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
           >
             <X className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
           </button>

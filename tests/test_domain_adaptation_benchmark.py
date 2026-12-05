@@ -9,12 +9,10 @@ Verifies:
 
 import json
 from pathlib import Path
-import pytest
 import numpy as np
 
 from scripts.run_domain_adaptation_benchmark import (
     compute_divergence_reduction,
-    load_zeroshot_baseline,
     run_domain_adaptation_benchmark,
 )
 from src.models.coral_adapter import CORALAdapter

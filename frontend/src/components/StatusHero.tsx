@@ -8,6 +8,7 @@ import {
   Activity,
 } from 'lucide-react';
 import { Button } from './Button';
+import { useStatusSettle } from '../hooks/useStatusSettle';
 import type { HeroStatus, DisconnectedReason } from '../types';
 
 export const DISCONNECTED_HEADLINE = "Can't reach the detection engine";
@@ -84,7 +85,7 @@ export const StatusHero: React.FC<StatusHeroProps> = ({
   } else {
     // loading
     edgeClass = 'border-hairline border-l-4';
-    statusIcon = <RefreshCw className="w-8 h-8 text-ink-muted animate-spin shrink-0" strokeWidth={1.5} aria-hidden="true" />;
+    statusIcon = <RefreshCw className="w-8 h-8 text-ink-muted shrink-0" strokeWidth={1.5} aria-hidden="true" />;
   }
 
   // -------------------------------------------------------------------------
@@ -102,6 +103,9 @@ export const StatusHero: React.FC<StatusHeroProps> = ({
 
   const ariaLive =
     status === 'threat' || status === 'disconnected' ? 'assertive' : 'polite';
+
+  // Status Settle: one spring pass per real status transition, then rest.
+  const { settleKey, shouldSettle } = useStatusSettle(status);
 
   // -------------------------------------------------------------------------
   // Render
@@ -130,7 +134,16 @@ export const StatusHero: React.FC<StatusHeroProps> = ({
       >
         <div className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="mt-1">{statusIcon}</div>
+            <div className="mt-1">
+              <span
+                key={settleKey}
+                data-testid="hero-status-mark"
+                data-settled={shouldSettle ? 'true' : 'false'}
+                className={shouldSettle ? 'status-settle-mark' : undefined}
+              >
+                {statusIcon}
+              </span>
+            </div>
             <div className="space-y-1">
               <h1 className="font-display font-extrabold text-headline-sm tablet:text-headline-md text-ink tracking-tight">
                 {effectiveHeadline}

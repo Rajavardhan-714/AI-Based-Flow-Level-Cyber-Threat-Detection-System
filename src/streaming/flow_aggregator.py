@@ -10,7 +10,7 @@ buffers, and hard table capacity limits.
 from __future__ import annotations
 
 from collections import OrderedDict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import logging
 import math
 from typing import Sequence

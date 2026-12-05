@@ -50,7 +50,7 @@ export const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <span className="inline-flex items-center gap-2">
           <svg
-            className="animate-spin h-4 w-4 text-current"
+            className="h-4 w-4 text-current"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"

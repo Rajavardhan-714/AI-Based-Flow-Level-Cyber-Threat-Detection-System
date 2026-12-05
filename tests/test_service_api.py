@@ -5,7 +5,6 @@ Unit and Integration Tests for FastAPI REST & WebSocket Endpoints
 
 from __future__ import annotations
 
-import json
 from unittest.mock import patch
 
 import anyio
@@ -13,10 +12,10 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from src.service.app import app
+from src.service import routes as service_routes
+from src.service.app import app, get_cors_config
 from src.service.schemas import (
     BatchPredictRequest,
-    BatchPredictResponse,
     FlowInputRecord,
     HealthResponse,
     PredictionResponse,
@@ -240,6 +239,7 @@ def test_websocket_malformed_json_resilience(client):
         error_frame = websocket.receive_json()
         assert error_frame["status"] == 400
         assert "Invalid JSON" in error_frame["error"]
+        assert error_frame["error"] == "Invalid JSON payload."
 
         # Verify socket is still healthy and accepts subsequent valid frame
         websocket.send_json({"src_ip": "192.168.1.1", "dst_ip": "10.0.0.1", "src_port": 1234, "dst_port": 80})
@@ -256,6 +256,8 @@ def test_websocket_invalid_item_boundary_validation(client):
         error_frame = websocket.receive_json()
         assert error_frame["status"] == 422
         assert "Validation failed" in error_frame["error"]
+        assert "99999" not in error_frame["error"]
+        assert "Input should be" not in error_frame["error"]
 
         # Socket still alive and accepts subsequent valid frame
         websocket.send_json({"src_port": 80})
@@ -350,5 +352,83 @@ def test_websocket_stream_json_format(client, sample_flow_dict):
         data = websocket.receive_json()
         assert isinstance(data, list)
         assert data[0]["ai_ids"]["flow_id"] == "test_flow_001"
+
+
+# ==============================================================================
+# Task 5: Production Hardening (CORS, frame limits, error sanitization)
+# ==============================================================================
+
+
+def test_cors_config_uses_explicit_origins(monkeypatch):
+    """Verify CORS origins come from CORS_ALLOW_ORIGINS as an explicit list."""
+    monkeypatch.setenv(
+        "CORS_ALLOW_ORIGINS",
+        "https://soc.example.com, https://ops.example.com",
+    )
+    origins, credentials = get_cors_config()
+    assert origins == ["https://soc.example.com", "https://ops.example.com"]
+    assert credentials is True
+
+
+def test_cors_config_wildcard_disables_credentials(monkeypatch):
+    """Verify a wildcard origin never enables credentialed CORS."""
+    monkeypatch.setenv("CORS_ALLOW_ORIGINS", "*")
+    origins, credentials = get_cors_config()
+    assert origins == ["*"]
+    assert credentials is False
+
+
+def test_cors_config_defaults_to_local_origins(monkeypatch):
+    """Verify the default configuration is a safe local-development allowlist."""
+    monkeypatch.delenv("CORS_ALLOW_ORIGINS", raising=False)
+    origins, credentials = get_cors_config()
+    assert "*" not in origins
+    assert credentials is True
+    assert all(
+        origin.startswith(("http://localhost", "http://127.0.0.1"))
+        for origin in origins
+    )
+
+
+def test_websocket_oversized_frame_rejected(client, monkeypatch):
+    """Verify frames above MAX_WS_FRAME_BYTES are rejected with 413."""
+    monkeypatch.setattr(service_routes, "MAX_WS_FRAME_BYTES", 64)
+    with client.websocket_connect("/stream") as websocket:
+        websocket.send_text("x" * 65)
+        error_frame = websocket.receive_json()
+        assert error_frame["status"] == 413
+        assert "maximum allowed size" in error_frame["error"]
+
+
+def test_websocket_batch_size_limit(client, sample_flow_dict, monkeypatch):
+    """Verify streamed batches respect MAX_STREAM_BATCH without dropping the socket."""
+    monkeypatch.setattr(service_routes, "MAX_STREAM_BATCH", 2)
+    with client.websocket_connect("/stream") as websocket:
+        websocket.send_json([sample_flow_dict] * 3)
+        error_frame = websocket.receive_json()
+        assert error_frame["status"] == 422
+        assert "exceeds maximum allowed limit" in error_frame["error"]
+
+        # Socket remains usable for a valid frame.
+        websocket.send_json(sample_flow_dict)
+        data = websocket.receive_json()
+        assert isinstance(data, list)
+        assert len(data) == 1
+
+
+def test_websocket_inference_error_is_sanitized(client, sample_flow_dict, monkeypatch):
+    """Verify internal exception details are not returned to WebSocket clients."""
+    pipeline = client.app.state.pipeline
+
+    def _boom(_records):
+        raise RuntimeError("internal-secret-detail")
+
+    monkeypatch.setattr(pipeline, "process_batch", _boom)
+    with client.websocket_connect("/stream") as websocket:
+        websocket.send_json(sample_flow_dict)
+        error_frame = websocket.receive_json()
+        assert error_frame["status"] == 500
+        assert error_frame["error"] == "Inference execution error."
+        assert "internal-secret-detail" not in error_frame["error"]
 
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from typing import Any
 
@@ -26,7 +27,6 @@ from fastapi.responses import JSONResponse
 from src.service.schemas import (
     BatchPredictRequest,
     BatchPredictResponse,
-    FlowDict,
     FlowInputRecord,
     HealthResponse,
     PredictionResponse,
@@ -36,6 +36,29 @@ from src.service.siem_serializers import SIEMAlertSerializer
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+DEFAULT_MAX_WS_FRAME_BYTES = 1024 * 1024  # 1 MiB per WebSocket frame
+DEFAULT_MAX_STREAM_BATCH = 1000  # mirrors the REST batch ceiling
+
+
+def _env_positive_int(name: str, default: int) -> int:
+    """Read a positive integer environment variable, falling back safely."""
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        logger.warning("Ignoring invalid %s=%r; using %d.", name, raw, default)
+        return default
+    if value <= 0:
+        logger.warning("Ignoring non-positive %s=%r; using %d.", name, raw, default)
+        return default
+    return value
+
+
+MAX_WS_FRAME_BYTES = _env_positive_int("MAX_WS_FRAME_BYTES", DEFAULT_MAX_WS_FRAME_BYTES)
+MAX_STREAM_BATCH = _env_positive_int("MAX_STREAM_BATCH", DEFAULT_MAX_STREAM_BATCH)
 
 
 def serialize_predictions(
@@ -217,13 +240,29 @@ async def stream_telemetry_endpoint(
                 logger.info("Client disconnected from /stream.")
                 break
 
+            frame_bytes = len(raw_text.encode("utf-8"))
+            if frame_bytes > MAX_WS_FRAME_BYTES:
+                logger.warning(
+                    "Rejecting oversized WebSocket frame (%d bytes > %d byte limit).",
+                    frame_bytes,
+                    MAX_WS_FRAME_BYTES,
+                )
+                await websocket.send_json(
+                    {
+                        "error": f"Frame exceeds maximum allowed size of {MAX_WS_FRAME_BYTES} bytes.",
+                        "status": 413,
+                    }
+                )
+                await websocket.close(code=1009)  # WS_1009_MESSAGE_TOO_BIG
+                return
+
             # Handle malformed JSON frames with 400 error message without dropping socket (T-12-05)
             try:
                 data = json.loads(raw_text)
             except json.JSONDecodeError as err:
                 logger.warning("Received malformed JSON frame: %s", err)
                 await websocket.send_json(
-                    {"error": f"Invalid JSON payload: {str(err)}", "status": 400}
+                    {"error": "Invalid JSON payload.", "status": 400}
                 )
                 continue
 
@@ -250,6 +289,18 @@ async def stream_telemetry_endpoint(
                 )
                 continue
 
+            if len(raw_items) > MAX_STREAM_BATCH:
+                await websocket.send_json(
+                    {
+                        "error": (
+                            f"Batch size {len(raw_items)} exceeds maximum allowed "
+                            f"limit of {MAX_STREAM_BATCH} flows."
+                        ),
+                        "status": 422,
+                    }
+                )
+                continue
+
             records: list[Any] = []
             validation_failed = False
             for idx, item in enumerate(raw_items):
@@ -262,9 +313,16 @@ async def stream_telemetry_endpoint(
                         raise ValueError(f"Flow item at index {idx} must be a dictionary or flow record.")
                     records.append(rec)
                 except Exception as val_err:
+                    logger.warning("Flow validation failed at index %d: %s", idx, val_err)
                     validation_failed = True
                     await websocket.send_json(
-                        {"error": f"Validation failed at index {idx}: {str(val_err)}", "status": 422}
+                        {
+                            "error": (
+                                f"Validation failed at index {idx}: "
+                                "request does not match the flow schema."
+                            ),
+                            "status": 422,
+                        }
                     )
                     break
 
@@ -286,7 +344,7 @@ async def stream_telemetry_endpoint(
             except Exception as exc:
                 logger.error("Error evaluating stream batch: %s", exc)
                 await websocket.send_json(
-                    {"error": f"Inference execution error: {str(exc)}", "status": 500}
+                    {"error": "Inference execution error.", "status": 500}
                 )
 
     except Exception as exc:

@@ -7,12 +7,11 @@ handling inf/nan coercion, 34-class attack mapping, and protocol indicator norma
 
 import logging
 from pathlib import Path
-from typing import Any
 import numpy as np
 import pandas as pd
 
 from src.data.loaders.base import BaseDatasetLoader
-from tests.fixtures.synthetic_datasets import generate_mock_ciciot2023
+from src.data.synthetic import generate_mock_ciciot2023
 
 logger = logging.getLogger(__name__)
 

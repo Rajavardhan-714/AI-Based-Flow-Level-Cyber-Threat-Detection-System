@@ -19,13 +19,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.data.loaders.base import (
+from src.data.loaders.base import (  # noqa: E402
     BaseDatasetLoader,
     STANDARD_META_CATEGORIES,
     STANDARD_METADATA_COLUMNS,
     STANDARD_PROTOCOLS,
 )
-from tests.fixtures.synthetic_datasets import generate_mock_unsw_nb15
+from tests.fixtures.synthetic_datasets import generate_mock_unsw_nb15  # noqa: E402
 
 SCHEMA_DIR = PROJECT_ROOT / "configs" / "dataset_schemas"
 

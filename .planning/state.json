@@ -62,12 +62,17 @@
       "number": "12",
       "name": "Production Packaging & SIEM",
       "status": "complete"
+    },
+    {
+      "number": "13",
+      "name": "Sentinel AI Mist & Plum Web Frontend",
+      "status": "in_progress"
     }
   ],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-11-09T08:46:56.679Z"
+  "updated_at": "2026-12-05T03:10:38.264Z"
 }

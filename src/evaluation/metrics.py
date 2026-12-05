@@ -7,8 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
 from sklearn.metrics import (
     precision_score, recall_score, f1_score,
     confusion_matrix, precision_recall_curve, auc

@@ -216,16 +216,16 @@ def run(args: argparse.Namespace) -> int:
     # Export artifacts
     print("[STEP 4/4] Writing artifacts ...")
     json_path, md_path = export_generalization_matrix(matrix, output_dir)
-    print(f"  → {json_path}")
-    print(f"  → {md_path}")
+    print(f"  -> {json_path}")
+    print(f"  -> {md_path}")
 
     report_path = generate_synthesis_report(
         matrix, winners, output_dir / "GENERALIZATION_SYNTHESIS_REPORT.md"
     )
-    print(f"  → {report_path}")
+    print(f"  -> {report_path}")
 
     elapsed = time.time() - t0
-    print(f"\n✓ Generalization synthesis complete in {elapsed:.2f}s")
+    print(f"\nGeneralization synthesis complete in {elapsed:.2f}s")
     print(f"  Artifacts written to: {output_dir}")
     return 0
 

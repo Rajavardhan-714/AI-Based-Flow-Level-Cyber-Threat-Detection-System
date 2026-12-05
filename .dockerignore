@@ -31,7 +31,12 @@ data/
 .planning/intel/
 .agents/
 .gemini/
-reports/aug_checkpoints/
+reports/
+
+# Frontend, tests, and docs are not part of the API runtime image
+frontend/
+tests/
+docs/
 
 # System and IDE
 .DS_Store

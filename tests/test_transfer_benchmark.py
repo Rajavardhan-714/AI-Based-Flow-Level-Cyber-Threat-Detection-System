@@ -9,7 +9,6 @@ Verifies:
 
 import json
 from pathlib import Path
-import pytest
 
 from scripts.run_transfer_benchmark import (
     classify_transfer,

@@ -9,13 +9,12 @@ using Python struct and socket, with zero reliance on Npcap/libpcap drivers or S
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-import io
 import logging
 from pathlib import Path
 import socket
 import struct
 import time
-from typing import Generator, Iterator
+from typing import Generator
 
 logger = logging.getLogger(__name__)
 

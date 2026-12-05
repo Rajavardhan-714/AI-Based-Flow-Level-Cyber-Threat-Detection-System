@@ -26,9 +26,12 @@ def log_dataset_stats(df: pd.DataFrame, name: str, filepath: str):
         logger.info("No label column found.")
 
 def map_protocol(p):
-    if p == 6 or str(p).lower() == 'tcp': return 'tcp'
-    elif p == 17 or str(p).lower() == 'udp': return 'udp'
-    elif p == 1 or str(p).lower() == 'icmp': return 'icmp'
+    if p == 6 or str(p).lower() == 'tcp':
+        return 'tcp'
+    elif p == 17 or str(p).lower() == 'udp':
+        return 'udp'
+    elif p == 1 or str(p).lower() == 'icmp':
+        return 'icmp'
     return 'other'
 
 def load_cic_ids2017(data_dir: Path) -> pd.DataFrame:

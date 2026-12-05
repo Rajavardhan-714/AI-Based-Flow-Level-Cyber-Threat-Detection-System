@@ -24,7 +24,7 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.evaluation.generalization_synthesis import (
+from src.evaluation.generalization_synthesis import (  # noqa: E402
     RAW_BASELINE_F1,
     DATASETS,
     aggregate_multi_seed_metrics,

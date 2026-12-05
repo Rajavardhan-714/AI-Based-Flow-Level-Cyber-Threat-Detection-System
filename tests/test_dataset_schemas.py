@@ -14,14 +14,10 @@ from pathlib import Path
 # Ensure workspace root is in sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import pytest
 import yaml
 
 from tests.fixtures.synthetic_datasets import (
-    generate_mock_ciciot2023,
-    generate_mock_cic_ids2018,
     generate_mock_dataset,
-    generate_mock_nsl_kdd,
     generate_mock_unsw_nb15,
     save_mock_dataset_to_disk,
 )

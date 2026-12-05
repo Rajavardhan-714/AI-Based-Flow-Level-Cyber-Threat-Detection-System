@@ -9,7 +9,6 @@ Tests:
 
 from pathlib import Path
 import pytest
-import numpy as np
 import pandas as pd
 
 from src.models.transfer_trainer import TargetTransferTrainer

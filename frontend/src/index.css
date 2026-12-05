@@ -48,9 +48,37 @@
   --duration-fast: 150ms;
   --duration-base: 250ms;
   --duration-slow: 400ms;
+  --duration-settle: 350ms;
   --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-exit: cubic-bezier(0.64, 0, 0.78, 0);
   --stagger: 40ms;
+}
+
+/*
+ * Status Settle — the signature moment.
+ * One spring pass on a status transition, then the mark rests. No keyframe
+ * here may loop: the interface stays calm even during an incident.
+ */
+@keyframes status-settle {
+  0% {
+    transform: scale(0.86) rotate(-4deg);
+    opacity: 0.7;
+  }
+  60% {
+    transform: scale(1.05) rotate(1deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.status-settle-mark {
+  display: inline-flex;
+  transform-origin: center;
+  animation: status-settle var(--duration-settle) var(--ease-standard) 1 both;
+  will-change: transform;
 }
 
 body {
@@ -60,5 +88,57 @@ body {
   font-family: 'Geist Variable', 'Geist', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+ * Preference hardening (UI-05).
+ * Reduced motion: every transition/animation collapses to a single near-instant
+ * pass, and Status Settle is disabled entirely.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .status-settle-mark {
+    animation: none !important;
+  }
+}
+
+/*
+ * Increased contrast: near-solid surfaces and stronger hairlines/text.
+ */
+@media (prefers-contrast: more) {
+  :root {
+    --color-hairline: rgba(29, 35, 48, 0.35);
+    --color-hairline-strong: rgba(29, 35, 48, 0.60);
+    --color-ink-muted: #3b4557;
+    --color-surface-glass: #ffffff;
+    --color-surface-tray: #ffffff;
+    --color-surface-sheet: #ffffff;
+    --color-surface-sunken: #f0f3f5;
+  }
+}
+
+/*
+ * Reduced transparency: frosted surfaces become solid and blur is removed.
+ */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --color-surface-glass: #ffffff;
+    --color-surface-tray: #e4eaed;
+    --color-surface-sheet: #ffffff;
+    --color-scrim: rgba(29, 35, 48, 0.60);
+  }
+
+  .backdrop-blur-md {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 

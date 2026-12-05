@@ -252,4 +252,29 @@ describe('StatusHero component', () => {
       unmount();
     }
   });
+
+  // -------------------------------------------------------------------------
+  // 10. NEW: Status Settle runs once on a real transition, never on mount.
+  // -------------------------------------------------------------------------
+  it('applies the one-shot Status Settle mark only after a status transition', () => {
+    const { getByTestId, rerender } = render(
+      <StatusHero status="idle" headline={IDLE_HEADLINE} subline="Waiting." />
+    );
+
+    const resting = getByTestId('hero-status-mark');
+    expect(resting.className).not.toContain('status-settle-mark');
+    expect(resting.getAttribute('data-settled')).toBe('false');
+
+    rerender(
+      <StatusHero
+        status="threat"
+        headline="1 threat needs your attention"
+        subline="Unusual traffic detected."
+      />
+    );
+
+    const settled = getByTestId('hero-status-mark');
+    expect(settled.className).toContain('status-settle-mark');
+    expect(settled.getAttribute('data-settled')).toBe('true');
+  });
 });

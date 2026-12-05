@@ -130,6 +130,7 @@ class TestScalerIntegrity:
         # should NOT be exactly 0 (they are from a different distribution slice)
         train_scaled = scaler.transform(train_df[feature_cols].values)
         val_scaled = scaler.transform(val_df[feature_cols].values)
+        assert val_scaled.shape == (len(val_df), len(feature_cols))
 
         train_mean = np.abs(train_scaled.mean(axis=0)).max()
         # Train mean of scaled data should be very close to 0
@@ -140,7 +141,6 @@ class TestScalerIntegrity:
         # If scaler were fit on val too, val mean would also be ~0.
         # With train-only fit, val mean should typically be nonzero.
         # (This is a soft check — in rare cases they could be close.)
-        val_mean = np.abs(val_scaled.mean(axis=0)).mean()
         # We just check the scaler was constructed correctly, not the exact value
 
 

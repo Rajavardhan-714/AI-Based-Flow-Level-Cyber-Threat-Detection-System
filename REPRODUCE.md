@@ -8,8 +8,8 @@ This document provides exact commands, random seed provenance, and environment r
 
 - **Python Version**: Python 3.12 (Virtual Environment located at `.venv`)
 - **Key Packages**:
-  - `scikit-learn==1.8.2`
-  - `xgboost==3.2.0`
+  - `scikit-learn==1.9.1`
+  - `xgboost==3.4.1`
   - `imbalanced-learn==0.14.2`
   - `ctgan==0.12.1`
   - `copulas==0.14.1`

@@ -19,6 +19,30 @@ from src.streaming.pipeline import StreamingInferencePipeline
 
 logger = logging.getLogger(__name__)
 
+# Local development origins for the Vite dev server and preview server.
+# Production deployments must set CORS_ALLOW_ORIGINS explicitly.
+DEFAULT_CORS_ORIGINS = (
+    "http://localhost:3000,http://localhost:4173,http://localhost:5173,"
+    "http://127.0.0.1:3000,http://127.0.0.1:4173,http://127.0.0.1:5173"
+)
+
+
+def get_cors_config() -> tuple[list[str], bool]:
+    """
+    Resolve CORS origins and credentials from ``CORS_ALLOW_ORIGINS``.
+
+    The value is a comma-separated list of exact origins. A literal ``*`` is
+    accepted for development, but credentials are then disabled because
+    browsers reject wildcard origins combined with ``allow_credentials``.
+    """
+    raw = os.getenv("CORS_ALLOW_ORIGINS", DEFAULT_CORS_ORIGINS)
+    origins = [origin.strip() for origin in raw.split(",") if origin.strip()]
+    if not origins:
+        origins = [origin.strip() for origin in DEFAULT_CORS_ORIGINS.split(",")]
+    if "*" in origins:
+        return ["*"], False
+    return origins, True
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
@@ -65,13 +89,15 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # Enable CORS for SOC dashboards and local development
+    # Restrict CORS to configured dashboard origins. Wildcard origins never
+    # carry credentials, per the CORS specification.
+    allowed_origins, allow_credentials = get_cors_config()
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=allowed_origins,
+        allow_credentials=allow_credentials,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Accept", "Authorization", "Content-Type", "X-Requested-With"],
     )
 
     # Register API endpoints

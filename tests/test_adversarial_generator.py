@@ -3,7 +3,6 @@ Tests for src/features/adversarial_generator.py (Phase 10 — ADV-01, ADV-04)
 """
 
 import subprocess
-import sys
 from pathlib import Path
 
 import numpy as np

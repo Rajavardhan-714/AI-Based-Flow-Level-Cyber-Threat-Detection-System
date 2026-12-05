@@ -41,7 +41,6 @@ from sklearn.metrics import (
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.utils.class_weight import compute_class_weight
 from xgboost import XGBClassifier
 
 warnings.filterwarnings("ignore")
@@ -86,7 +85,8 @@ def load_ckpt(name):
 # ─────────────────────────────────────────────────────────────────────────────
 section("STEP 1 — Environment versions and freeze")
 
-import subprocess, importlib
+import subprocess  # noqa: E402
+import importlib  # noqa: E402
 
 def pkg_version(name):
     try:
@@ -120,7 +120,7 @@ result = subprocess.run(
 frozen_path = Path("requirements_frozen.txt")
 frozen_path.write_text(result.stdout, encoding="utf-8")
 log(f"\nFrozen requirements written to: {frozen_path}")
-log(f"Total packages frozen: {len([l for l in result.stdout.splitlines() if l.strip()])}")
+log(f"Total packages frozen: {len([ln for ln in result.stdout.splitlines() if ln.strip()])}")
 ckpt("step1_versions", key_pkgs)
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -324,7 +324,7 @@ def eval_binary_block(name, y_pred, y_prob):
     fpr   = fp / (fp + tn) if (fp + tn) > 0 else 0.
     prauc = average_precision_score(y_val_bin, y_prob)
     rocauc= roc_auc_score(y_val_bin, y_prob)
-    log(f"\n  ┌─ (A) BINARY DETECTION ─────────────────────────────────────────")
+    log("\n  ┌─ (A) BINARY DETECTION ─────────────────────────────────────────")
     log(f"  │  Precision:       {prec:.4f}")
     log(f"  │  Recall:          {rec:.4f}")
     log(f"  │  F1:              {f1:.4f}")
@@ -333,7 +333,7 @@ def eval_binary_block(name, y_pred, y_prob):
     log(f"  │  ROC-AUC:         {rocauc:.4f}")
     log(f"  │  FPR:             {fpr:.6f}")
     log(f"  │  TP:{tp:>7}  FP:{fp:>7}  FN:{fn:>7}  TN:{tn:>9}")
-    log(f"  └───────────────────────────────────────────────────────────────")
+    log("  └───────────────────────────────────────────────────────────────")
     return dict(precision=prec,recall=rec,f1=f1,binary_macro_f1=bm,
                 pr_auc=prauc,roc_auc=rocauc,fpr=fpr,tp=int(tp),fp=int(fp),fn=int(fn),tn=int(tn))
 
@@ -352,12 +352,12 @@ def eval_perclass_binary(y_pred_bin):
         elif sup < 10:
             flag = "⚠️ FEW SAMPLES"
         rows.append({"Class": c, "Support": sup, "DR": dr, "Flag": flag})
-    log(f"\n  ┌─ (B) PER-CLASS DETECTION RATE [binary model] ──────────────────")
+    log("\n  ┌─ (B) PER-CLASS DETECTION RATE [binary model] ──────────────────")
     log(f"  │  {'Class':<32} {'Support':>8}  {'DR':>8}  Flag")
     log(f"  │  {'─'*60}")
     for r in rows:
         log(f"  │  {r['Class']:<32} {r['Support']:>8}  {r['DR']:>8.4f}  {r['Flag']}")
-    log(f"  └───────────────────────────────────────────────────────────────")
+    log("  └───────────────────────────────────────────────────────────────")
 
 def eval_multiclass_block(name, y_pred_lbl, y_prob_bin, reports_dir):
     classes = sorted(val_labels.unique())
@@ -366,8 +366,9 @@ def eval_multiclass_block(name, y_pred_lbl, y_prob_bin, reports_dir):
     f1s=[]
     zero_rec=[]
     for i, c in enumerate(classes):
-        tp_c  = cm[i,i]; fp_c = cm[:,i].sum()-tp_c; fn_c = cm[i,:].sum()-tp_c
-        sup   = int(cm[i,:].sum())
+        tp_c  = cm[i, i]
+        fp_c  = cm[:, i].sum() - tp_c
+        sup   = int(cm[i, :].sum())
         prec  = tp_c/(tp_c+fp_c) if tp_c+fp_c>0 else 0.
         rec   = tp_c/sup if sup>0 else 0.
         f1_c  = 2*prec*rec/(prec+rec) if prec+rec>0 else 0.
@@ -384,14 +385,14 @@ def eval_multiclass_block(name, y_pred_lbl, y_prob_bin, reports_dir):
     # binary
     y_pred_bin2 = (np.array(y_pred_lbl) != "Benign").astype(int)
     res_a = eval_binary_block(name, y_pred_bin2, y_prob_bin)
-    log(f"\n  ┌─ (B) 15-CLASS EVALUATION ──────────────────────────────────────")
+    log("\n  ┌─ (B) 15-CLASS EVALUATION ──────────────────────────────────────")
     log(f"  │  15-class Macro-F1: {macro_f1:.4f}")
     log(f"  │  Attack classes with zero recall: {len(zero_rec)}")
     log(f"  │  {'Class':<32} {'Support':>8}  {'Prec':>7}  {'Rec':>7}  {'F1':>7}  Flag")
     log(f"  │  {'─'*76}")
     for r in rows:
         log(f"  │  {r['Class']:<32} {r['Support']:>8}  {r['Prec']:>7.4f}  {r['Rec']:>7.4f}  {r['F1']:>7.4f}  {r['Flag']}")
-    log(f"  └───────────────────────────────────────────────────────────────")
+    log("  └───────────────────────────────────────────────────────────────")
     safe = "".join(c if c.isalnum() else "_" for c in name)[:60]
     with open(reports_dir / f"cm_{safe}.json","w") as f:
         json.dump({"model":name,"classes":classes,"matrix":cm.tolist()},f,indent=2)
@@ -406,11 +407,14 @@ def near_dup_check(X_tr, X_va):
     val_arr = val_labels.values
     report={}
     for cls in RARE_CLASSES:
-        tri = np.where(tr_arr==cls)[0]; vai = np.where(val_arr==cls)[0]
+        tri = np.where(tr_arr == cls)[0]
+        vai = np.where(val_arr == cls)[0]
         n_tr, n_val = len(tri), len(vai)
-        if n_tr==0 or n_val==0:
-            log(f"  {cls:<32} {n_tr:>5} {n_val:>5}  — skipped"); continue
-        Xtr_c = X_tr[tri]; Xva_c = X_va[vai]
+        if n_tr == 0 or n_val == 0:
+            log(f"  {cls:<32} {n_tr:>5} {n_val:>5}  — skipped")
+            continue
+        Xtr_c = X_tr[tri]
+        Xva_c = X_va[vai]
         k_w   = min(2, n_tr)
         nnw   = NearestNeighbors(n_neighbors=k_w, n_jobs=-1).fit(Xtr_c)
         dw,_  = nnw.kneighbors(Xtr_c)
@@ -432,7 +436,7 @@ def near_dup_check(X_tr, X_va):
         report[cls] = {"TrN":n_tr,"VaN":n_val,"MedWithinTr":med_w,"MedValTr":med_v,"NearCopies":n_nc,"FracNC":frac,"status":status}
     with open(REPORTS_DIR/"near_dup_check.json","w") as f:
         json.dump(report,f,indent=2)
-    log(f"  Saved: reports/near_dup_check.json")
+    log("  Saved: reports/near_dup_check.json")
 
 def iforest_sweep(X_tr_benign, X_va, name):
     iso = IsolationForest(n_estimators=100, contamination=0.01, random_state=42, n_jobs=-1)
@@ -447,7 +451,7 @@ def iforest_sweep(X_tr_benign, X_va, name):
     def rec_at(tfpr):
         idx = np.where(fpr_arr <= tfpr)[0]
         return float(tpr_arr[idx[-1]]) if len(idx) > 0 else 0.
-    log(f"  IForest threshold sweep:")
+    log("  IForest threshold sweep:")
     log(f"  │  ROC-AUC:            {roc_auc:.4f}")
     log(f"  │  Recall @ 0.1% FPR: {rec_at(0.001):.4f}")
     log(f"  │  Recall @ 5.0% FPR: {rec_at(0.050):.4f}")
@@ -478,7 +482,8 @@ else:
             log("\n── (i-b) Depth-2 Decision Tree ──")
             dt = DecisionTreeClassifier(max_depth=2, random_state=42)
             dt.fit(X_tr, y_train_bin)
-            yd = dt.predict(X_va); pd_p = dt.predict_proba(X_va)[:,1]
+            yd = dt.predict(X_va)
+            pd_p = dt.predict_proba(X_va)[:, 1]
             r  = eval_binary_block("DTree", yd, pd_p)
             eval_perclass_binary(yd)
             fset_res.append({"model":"Depth2Tree","binary":r})
@@ -487,7 +492,8 @@ else:
             log("\n── (ii-a) RF Binary (balanced) ──")
             rfb = RandomForestClassifier(n_estimators=100, class_weight="balanced", random_state=42, n_jobs=-1)
             rfb.fit(X_tr, y_train_bin)
-            yr = rfb.predict(X_va); prr = rfb.predict_proba(X_va)[:,1]
+            yr = rfb.predict(X_va)
+            prr = rfb.predict_proba(X_va)[:, 1]
             r  = eval_binary_block("RF Binary", yr, prr)
             eval_perclass_binary(yr)
             fset_res.append({"model":"RF_binary","binary":r})
@@ -498,7 +504,8 @@ else:
             xgb_b = XGBClassifier(n_estimators=100, max_depth=6, scale_pos_weight=spw, random_state=42,
                                    n_jobs=-1, tree_method="hist", eval_metric="logloss", verbosity=0)
             xgb_b.fit(X_tr, y_train_bin)
-            yxb = xgb_b.predict(X_va); pxb = xgb_b.predict_proba(X_va)[:,1]
+            yxb = xgb_b.predict(X_va)
+            pxb = xgb_b.predict_proba(X_va)[:, 1]
             r   = eval_binary_block("XGB Binary", yxb, pxb)
             eval_perclass_binary(yxb)
             fset_res.append({"model":"XGB_binary","binary":r})
@@ -627,9 +634,9 @@ log(json.dumps(AUG_CONFIG, indent=2))
 # ─────────────────────────────────────────────────────────────────────────────
 section("STEP 5 — Seed 0: Synthetic generation + quality checks")
 
-from scipy.stats import ks_2samp
-from imblearn.over_sampling import SMOTE
-from ctgan import CTGAN, TVAE
+from scipy.stats import ks_2samp  # noqa: E402
+from imblearn.over_sampling import SMOTE  # noqa: E402
+from ctgan import CTGAN, TVAE  # noqa: E402
 
 AUG_CKPT = REPORTS_DIR / "aug_checkpoints"
 AUG_CKPT.mkdir(exist_ok=True)
@@ -680,7 +687,8 @@ def quality_checks(real_X, synth_X, gen, cls):
             "med_within_train":mw,"exact_copies":ex,"leakage_frac":lk}
 
 def drop_exact(real_X, synth_X):
-    if len(synth_X)==0: return synth_X
+    if len(synth_X) == 0:
+        return synth_X
     nn = NearestNeighbors(n_neighbors=1).fit(real_X)
     d,_ = nn.kneighbors(synth_X)
     return synth_X[d.flatten()>0]
@@ -695,7 +703,8 @@ for cls in ALL_TARGETS:
     n_gen  = MAX_SYNTH - n_real
     log(f"\n  [{cls}]  real={n_real}  to_generate={max(0,n_gen)}")
     if n_gen <= 0:
-        log("    Already at target."); continue
+        log("    Already at target.")
+        continue
 
     k = min(5, n_real - 1)
     if k > 0:
@@ -744,7 +753,7 @@ for cls in ALL_TARGETS:
             f"CorrDiff={q['corr_diff']:.4f}  DetAUC={q['detector_auc']:.4f}  "
             f"Leak={q['leakage_frac']:.4f}  ExactCopies={q['exact_copies']}")
     else:
-        log(f"    CTGAN/TVAE skipped — tiny class (SMOTE-only case study)")
+        log("    CTGAN/TVAE skipped — tiny class (SMOTE-only case study)")
 
 # Save synthetic cache
 joblib.dump(synth_data, AUG_CKPT / "synth_seed0_cache.joblib")

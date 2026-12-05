@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from src.data.loaders.base import BaseDatasetLoader
-from tests.fixtures.synthetic_datasets import generate_mock_cic_ids2018
+from src.data.synthetic import generate_mock_cic_ids2018
 
 logger = logging.getLogger(__name__)
 

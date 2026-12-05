@@ -11,13 +11,11 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
 
 import joblib
 import numpy as np
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 
 # Configure page settings
@@ -303,7 +301,7 @@ def load_dataset_flows(dataset_key: str, n_rows: int = 500) -> pd.DataFrame:
         return df
     except Exception as e:
         logger.warning(f"Loader fallback triggered for {dataset_key}: {e}")
-        from tests.fixtures.synthetic_datasets import generate_mock_dataset
+        from src.data.synthetic import generate_mock_dataset
         df = generate_mock_dataset(dataset_key, n_rows=n_rows, seed=42)
         df["flow_timestamp"] = pd.date_range("2026-01-01 08:00:00", periods=len(df), freq="100ms")
         df["flow_uid"] = [f"FLW-{i:05d}" for i in range(len(df))]

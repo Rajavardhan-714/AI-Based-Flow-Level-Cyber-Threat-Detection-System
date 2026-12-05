@@ -9,7 +9,7 @@ from Zeek/Suricata log parsers) into 2D NumPy feature matrices strictly adhering
 from __future__ import annotations
 
 import logging
-from typing import Any, Sequence
+from typing import Sequence
 
 import numpy as np
 

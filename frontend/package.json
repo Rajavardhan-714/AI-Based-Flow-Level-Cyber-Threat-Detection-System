@@ -16,6 +16,8 @@
     "check:classes": "node scripts/check_classes.mjs",
     "check:fixture": "node scripts/check_fixture_integrity.mjs",
     "check:assets": "node scripts/check_build_assets.mjs",
+    "check:a11y": "node scripts/check_a11y.mjs",
+    "audit:visual": "node scripts/visual_audit.mjs",
     "copy:benchmarks": "node scripts/copy_benchmarks.mjs",
     "audit:contrast": "node scripts/audit_contrast.js",
     "predev": "npm run copy:benchmarks",

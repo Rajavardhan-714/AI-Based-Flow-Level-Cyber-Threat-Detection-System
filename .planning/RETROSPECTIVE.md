@@ -1,5 +1,41 @@
 # Project Retrospective
 
+## Milestone: v1.3 — Sentinel AI Mist & Plum Web Frontend
+
+**Shipped:** 2026-12-05  
+**Phases:** 13 (1 phase) | **Plans:** 6 total plans  
+**Verification:** 196 frontend tests / 26 files passing; all gates green  
+
+### What Was Built
+- Vite/React/TypeScript/Tailwind 3.4.19 dashboard implementing the 7 Stitch screens across 5 dependency-free hash routes.
+- 10-primitive component library with focus-visible, motion, and contrast hardening.
+- Fail-closed telemetry layer: dynamic thresholds, 5s health polling, 60s/15m `src_ip` correlation, and a simulated-flow safety invariant.
+- Zero-dependency visual regression pixel diff (`audit:visual`) at 1440px/375px with named differences.
+
+### What Worked
+- **Gate-first delivery:** Each plan ended behind an automated gate (classes, fixture, assets, contrast, a11y, visual), so regressions were caught immediately.
+- **Source-level guards over screenshots:** `check:a11y` and `check:classes` are fast, browser-free, and catch the exact classes of regression visual review misses.
+- **Zero-dependency tooling:** The PNG codec + pixel diff proved an image library was unnecessary; Node's `zlib` was enough.
+- **Explicit demo gating:** A single `gateReason(isDemoMode)` authority kept endpoint-less controls honest.
+
+### What Was Inefficient
+- **Missing phase VERIFICATION.md:** Execute-phase never emitted one for Phase 13, so the audit reconstructed it from the gate run at close.
+- **Unchecked requirement boxes:** UI-01/UI-02 and UI-03/UI-04 were built but their checkboxes lagged; reconciled at close.
+- **Capture geometry fiddling:** Framed mobile references and late async content required a re-fitting harness and crop-to-content logic.
+
+### Patterns Established
+- **Fixed-width iframe capture harness:** Render the built app at an exact viewport width independent of the host window.
+- **Normalise-to-common-width diffing:** Area-average both images to 480px, measure overlap, report height ratios rather than claiming a match.
+- **Name the differences:** Visual audits report named causes (accent hue, content density, framing) — not a single opaque score.
+
+### Key Lessons
+- **Audit the audit:** A gate that runs in seconds beats manual screenshot review; wire class/fixture/asset/a11y/visual checks into one suite.
+- **Crop the frame, not just the content:** Stitch mobile exports are phone mocks on wide canvases; crop to the content bounding box before comparing.
+- **Flex children need `min-w-0`:** The 1440px overflow was a min-content flex trap, not a token or breakpoint problem.
+- **Safety invariants belong in the reducer:** Deriving the hero from `hasLiveFlows` makes "never safe on simulated data" a property of the data, not a render branch.
+
+---
+
 ## Milestone: v1.1 — Cross-Dataset Generalization
 
 **Shipped:** 2026-11-07  

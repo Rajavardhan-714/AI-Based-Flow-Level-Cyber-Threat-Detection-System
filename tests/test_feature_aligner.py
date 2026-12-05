@@ -9,9 +9,7 @@ Verifies:
 - All 4 target datasets (UNSW-NB15, CIC-IDS2018, NSL-KDD, CIC-IoT-2023) align without error.
 """
 
-from pathlib import Path
 import numpy as np
-import pandas as pd
 import pytest
 
 from src.data.loaders.base import STANDARD_METADATA_COLUMNS
@@ -19,7 +17,6 @@ from src.features.feature_aligner import (
     FeatureAligner,
     CIC_IDS2017_ORDERED_FEATURES,
 )
-from tests.fixtures.synthetic_datasets import generate_mock_dataset
 
 
 class TestFeatureAligner:

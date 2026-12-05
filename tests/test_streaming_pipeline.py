@@ -5,15 +5,13 @@ Tests for End-to-End Streaming Inference Pipeline and Latency Benchmark (Phase 1
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
-import numpy as np
 import pytest
 
 from scripts.run_streaming_benchmark import run_benchmark
 from src.streaming.flow_aggregator import FlowAggregator, FlowRecord
-from src.streaming.log_parser import RawFlowEvent, SuricataEveLogParser, ZeekConnLogParser
-from src.streaming.pcap_reader import BinaryPcapReader, PacketRecord, create_synthetic_pcap
+from src.streaming.log_parser import RawFlowEvent
+from src.streaming.pcap_reader import BinaryPcapReader, create_synthetic_pcap
 from src.streaming.pipeline import StreamingInferencePipeline, StreamPrediction
 
 
@@ -189,7 +187,7 @@ def test_benchmark_report_serialization(tmp_path):
     out_json = tmp_path / "report_benchmark.json"
     out_md = tmp_path / "report_benchmark.md"
 
-    results = run_benchmark(
+    run_benchmark(
         pcap_path=None,
         num_packets=1000,
         batch_size=20,

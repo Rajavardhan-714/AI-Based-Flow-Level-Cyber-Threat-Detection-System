@@ -84,6 +84,13 @@ export const InfoPopover: React.FC<InfoPopoverProps> = ({
     };
   }, [isOpen]);
 
+  // 3. Move focus into the popover so keyboard and screen-reader users land on it.
+  useEffect(() => {
+    if (isOpen) {
+      panelRef.current?.focus();
+    }
+  }, [isOpen]);
+
   return (
     <div className={`inline-flex items-center ${className}`}>
       <button
@@ -108,6 +115,7 @@ export const InfoPopover: React.FC<InfoPopoverProps> = ({
             role="dialog"
             aria-modal="false"
             aria-labelledby={`${id}-title`}
+            tabIndex={-1}
             style={{
               position: 'absolute',
               top: `${panelPos.top}px`,
@@ -124,7 +132,7 @@ export const InfoPopover: React.FC<InfoPopoverProps> = ({
                 type="button"
                 onClick={closePopover}
                 aria-label={closeLabel}
-                className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center p-1 rounded text-ink-muted hover:text-ink hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center p-1 rounded text-ink-muted hover:text-ink hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
               >
                 <X className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
               </button>

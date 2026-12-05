@@ -1,9 +1,43 @@
 import { Suspense, lazy } from 'react';
+import { TelemetryProvider } from './context/TelemetryContext';
+import { AppShell } from './components/AppShell';
+import { useHashRoute, type Route } from './router';
+import { Alerts, AlertDetail, Connect, LiveMonitor, ModelHealth } from './screens';
 
 // Dev-only gallery dynamically imported and gated strictly behind DEV mode
 const DevGallery = import.meta.env.DEV
   ? lazy(() => import('./dev/Gallery'))
   : null;
+
+interface ScreenProps {
+  route: Route;
+  navigate: (route: Route) => void;
+}
+
+function CurrentScreen({ route, navigate }: ScreenProps) {
+  switch (route.screen) {
+    case 'alerts':
+      return <Alerts navigate={navigate} />;
+    case 'alert-detail':
+      return <AlertDetail alertId={route.alertId} navigate={navigate} />;
+    case 'health':
+      return <ModelHealth />;
+    case 'connect':
+      return <Connect />;
+    case 'monitor':
+    default:
+      return <LiveMonitor navigate={navigate} />;
+  }
+}
+
+function Shell() {
+  const [route, navigate] = useHashRoute();
+  return (
+    <AppShell route={route} navigate={navigate}>
+      <CurrentScreen route={route} navigate={navigate} />
+    </AppShell>
+  );
+}
 
 export default function App() {
   const isGallery =
@@ -20,17 +54,8 @@ export default function App() {
   }
 
   return (
-    <main className="min-h-screen bg-bg flex items-center justify-center font-sans">
-      <div className="text-center">
-        <p className="text-body-md text-ink-muted">
-          Sentinel AI — initializing&hellip;
-        </p>
-        {import.meta.env.DEV && (
-          <p className="text-label-sm text-ink-muted mt-2 opacity-50">
-            Add <code>?gallery</code> to the URL to view the component gallery.
-          </p>
-        )}
-      </div>
-    </main>
+    <TelemetryProvider>
+      <Shell />
+    </TelemetryProvider>
   );
 }

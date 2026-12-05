@@ -58,9 +58,12 @@ WEIGHT_CAP_ABS = 100.0  # absolute weight cap variant → cap100
 def compute_cross_dataset_features(df: pd.DataFrame) -> pd.DataFrame:
     def map_proto(p):
         s = str(p).lower()
-        if s in ("6", "tcp"):  return "tcp"
-        if s in ("17", "udp"): return "udp"
-        if s in ("1", "icmp"): return "icmp"
+        if s in ("6", "tcp"):
+            return "tcp"
+        if s in ("17", "udp"):
+            return "udp"
+        if s in ("1", "icmp"):
+            return "icmp"
         return "other"
     out = pd.DataFrame(index=df.index)
     out["duration_s"]      = df["Flow Duration"] / 1e6
@@ -94,7 +97,7 @@ def eval_binary(model_name, y_true_bin, y_pred, y_prob) -> dict:
     pr_auc  = average_precision_score(y_true_bin, y_prob) if y_prob is not None else 0.0
     roc_auc = roc_auc_score(y_true_bin, y_prob)           if y_prob is not None else 0.0
 
-    logger.info(f"\n  ┌─ (A) BINARY DETECTION ────────────────────────────────────────")
+    logger.info("\n  ┌─ (A) BINARY DETECTION ────────────────────────────────────────")
     logger.info(f"  │  Precision:       {prec:.4f}")
     logger.info(f"  │  Recall:          {rec:.4f}")
     logger.info(f"  │  F1:              {f1:.4f}")
@@ -103,7 +106,7 @@ def eval_binary(model_name, y_true_bin, y_pred, y_prob) -> dict:
     logger.info(f"  │  ROC-AUC:         {roc_auc:.4f}")
     logger.info(f"  │  FPR:             {fpr:.6f}")
     logger.info(f"  │  TP:{tp:>7}  FP:{fp:>7}  FN:{fn:>7}  TN:{tn:>9}")
-    logger.info(f"  └───────────────────────────────────────────────────────────────")
+    logger.info("  └───────────────────────────────────────────────────────────────")
 
     return dict(precision=prec, recall=rec, f1=f1, binary_macro_f1=bin_macro,
                 pr_auc=pr_auc, roc_auc=roc_auc, fpr=fpr,
@@ -145,11 +148,11 @@ def eval_perclass_binary(model_name, y_true_bin, y_pred_bin, y_true_labels) -> d
 
     df_rows = pd.DataFrame(rows)
 
-    logger.info(f"\n  ┌─ (B) PER-CLASS DETECTION RATE [binary model] ─────────────────")
+    logger.info("\n  ┌─ (B) PER-CLASS DETECTION RATE [binary model] ─────────────────")
     logger.info(f"  │  Attack classes with zero detection: {len(zero_recall_attack)}")
     for c in zero_recall_attack:
         logger.info(f"  │    - {c}")
-    logger.info(f"  │")
+    logger.info("  │")
     logger.info(f"  │  {'Class':<32} {'Support':>8}  {'DR':>8}  Flag")
     logger.info(f"  │  {'─'*62}")
     for _, r in df_rows.iterrows():
@@ -157,10 +160,10 @@ def eval_perclass_binary(model_name, y_true_bin, y_pred_bin, y_true_labels) -> d
 
     susp = df_rows[df_rows["Flag"].str.startswith("🚩", na=False)]
     if len(susp):
-        logger.info(f"  │\n  │  🚩 SUSPICIOUS:")
+        logger.info("  │\n  │  🚩 SUSPICIOUS:")
         for _, r in susp.iterrows():
             logger.info(f"  │     {r['Class']}: DR={r['DR']:.4f}, n={r['Support']}")
-    logger.info(f"  └───────────────────────────────────────────────────────────────")
+    logger.info("  └───────────────────────────────────────────────────────────────")
 
     return dict(zero_detection_count=len(zero_recall_attack),
                 zero_detection_classes=zero_recall_attack,
@@ -210,12 +213,12 @@ def eval_perclass_multiclass(model_name, y_true_labels, y_pred_labels,
     macro_f1 = f1_score(y_true_labels, y_pred_labels,
                         labels=classes, average="macro", zero_division=0)
 
-    logger.info(f"\n  ┌─ (B) 15-CLASS EVALUATION [multiclass model] ──────────────────")
+    logger.info("\n  ┌─ (B) 15-CLASS EVALUATION [multiclass model] ──────────────────")
     logger.info(f"  │  15-class Macro-F1: {macro_f1:.4f}")
     logger.info(f"  │  Attack classes with zero recall: {len(zero_recall_attack)}")
     for c in zero_recall_attack:
         logger.info(f"  │    - {c}")
-    logger.info(f"  │")
+    logger.info("  │")
     logger.info(f"  │  {'Class':<32} {'Support':>8}  {'Prec':>7}  {'Rec':>7}  {'F1':>7}  Flag")
     logger.info(f"  │  {'─'*78}")
     for _, r in df_rows.iterrows():
@@ -224,10 +227,10 @@ def eval_perclass_multiclass(model_name, y_true_labels, y_pred_labels,
 
     susp = df_rows[df_rows["Flag"].str.startswith("🚩", na=False)]
     if len(susp):
-        logger.info(f"  │\n  │  🚩 SUSPICIOUS:")
+        logger.info("  │\n  │  🚩 SUSPICIOUS:")
         for _, r in susp.iterrows():
             logger.info(f"  │     {r['Class']}: Rec={r['Rec']:.4f}, n={r['Support']}")
-    logger.info(f"  └───────────────────────────────────────────────────────────────")
+    logger.info("  └───────────────────────────────────────────────────────────────")
 
     # Save full CM
     safe = "".join(c if c.isalnum() else "_" for c in model_name)[:60]
@@ -252,7 +255,7 @@ def _print_cm_rows(cm, all_seen, model_name):
     focus = [c for c in CM_FOCUS_CLASSES if c in idx]
     if not focus:
         return
-    logger.info(f"\n  ┌─ CM ROWS (focus classes) ──────────────────────────────────────")
+    logger.info("\n  ┌─ CM ROWS (focus classes) ──────────────────────────────────────")
     # Header: show only non-zero prediction columns for clarity
     pred_totals = cm.sum(axis=0)
     nonzero_cols = [j for j, t in enumerate(pred_totals) if t > 0]
@@ -267,7 +270,7 @@ def _print_cm_rows(cm, all_seen, model_name):
         row_vals = [cm[i, j] for j in nonzero_cols]
         row_str  = "  ".join(f"{v:>10}" for v in row_vals)
         logger.info(f"  │  {c:<32} {row_str}")
-    logger.info(f"  └───────────────────────────────────────────────────────────────")
+    logger.info("  └───────────────────────────────────────────────────────────────")
 
 
 # ─────────────────── evaluate_model wrapper ─────────────────────────────────
@@ -361,7 +364,7 @@ def near_duplicate_check(X_train, train_labels, X_val, val_labels, reports_dir):
 
     with open(reports_dir / "near_dup_check.json", "w") as f:
         json.dump(report, f, indent=2)
-    logger.info(f"\n  Saved: reports/near_dup_check.json")
+    logger.info("\n  Saved: reports/near_dup_check.json")
 
 
 # ─────────────────── compute sample weights ─────────────────────────────────
@@ -464,7 +467,6 @@ def run_baselines():
     le = LabelEncoder()
     le.fit(train_labels)
     y_train_mc  = le.transform(train_labels)
-    y_val_mc    = le.transform(val_labels)
     benign_idx  = list(le.classes_).index("Benign")
     n_cls       = len(le.classes_)
 
@@ -676,7 +678,7 @@ def run_baselines():
             return float(tpr_arr[idx[-1]]) if len(idx) > 0 else 0.0
         rec_01 = recall_at_fpr(fpr_arr, tpr_arr, 0.001)
         rec_5  = recall_at_fpr(fpr_arr, tpr_arr, 0.050)
-        logger.info(f"  IForest threshold sweep (contamination=0.01 fixed point above):")
+        logger.info("  IForest threshold sweep (contamination=0.01 fixed point above):")
         logger.info(f"  │  ROC-AUC:              {roc_auc_iso:.4f}")
         logger.info(f"  │  Recall @ 0.1% FPR:   {rec_01:.4f}")
         logger.info(f"  │  Recall @ 5.0%  FPR:  {rec_5:.4f}")
@@ -695,11 +697,11 @@ def run_baselines():
     eval_dir.mkdir(exist_ok=True)
     with open(eval_dir / "baseline_val_results.json", "w") as f:
         json.dump(all_results, f, indent=2, default=str)
-    logger.info(f"\n\nSaved: evaluation_results/baseline_val_results.json")
+    logger.info("\n\nSaved: evaluation_results/baseline_val_results.json")
 
     # ── Summary: Binary Mode A ────────────────────────────────────────────
     logger.info(f"\n\n{'='*110}")
-    logger.info(f"  SUMMARY — Binary Mode (A) | All Models × Both Feature Sets")
+    logger.info("  SUMMARY — Binary Mode (A) | All Models × Both Feature Sets")
     logger.info(f"{'='*110}")
     summary_rows = []
     for fs, results in all_results.items():

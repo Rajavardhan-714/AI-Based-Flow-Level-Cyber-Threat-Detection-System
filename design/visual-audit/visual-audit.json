@@ -1,0 +1,735 @@
+{
+  "generatedAt": "2026-12-05T03:02:16.183Z",
+  "method": "Both images resized to 480px wide (area average). Mobile references are cropped to the phone content box; captures are cropped to their viewport width. Metrics cover the overlapping top region.",
+  "threshold": 24,
+  "pairs": [
+    {
+      "id": "live-monitor-1440",
+      "label": "Live Monitor — desktop",
+      "reference": {
+        "path": "design/stitch/live_monitor_mist_plum/screen.png",
+        "source": {
+          "width": 1280,
+          "height": 1634
+        },
+        "analysed": {
+          "width": 1280,
+          "height": 1634
+        },
+        "cropped": false,
+        "box": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 1634
+        }
+      },
+      "capture": {
+        "path": "design/visual-audit/captured/live-monitor-1440.png",
+        "source": {
+          "width": 1440,
+          "height": 1593
+        },
+        "analysed": {
+          "width": 1440,
+          "height": 1593
+        }
+      },
+      "kind": "desktop",
+      "viewport": 1440,
+      "status": "compared",
+      "normalized": {
+        "width": 480,
+        "referenceHeight": 613,
+        "captureHeight": 531,
+        "overlapHeight": 531
+      },
+      "metrics": {
+        "meanAbsDiff": 18.01,
+        "pctDiffering": 0.1686,
+        "worstRegion": "top-left",
+        "worstRegionMean": 29.87,
+        "heightRatio": 0.866
+      },
+      "palette": {
+        "reference": [
+          {
+            "hex": "#ffffff",
+            "share": 0.6692
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.1242
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.0715
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.0625
+          },
+          {
+            "hex": "#662266",
+            "share": 0.0092
+          },
+          {
+            "hex": "#dddddd",
+            "share": 0.0072
+          }
+        ],
+        "capture": [
+          {
+            "hex": "#ffffff",
+            "share": 0.5639
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.2853
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.0444
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.0425
+          },
+          {
+            "hex": "#ff9900",
+            "share": 0.0202
+          },
+          {
+            "hex": "#ddeeee",
+            "share": 0.0046
+          }
+        ]
+      },
+      "diffImage": "design/visual-audit/diff/live-monitor-1440.png"
+    },
+    {
+      "id": "alerts-1440",
+      "label": "Alerts inbox — desktop",
+      "reference": {
+        "path": "design/stitch/alerts_mist_plum/screen.png",
+        "source": {
+          "width": 1280,
+          "height": 1024
+        },
+        "analysed": {
+          "width": 1280,
+          "height": 1024
+        },
+        "cropped": false,
+        "box": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 1024
+        }
+      },
+      "capture": {
+        "path": "design/visual-audit/captured/alerts-1440.png",
+        "source": {
+          "width": 1440,
+          "height": 1108
+        },
+        "analysed": {
+          "width": 1440,
+          "height": 1108
+        }
+      },
+      "kind": "desktop",
+      "viewport": 1440,
+      "status": "compared",
+      "normalized": {
+        "width": 480,
+        "referenceHeight": 384,
+        "captureHeight": 369,
+        "overlapHeight": 369
+      },
+      "metrics": {
+        "meanAbsDiff": 21.37,
+        "pctDiffering": 0.2383,
+        "worstRegion": "top-left",
+        "worstRegionMean": 39.09,
+        "heightRatio": 0.961
+      },
+      "palette": {
+        "reference": [
+          {
+            "hex": "#ffffff",
+            "share": 0.3054
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.2805
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.2524
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.0616
+          },
+          {
+            "hex": "#ffeeee",
+            "share": 0.0126
+          },
+          {
+            "hex": "#662266",
+            "share": 0.0063
+          }
+        ],
+        "capture": [
+          {
+            "hex": "#eeffff",
+            "share": 0.524
+          },
+          {
+            "hex": "#ffffff",
+            "share": 0.3485
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.0407
+          },
+          {
+            "hex": "#ff9900",
+            "share": 0.029
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.0176
+          },
+          {
+            "hex": "#ddeeee",
+            "share": 0.0066
+          }
+        ]
+      },
+      "diffImage": "design/visual-audit/diff/alerts-1440.png"
+    },
+    {
+      "id": "alert-detail-1440",
+      "label": "Alert detail — desktop",
+      "reference": {
+        "path": "design/stitch/alert_detail_mist_plum/screen.png",
+        "source": {
+          "width": 1540,
+          "height": 1600
+        },
+        "analysed": {
+          "width": 1540,
+          "height": 1600
+        },
+        "cropped": false,
+        "box": {
+          "x": 0,
+          "y": 0,
+          "width": 1540,
+          "height": 1600
+        }
+      },
+      "capture": {
+        "path": "design/visual-audit/captured/alert-detail-1440.png",
+        "source": {
+          "width": 1440,
+          "height": 1127
+        },
+        "analysed": {
+          "width": 1440,
+          "height": 1127
+        }
+      },
+      "kind": "desktop",
+      "viewport": 1440,
+      "status": "compared",
+      "normalized": {
+        "width": 480,
+        "referenceHeight": 499,
+        "captureHeight": 376,
+        "overlapHeight": 376
+      },
+      "metrics": {
+        "meanAbsDiff": 24.84,
+        "pctDiffering": 0.2511,
+        "worstRegion": "top-left",
+        "worstRegionMean": 41.62,
+        "heightRatio": 0.754
+      },
+      "palette": {
+        "reference": [
+          {
+            "hex": "#ffffff",
+            "share": 0.6175
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.1908
+          },
+          {
+            "hex": "#aaaaaa",
+            "share": 0.0383
+          },
+          {
+            "hex": "#aaaabb",
+            "share": 0.037
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.0237
+          },
+          {
+            "hex": "#662266",
+            "share": 0.0128
+          }
+        ],
+        "capture": [
+          {
+            "hex": "#eeffff",
+            "share": 0.4363
+          },
+          {
+            "hex": "#ffffff",
+            "share": 0.4067
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.043
+          },
+          {
+            "hex": "#ff9900",
+            "share": 0.0285
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.0274
+          },
+          {
+            "hex": "#1166aa",
+            "share": 0.0203
+          }
+        ]
+      },
+      "diffImage": "design/visual-audit/diff/alert-detail-1440.png"
+    },
+    {
+      "id": "model-health-1440",
+      "label": "Engine health — desktop",
+      "reference": {
+        "path": "design/stitch/model_health/screen.png",
+        "source": {
+          "width": 1280,
+          "height": 2234
+        },
+        "analysed": {
+          "width": 1280,
+          "height": 2234
+        },
+        "cropped": false,
+        "box": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 2234
+        }
+      },
+      "capture": {
+        "path": "design/visual-audit/captured/model-health-1440.png",
+        "source": {
+          "width": 1440,
+          "height": 1531
+        },
+        "analysed": {
+          "width": 1440,
+          "height": 1531
+        }
+      },
+      "kind": "desktop",
+      "viewport": 1440,
+      "status": "compared",
+      "normalized": {
+        "width": 480,
+        "referenceHeight": 838,
+        "captureHeight": 510,
+        "overlapHeight": 510
+      },
+      "metrics": {
+        "meanAbsDiff": 20.15,
+        "pctDiffering": 0.3205,
+        "worstRegion": "top-left",
+        "worstRegionMean": 28.9,
+        "heightRatio": 0.609
+      },
+      "palette": {
+        "reference": [
+          {
+            "hex": "#ffffff",
+            "share": 0.5912
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.1655
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.1226
+          },
+          {
+            "hex": "#dddddd",
+            "share": 0.0224
+          },
+          {
+            "hex": "#ddddee",
+            "share": 0.0154
+          },
+          {
+            "hex": "#ddccdd",
+            "share": 0.0116
+          }
+        ],
+        "capture": [
+          {
+            "hex": "#ffffff",
+            "share": 0.5348
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.32
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.0457
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.0369
+          },
+          {
+            "hex": "#ff9900",
+            "share": 0.021
+          },
+          {
+            "hex": "#ddeeee",
+            "share": 0.0068
+          }
+        ]
+      },
+      "diffImage": "design/visual-audit/diff/model-health-1440.png"
+    },
+    {
+      "id": "connect-1440",
+      "label": "Connect & export — desktop",
+      "reference": {
+        "path": "design/stitch/connect_and_export/screen.png",
+        "source": {
+          "width": 1280,
+          "height": 1717
+        },
+        "analysed": {
+          "width": 1280,
+          "height": 1717
+        },
+        "cropped": false,
+        "box": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 1717
+        }
+      },
+      "capture": {
+        "path": "design/visual-audit/captured/connect-1440.png",
+        "source": {
+          "width": 1440,
+          "height": 1472
+        },
+        "analysed": {
+          "width": 1440,
+          "height": 1472
+        }
+      },
+      "kind": "desktop",
+      "viewport": 1440,
+      "status": "compared",
+      "normalized": {
+        "width": 480,
+        "referenceHeight": 644,
+        "captureHeight": 491,
+        "overlapHeight": 491
+      },
+      "metrics": {
+        "meanAbsDiff": 35.8,
+        "pctDiffering": 0.3573,
+        "worstRegion": "middle-centre",
+        "worstRegionMean": 128.26,
+        "heightRatio": 0.762
+      },
+      "palette": {
+        "reference": [
+          {
+            "hex": "#ffffff",
+            "share": 0.4881
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.183
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.1463
+          },
+          {
+            "hex": "#111122",
+            "share": 0.077
+          },
+          {
+            "hex": "#ffeeee",
+            "share": 0.0231
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.0157
+          }
+        ],
+        "capture": [
+          {
+            "hex": "#ffffff",
+            "share": 0.397
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.3156
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.102
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.081
+          },
+          {
+            "hex": "#ffeeee",
+            "share": 0.0349
+          },
+          {
+            "hex": "#ff9900",
+            "share": 0.0219
+          }
+        ]
+      },
+      "diffImage": "design/visual-audit/diff/connect-1440.png"
+    },
+    {
+      "id": "live-monitor-375",
+      "label": "Live Monitor — mobile",
+      "reference": {
+        "path": "design/stitch/live_monitor_mobile_mist_plum/screen.png",
+        "source": {
+          "width": 1198,
+          "height": 1600
+        },
+        "analysed": {
+          "width": 351,
+          "height": 1586
+        },
+        "cropped": true,
+        "box": {
+          "x": 424,
+          "y": 14,
+          "width": 351,
+          "height": 1586
+        }
+      },
+      "capture": {
+        "path": "design/visual-audit/captured/live-monitor-375.png",
+        "source": {
+          "width": 800,
+          "height": 2302
+        },
+        "analysed": {
+          "width": 375,
+          "height": 2302
+        }
+      },
+      "kind": "mobile",
+      "viewport": 375,
+      "status": "compared",
+      "normalized": {
+        "width": 480,
+        "referenceHeight": 2169,
+        "captureHeight": 2947,
+        "overlapHeight": 2169
+      },
+      "metrics": {
+        "meanAbsDiff": 23.37,
+        "pctDiffering": 0.3091,
+        "worstRegion": "top-centre",
+        "worstRegionMean": 36.26,
+        "heightRatio": 1.359
+      },
+      "palette": {
+        "reference": [
+          {
+            "hex": "#ffffff",
+            "share": 0.5314
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.1361
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.1341
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.0579
+          },
+          {
+            "hex": "#dddddd",
+            "share": 0.0148
+          },
+          {
+            "hex": "#ddeeee",
+            "share": 0.0071
+          }
+        ],
+        "capture": [
+          {
+            "hex": "#ffffff",
+            "share": 0.6914
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.1199
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.0609
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.0442
+          },
+          {
+            "hex": "#ff9900",
+            "share": 0.013
+          },
+          {
+            "hex": "#1166aa",
+            "share": 0.0125
+          }
+        ]
+      },
+      "diffImage": "design/visual-audit/diff/live-monitor-375.png"
+    },
+    {
+      "id": "alert-detail-375",
+      "label": "Alert detail — mobile",
+      "reference": {
+        "path": "design/stitch/alert_detail_mobile_mist_plum/screen.png",
+        "source": {
+          "width": 1280,
+          "height": 1024
+        },
+        "analysed": {
+          "width": 380,
+          "height": 832
+        },
+        "cropped": true,
+        "box": {
+          "x": 217,
+          "y": 106,
+          "width": 380,
+          "height": 832
+        }
+      },
+      "capture": {
+        "path": "design/visual-audit/captured/alert-detail-375.png",
+        "source": {
+          "width": 800,
+          "height": 1892
+        },
+        "analysed": {
+          "width": 375,
+          "height": 1892
+        }
+      },
+      "kind": "mobile",
+      "viewport": 375,
+      "status": "compared",
+      "normalized": {
+        "width": 480,
+        "referenceHeight": 1051,
+        "captureHeight": 2422,
+        "overlapHeight": 1051
+      },
+      "metrics": {
+        "meanAbsDiff": 40.99,
+        "pctDiffering": 0.3456,
+        "worstRegion": "bottom-centre",
+        "worstRegionMean": 55.19,
+        "heightRatio": 2.304
+      },
+      "palette": {
+        "reference": [
+          {
+            "hex": "#ffffff",
+            "share": 0.6902
+          },
+          {
+            "hex": "#bbbbbb",
+            "share": 0.0339
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.0292
+          },
+          {
+            "hex": "#112222",
+            "share": 0.0235
+          },
+          {
+            "hex": "#112233",
+            "share": 0.0233
+          },
+          {
+            "hex": "#dddddd",
+            "share": 0.0129
+          }
+        ],
+        "capture": [
+          {
+            "hex": "#ffffff",
+            "share": 0.5701
+          },
+          {
+            "hex": "#eeffff",
+            "share": 0.1947
+          },
+          {
+            "hex": "#eeeeee",
+            "share": 0.0692
+          },
+          {
+            "hex": "#eeeeff",
+            "share": 0.0464
+          },
+          {
+            "hex": "#1166aa",
+            "share": 0.0325
+          },
+          {
+            "hex": "#ff9900",
+            "share": 0.0158
+          }
+        ]
+      },
+      "diffImage": "design/visual-audit/diff/alert-detail-375.png"
+    }
+  ]
+}

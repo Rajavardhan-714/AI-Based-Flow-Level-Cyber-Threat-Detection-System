@@ -79,6 +79,23 @@ describe('InfoPopover component', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('moves focus into the popover panel when opened', () => {
+    const { getByLabelText, getByRole } = render(
+      <InfoPopover
+        id="popover-focus-inward"
+        triggerAriaLabel="Info button focus inward test"
+        title="Focus Inward"
+        content={<p>Inward content</p>}
+      />
+    );
+
+    const trigger = getByLabelText('Info button focus inward test');
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    expect(document.activeElement).toBe(getByRole('dialog'));
+  });
+
   it('closes on outside click', () => {
     const { getByLabelText, getByText, queryByText } = render(
       <div>

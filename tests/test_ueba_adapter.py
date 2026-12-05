@@ -8,7 +8,6 @@ Tests:
 """
 
 import numpy as np
-import pandas as pd
 import pytest
 
 from src.models.ueba_adapter import TargetUEBAAdapter

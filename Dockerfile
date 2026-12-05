@@ -4,7 +4,7 @@
 # ==============================================================================
 
 # Stage 1: Build & Dependency Wheel Isolation
-FROM python:3.12-slim AS builder
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS builder
 
 WORKDIR /build
 
@@ -13,15 +13,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy dependency specifications
-COPY requirements.txt .
+# Copy dependency specifications (runtime subset only — no research stack)
+COPY requirements-service.txt .
 
 # Install dependencies into /root/.local to isolate from system Python
-RUN pip install --no-cache-dir --user -r requirements.txt
+RUN pip install --no-cache-dir --user -r requirements-service.txt
 
 
 # Stage 2: Hardened Runtime Container
-FROM python:3.12-slim AS runner
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS runner
 
 WORKDIR /app
 
@@ -60,6 +60,8 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
-# Production ASGI server launch command
-CMD ["uvicorn", "src.service.app:app", "--host", "0.0.0.0", "--port", "8000"]
+# Production ASGI server launch command.
+# --ws-max-size stays in sync with MAX_WS_FRAME_BYTES so oversized frames are
+# rejected before they are buffered by the application.
+CMD ["sh", "-c", "exec uvicorn src.service.app:app --host 0.0.0.0 --port ${PORT:-8000} --ws-max-size ${MAX_WS_FRAME_BYTES:-1048576} --no-server-header"]
 

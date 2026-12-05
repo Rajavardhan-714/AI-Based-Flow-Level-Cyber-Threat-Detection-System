@@ -44,7 +44,7 @@ def main():
     try:
         smote_df = pd.read_parquet(synth_dir / "smote_augmented.parquet")
         train_augmented_df = pd.concat([train_df, smote_df[smote_df["Label"] != "Benign"]], ignore_index=True)
-    except:
+    except Exception:
         train_augmented_df = train_df
         logger.warning("No SMOTE data found. Ablation on augmentation will compare identical sets.")
         

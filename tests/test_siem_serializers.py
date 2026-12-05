@@ -6,7 +6,7 @@ Unit Tests for SIEM Alert Serializers (CEF and ECS/Splunk CIM JSON)
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import datetime
 import pytest
 
 from src.service.schemas import PredictionResponse

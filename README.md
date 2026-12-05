@@ -177,6 +177,31 @@ All paths are resolved via `configs/data_config.yaml`.  The CIC-IDS2017 path
 can be overridden with **`CIC_IDS_DATA_PATH`**.  No personal paths are
 hardcoded in source code.
 
+### Service runtime
+
+The FastAPI service (`src/service/app.py`) is configured through environment
+variables:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `CORS_ALLOW_ORIGINS` | local Vite origins | Comma-separated exact dashboard origins. A literal `*` disables credentials. |
+| `MAX_WS_FRAME_BYTES` | `1048576` | Maximum accepted WebSocket frame size (1 MiB). |
+| `MAX_STREAM_BATCH` | `1000` | Maximum flows scored per `/stream` frame. |
+| `MODEL_DIR` | `saved_models` | Directory containing pre-trained artifacts. |
+| `BATCH_SIZE` | `50` | Streaming micro-batch size. |
+| `FUSION_METHOD` | `soft_or` | Risk-fusion strategy. |
+
+`docker compose up --build` applies these defaults and runs the container as a
+non-root user with a read-only root filesystem, dropped Linux capabilities, and
+CPU/memory limits.
+
+The runtime image installs only `requirements-service.txt` (FastAPI, uvicorn,
+NumPy/pandas/scikit-learn/XGBoost). The research stack in `requirements.txt`
+(`torch`, `sdv`/`ctgan`, `streamlit`, `shap`, plotting libraries) is not shipped
+to production. Shared synthetic-data generators live in `src/data/synthetic.py`;
+`tests/fixtures/synthetic_datasets.py` re-exports them for backward
+compatibility.
+
 ---
 
 ## License

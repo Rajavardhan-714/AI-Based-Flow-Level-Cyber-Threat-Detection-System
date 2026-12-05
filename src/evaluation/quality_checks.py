@@ -76,7 +76,8 @@ def main():
         # Compare synthetic attacks to real attacks of the same class
         classes = synth_df["Label"].unique()
         for cls in classes:
-            if cls == "Benign": continue
+            if cls == "Benign":
+                continue
                 
             real_subset = real_train[real_train["Label"] == cls][feature_cols].values
             synth_subset = synth_df[synth_df["Label"] == cls][feature_cols].values

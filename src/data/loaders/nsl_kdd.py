@@ -7,11 +7,10 @@ trailing period stripping from class labels, and protocol mapping.
 
 import logging
 from pathlib import Path
-from typing import Any
 import pandas as pd
 
 from src.data.loaders.base import BaseDatasetLoader
-from tests.fixtures.synthetic_datasets import generate_mock_nsl_kdd
+from src.data.synthetic import generate_mock_nsl_kdd
 
 logger = logging.getLogger(__name__)
 
