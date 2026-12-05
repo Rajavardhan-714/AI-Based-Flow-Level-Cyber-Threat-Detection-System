@@ -128,8 +128,8 @@ Deferred to a later milestone. Tracked but not in the current roadmap.
 
 | Requirement | Category | Roadmap phase |
 |---|---|---|
-| CAP-01 – CAP-04 | Capture & Persistence | TBD by roadmapper |
-| LBL-01 – LBL-04 | Triage & Labeling | TBD by roadmapper |
-| EXP-01 – EXP-04 | CSV Export & Schema | TBD by roadmapper |
-| TRN-01 – TRN-03 | Training Validation | TBD by roadmapper |
-| UI-01 – UI-03 | UI Integration | TBD by roadmapper |
+| CAP-01 – CAP-04 | Capture & Persistence | Phase 14 |
+| LBL-01 – LBL-04 | Triage & Labeling | Phase 15 |
+| EXP-01 – EXP-04 | CSV Export & Schema | Phase 16 |
+| UI-01 – UI-03 | UI Integration | Phase 17 |
+| TRN-01 – TRN-03 | Training Validation | Phase 18 |

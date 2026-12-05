@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- 🚧 **v1.4 — Labeled Capture & Training Export** — Durable scored-flow capture, alert-level operator triage, canonical CSV export, and a training-boundary proof (Phases 14–18, in progress)
 - ✅ **[v1.3 — Shipped 2026-12-05](milestones/v1.3-ROADMAP.md)** — Sentinel AI Mist & Plum Web Frontend: 7 Stitch screens, shared component library, telemetry streaming adapter, WCAG 2.x accessibility, and visual diff audit (Phase 13, 6/6 plans complete)
 - ✅ **[v1.2 — Shipped 2026-11-09](milestones/v1.2-ROADMAP.md)** — Adversarial evasion hardening, real-time streaming flow inference, and SIEM containerized packaging (Phases 10–12, all complete)
 - ✅ **[v1.1 — Shipped 2026-11-07](milestones/v1.1-ROADMAP.md)** — Cross-dataset generalization: multi-dataset ingestion, semantic feature alignment, transfer learning, unsupervised domain adaptation, and comparative benchmarking (Phases 5–9, all complete)
@@ -52,6 +53,63 @@
 
 </details>
 
+### 🚧 v1.4 Labeled Capture & Training Export (In Progress)
+
+**Milestone Goal:** Turn Sentinel's own scored traffic into a trustworthy training dataset — capture scored flows, let an operator confirm labels per alert, and export a CSV the existing training pipeline ingests and validates.
+
+#### Phase 14: Scored-Flow Capture Foundation
+**Goal**: Durable, non-blocking capture of every scored flow with the canonical feature vector, model scores, provenance, and a retention policy.
+**Depends on**: Phase 13
+**Requirements**: CAP-01, CAP-02, CAP-03, CAP-04
+**Success Criteria** (what must be TRUE):
+  1. A scored flow from `/predict` (and `/stream`) is queryable by `flow_id` with all required fields and exactly 77 canonical features.
+  2. Demo/replay flows are stored but excluded from training-eligible data by default, server-side.
+  3. With the store forced to fail, `/predict` and `/stream` still succeed unchanged.
+  4. Exceeding the retention cap or age limit prunes old rows to bounds.
+**Plans**: TBD
+
+#### Phase 15: Operator Triage & Labeling API
+**Goal**: Alert-level operator labels (Benign / Attack + canonical category) applied to contributing flows with auditable provenance.
+**Depends on**: Phase 14
+**Requirements**: LBL-01, LBL-02, LBL-03, LBL-04
+**Success Criteria** (what must be TRUE):
+  1. Valid alert-level verdicts persist for all contributing flow ids.
+  2. Invalid category or binary/category mismatch is rejected with a clear message and writes nothing.
+  3. Relabeling replaces the prior label and updates `labeled_at`; `label_source` is always `operator`.
+  4. The status endpoint reports captured/labeled/unlabeled/per-class/excluded counts exactly.
+**Plans**: TBD
+
+#### Phase 16: Canonical CSV Export API
+**Goal**: Stream a training-ready, canonical-schema CSV of confirmed-labeled, non-demo flows with gating and injection safety.
+**Depends on**: Phase 15
+**Requirements**: EXP-01, EXP-02, EXP-03, EXP-04
+**Success Criteria** (what must be TRUE):
+  1. Export streams `text/csv` with a downloadable filename and no full-result buffering.
+  2. Header carries the loader metadata contract, provenance, and all 77 features in canonical order.
+  3. No confirmed labels yields an explicit non-success/empty outcome; exported rows are operator-only.
+  4. Formula-injection payloads are neutralized and numeric columns round-trip as numbers.
+**Plans**: TBD
+
+#### Phase 17: Dashboard Triage & Export UI
+**Goal**: Operator-facing triage controls and a gated training-export download on the existing dashboard, with no new dependencies and no fake controls.
+**Depends on**: Phase 16
+**Requirements**: UI-01, UI-02, UI-03
+**Success Criteria** (what must be TRUE):
+  1. Connect shows capture counts and a CSV download that stays disabled with a reason until confirmed labels exist.
+  2. An operator can label a correlated alert and the UI posts its contributing flow ids, reflecting success/failure truthfully.
+  3. Demo/replay traffic is visibly marked and can never originate an enabled training export; the v1.3 safety invariant holds.
+**Plans**: TBD
+
+#### Phase 18: Training-Boundary Proof & Gates
+**Goal**: Prove the exported CSV is training-usable through the real loader/aligner and guard the boundary with automated gates.
+**Depends on**: Phase 16
+**Requirements**: TRN-01, TRN-02, TRN-03
+**Success Criteria** (what must be TRUE):
+  1. A generated export loads through the existing loader/aligner without reshaping.
+  2. An end-to-end smoke train/predict step completes with finite metrics.
+  3. Gates catch demo/replay, unlabeled rows, predicted-label leakage, invalid label domains, duplicate flows, and feature-order drift.
+**Plans**: TBD
+
 ---
 
 ## Progress
@@ -71,3 +129,8 @@
 | 11. Streaming Flow Inference Engine | v1.2 | 3/3 | Complete | 2026-11-08 |
 | 12. Production Packaging & SIEM | v1.2 | 3/3 | Complete | 2026-11-09 |
 | 13. Sentinel AI Mist & Plum Web Frontend | v1.3 | 6/6 | Complete | 2026-12-05 |
+| 14. Scored-Flow Capture Foundation | v1.4 | 0/? | Not started | - |
+| 15. Operator Triage & Labeling API | v1.4 | 0/? | Not started | - |
+| 16. Canonical CSV Export API | v1.4 | 0/? | Not started | - |
+| 17. Dashboard Triage & Export UI | v1.4 | 0/? | Not started | - |
+| 18. Training-Boundary Proof & Gates | v1.4 | 0/? | Not started | - |

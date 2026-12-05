@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.4",
+  "milestone": "v1.4 — Labeled Capture & Training Export",
   "phases": [
     {
       "number": "1",
@@ -67,6 +67,31 @@
       "number": "13",
       "name": "Sentinel AI Mist & Plum Web Frontend",
       "status": "complete"
+    },
+    {
+      "number": "14",
+      "name": "Scored-Flow Capture Foundation",
+      "status": "pending"
+    },
+    {
+      "number": "15",
+      "name": "Operator Triage & Labeling API",
+      "status": "pending"
+    },
+    {
+      "number": "16",
+      "name": "Canonical CSV Export API",
+      "status": "pending"
+    },
+    {
+      "number": "17",
+      "name": "Dashboard Triage & Export UI",
+      "status": "pending"
+    },
+    {
+      "number": "18",
+      "name": "Training-Boundary Proof & Gates",
+      "status": "pending"
     }
   ],
   "next": {
@@ -74,5 +99,5 @@
     "label": "Discuss the first phase",
     "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-05T03:35:50.676Z"
+  "updated_at": "2026-12-05T03:54:33.546Z"
 }
