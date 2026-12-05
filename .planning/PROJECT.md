@@ -1,24 +1,30 @@
 # AI-Based Flow-Level Cyber Threat Detection System
 
-## Current Milestone
+## Current Milestone: v1.4 Labeled Capture & Training Export
 
-**Next milestone: not yet planned.** Run `/gsd-new-milestone` to scope the next milestone.
+**Goal:** Turn Sentinel's own scored traffic into a trustworthy training dataset — capture scored flows, let an operator confirm labels per alert, and export a CSV that the existing training pipeline ingests and validates.
 
-The most recently shipped milestone is **v1.3: Sentinel AI Mist & Plum Web Frontend** (shipped 2026-12-05), archived under `.planning/milestones/`.
+**Target features:**
+- Durable capture of every scored flow (features, model scores, severity, timestamps) with demo/sample traffic excluded or flagged.
+- Alert-level operator triage (Benign or Attack plus one of the 8 canonical categories) recorded with who/when.
+- Canonical CSV export via a service API and the Connect screen, matching the training loader schema.
+- A training-boundary proof: the CSV loads through the existing loader/aligner and passes an end-to-end smoke test.
 
 ## Current State
 
-**Shipped:** v1.3 — Sentinel AI Mist & Plum Web Frontend (2026-12-05)
+**In progress:** v1.4 — Labeled Capture & Training Export (started 2026-12-05)  
+**Last shipped:** v1.3 — Sentinel AI Mist & Plum Web Frontend (2026-12-05)
 
 - Production web dashboard in `frontend/` (Vite + React 18 + TypeScript + Tailwind 3.4.19) implementing the 7 Google Stitch screens against `design/DESIGN.md`.
 - 196 frontend tests across 26 files; every gate green: typecheck, build, `check:classes`, `check:fixture`, `check:assets`, `audit:contrast`, `check:a11y`, `audit:visual`.
 - Consumes the v1.2 FastAPI service (`/health`, `/predict`) with an explicit, clearly bannered Demo Mode (never a silent fallback) and zero backend modifications.
 - Demo/replay safety preserved: simulated or replayed flows can never produce "Your network looks safe".
 
-## Next Milestone Goals
+## Future Milestone Candidates
 
-- Add a browser WebSocket `/stream` client once the backend provides heartbeat, request correlation IDs, and an autonomous push feed (deferred from v1.3).
-- Track the deferred multi-source `/predict` refinement and any follow-ups noted in the 13-03 findings.
+- Browser WebSocket `/stream` client once the backend provides heartbeat, request correlation IDs, and an autonomous push feed (deferred from v1.3).
+- Multi-source `/predict` refinement and the follow-ups noted in the 13-03 findings.
+- Automated retraining/fine-tuning from the labeled CSV (v1.4 proves the CSV is training-ready but does not retrain).
 
 ## Shipped Milestones
 
@@ -79,7 +85,27 @@ Accurate, low-latency, and explainable detection of rare network intrusion attac
 
 ## Requirements
 
-All milestone requirements are archived with their milestones; the active milestone has none until the next `/gsd-new-milestone` run.
+### Validated
+
+- ✓ v1.3 Sentinel AI web frontend — 7/7 requirements, shipped 2026-12-05.
+- ✓ v1.2 evasion hardening, streaming inference, and SIEM packaging — 12/12, shipped 2026-11-09.
+- ✓ v1.1 cross-dataset generalization — 12/12, shipped 2026-11-07.
+- ✓ v1.0 detection pipeline and evaluation — 13/13, shipped 2026-11-03.
+
+### Active
+
+- [ ] Capture every scored flow with features, scores, severity, and timestamps; exclude or flag demo/sample traffic.
+- [ ] Let an operator triage correlated alerts into Benign/Attack with a canonical category and an audit trail.
+- [ ] Export a canonical training CSV from the API and the Connect screen.
+- [ ] Prove the CSV loads through the existing pipeline and passes an end-to-end training smoke test.
+
+### Out of Scope (v1.4)
+
+- Automated retraining/fine-tuning — v1.4 proves the CSV is training-ready; a training run is a later milestone.
+- Authentication/authorization for the triage UI — single-operator local deployment for now.
+- Browser WebSocket `/stream` client — still deferred until the backend has heartbeat and correlation IDs.
+
+### Archived requirement sets
 
 <details>
 <summary>v1.3 Requirements (all 7 satisfied — archived)</summary>
@@ -156,3 +182,24 @@ See: [`.planning/milestones/v1.1-REQUIREMENTS.md`](milestones/v1.1-REQUIREMENTS.
 See: [`.planning/milestones/v1.0-REQUIREMENTS.md`](milestones/v1.0-REQUIREMENTS.md)
 
 </details>
+
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd-transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd-complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
+
+---
+
+*Last updated: 2026-12-05 after starting milestone v1.4*

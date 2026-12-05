@@ -1,18 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.3
-status: v1.3 milestone complete
-stopped_at: Milestone v1.3 completed and archived (196 frontend tests passing)
-last_updated: "2026-12-05T03:10:38.236Z"
+milestone: v1.4
+milestone_name: Labeled Capture & Training Export
+status: planning
+last_updated: "2026-12-05T03:35:50.656Z"
 last_activity: 2026-12-05
-last_activity_desc: Milestone v1.3 completed and archived
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 6
-  completed_plans: 6
-  percent: 100
-milestone_name: Sentinel AI Mist & Plum Web Frontend
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -22,14 +20,15 @@ milestone_name: Sentinel AI Mist & Plum Web Frontend
 See: `.planning/PROJECT.md` (updated 2026-12-05)
 
 **Core value:** Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion, quality-gated synthetic data augmentation, domain-invariant unsupervised representation learning, and evasion-hardened streaming telemetry inference.
-**Current focus:** Planning the next milestone — v1.3 shipped 2026-12-05
+**Current focus:** Defining requirements for v1.4 — Labeled Capture & Training Export
 
 ## Current Position
 
-Phase: Milestone v1.3 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-05 — Milestone v1.3 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-05 — Milestone v1.4 started
+
 
 ## Performance Metrics
 
@@ -68,9 +67,9 @@ Last activity: 2026-12-05 — Milestone v1.3 completed and archived
 ## Session Continuity
 
 Last session: 2026-12-05  
-Stopped at: Milestone v1.3 completed, archived, committed, tagged, and pushed  
-Next command: `/gsd-new-milestone` to plan the next milestone
+Stopped at: Started milestone v1.4 — gathering requirements  
+Next command: `/gsd-plan-phase <N>` once the roadmap is created
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Define the v1.4 requirements and roadmap
