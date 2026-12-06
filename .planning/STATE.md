@@ -2,9 +2,12 @@
 gsd_state_version: "1.0"
 milestone: v1.4
 milestone_name: Labeled Capture & Training Export
+current_phase: 14
 status: planning
-last_updated: "2026-12-06T00:00:00.000Z"
+stopped_at: v1.4 requirements + roadmap created (Phases 14–18); awaiting Phase 14 discussion
+last_updated: "2026-12-06T02:01:39.862Z"
 last_activity: 2026-12-06
+last_activity_desc: Milestone v1.4 requirements and roadmap created (Phases 14–18)
 progress:
   total_phases: 5
   completed_phases: 0
@@ -68,10 +71,12 @@ Last activity: 2026-12-06 — Milestone v1.4 requirements and roadmap created (P
 
 ## Session Continuity
 
-Last session: 2026-12-06  
-Stopped at: v1.4 requirements + roadmap created (Phases 14–18); awaiting Phase 14 discussion  
-Next command: `/gsd-discuss-phase 14`
+Last session: 2026-12-06T02:01:39.795Z
+Stopped at: Phase 14 context gathered
+
+Next command: `/gsd-plan-phase 14`
+Resume file: .planning/phases/14-scored-flow-capture-foundation/14-CONTEXT.md
 
 ## Operator Next Steps
 
-- Run `/gsd-discuss-phase 14` to gather context for the capture foundation
+- Run `/gsd-plan-phase 14` to plan the capture foundation from CONTEXT.md
