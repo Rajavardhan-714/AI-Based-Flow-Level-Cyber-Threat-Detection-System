@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.4
 milestone_name: Labeled Capture & Training Export
 status: planning
-last_updated: "2026-12-05T03:35:50.656Z"
-last_activity: 2026-12-05
+last_updated: "2026-12-06T00:00:00.000Z"
+last_activity: 2026-12-06
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,14 +20,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-05)
 
 **Core value:** Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion, quality-gated synthetic data augmentation, domain-invariant unsupervised representation learning, and evasion-hardened streaming telemetry inference.
-**Current focus:** Defining requirements for v1.4 — Labeled Capture & Training Export
+**Current focus:** Planning Phase 14 — v1.4 roadmap complete (Phases 14–18)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 14 (not started)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-05 — Milestone v1.4 started
+Status: Ready to discuss Phase 14 — Scored-Flow Capture Foundation
+Last activity: 2026-12-06 — Milestone v1.4 requirements and roadmap created (Phases 14–18)
 
 
 ## Performance Metrics
@@ -58,18 +58,20 @@ Last activity: 2026-12-05 — Milestone v1.4 started
 ## Accumulated Context
 
 ### Active Working Rules (carried forward)
-- Keep the backend boundary intact: the frontend consumes the service API only; no backend edits without an explicit requirement.
+- **v1.4 scope note:** backend edits are explicitly in scope this milestone (capture store, label/export API, training-boundary proof); the v1.3 "frontend-only" boundary no longer applies, but keep the API contract stable for existing consumers.
 - Never let simulated or replayed flows produce "Your network looks safe" — the safety invariant lives in the telemetry reducer.
+- Never let demo/replay traffic become training truth — demo exclusion is enforced server-side at export.
+- Never export model predictions as ground truth; `label_source` must be `operator`.
 - Use only the approved breakpoints (`mobile:`/`tablet:`/`desktop:`/`wide:`) and the `design/DESIGN.md` token set.
 - Keep changes surgical with zero unnecessary refactors.
 - Every requirement requires a verifiable automated pass/fail gate.
 
 ## Session Continuity
 
-Last session: 2026-12-05  
-Stopped at: Started milestone v1.4 — gathering requirements  
-Next command: `/gsd-plan-phase <N>` once the roadmap is created
+Last session: 2026-12-06  
+Stopped at: v1.4 requirements + roadmap created (Phases 14–18); awaiting Phase 14 discussion  
+Next command: `/gsd-discuss-phase 14`
 
 ## Operator Next Steps
 
-- Define the v1.4 requirements and roadmap
+- Run `/gsd-discuss-phase 14` to gather context for the capture foundation
