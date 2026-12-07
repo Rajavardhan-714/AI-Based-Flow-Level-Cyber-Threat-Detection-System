@@ -27,6 +27,7 @@ from fastapi.responses import JSONResponse
 
 from src.service.capture.config import env_positive_int
 from src.service.capture.records import build_capture_records
+from src.service.capture.source import classify_source
 from src.service.schemas import (
     BatchPredictRequest,
     BatchPredictResponse,
@@ -248,11 +249,13 @@ async def predict_flows(
 async def stream_telemetry_endpoint(
     websocket: WebSocket,
     format: str = "standard",
+    source: str | None = None,
 ) -> None:
     """
     Full-duplex WebSocket endpoint for continuous real-time telemetry streaming and threat alerting.
     Handles malformed JSON without closing connection (T-12-05) and cleanly exits on disconnect.
     Supports standard JSON, ArcSight CEF, and ECS/Splunk CIM output formats (PKG-03).
+    A connection-level ``source`` is the authority for every frame it carries (D-01, D-02).
     """
     await websocket.accept()
     pipeline = getattr(websocket.app.state, "pipeline", None)
@@ -262,7 +265,25 @@ async def stream_telemetry_endpoint(
         await websocket.close(code=status.WS_1011_INTERNAL_ERROR)
         return
 
-    logger.info("Client connected to /stream WebSocket with default format: %s.", format)
+    # The connection is the security boundary: resolve its source once at accept
+    # through the same fail-closed helper as /predict (D-01, D-02). An unknown
+    # non-empty value such as ?source=demoo degrades to demo, never live.
+    store = getattr(websocket.app.state, "capture_store", None)
+    store_config = getattr(store, "config", None)
+    baseline = getattr(store_config, "source_baseline", "live") or "live"
+    connection_source, connection_rank, connection_reason = classify_source(
+        baseline=baseline,
+        declared=[source] if source else [],
+        flow_id="",
+        src_ip=None,
+        dst_ip=None,
+    )
+    logger.info(
+        "Client connected to /stream WebSocket with default format: %s, source: %s (%s).",
+        format,
+        connection_source,
+        connection_reason,
+    )
 
     try:
         while True:
@@ -298,6 +319,9 @@ async def stream_telemetry_endpoint(
                 )
                 continue
 
+            # A frame-level declaration can only downgrade the connection source (D-02).
+            frame_source = data.get("source") if isinstance(data, dict) else None
+
             current_format = format
             # Allow frame payload to specify or override format
             if isinstance(data, dict) and "format" in data:
@@ -311,7 +335,10 @@ async def stream_telemetry_endpoint(
                 if "flows" in data and isinstance(data["flows"], list):
                     raw_items = data["flows"]
                 else:
-                    flow_dict = {k: v for k, v in data.items() if k != "format"}
+                    # Strip envelope-only keys so they never become flow features (D-10).
+                    flow_dict = {
+                        k: v for k, v in data.items() if k not in ("format", "source")
+                    }
                     if flow_dict:
                         raw_items = [flow_dict]
 
@@ -363,7 +390,38 @@ async def stream_telemetry_endpoint(
 
             # Offload CPU scoring to threadpool
             try:
-                predictions = await anyio.to_thread.run_sync(pipeline.process_batch, records)
+                predictions, feat_matrix = await anyio.to_thread.run_sync(
+                    partial(pipeline.process_batch, with_features=True), records
+                )
+            except Exception as exc:
+                logger.error("Error evaluating stream batch: %s", exc)
+                await websocket.send_json(
+                    {"error": "Inference execution error.", "status": 500}
+                )
+                continue
+
+            # Best-effort capture in its own try/except, before the format branches
+            # and outside the inference error path: a capture failure must never
+            # alter or replace the frame the client receives (CAP-03, D-11, T-14-09).
+            if store is not None and store.enabled:
+                try:
+                    captured_at = datetime.now(timezone.utc).strftime(
+                        "%Y-%m-%dT%H:%M:%S.%fZ"
+                    )
+                    rows = build_capture_records(
+                        records=records,
+                        predictions=predictions,
+                        features=feat_matrix,
+                        baseline=connection_source,
+                        model_id=store.model_id,
+                        captured_at=captured_at,
+                        declared_sources=[frame_source] * len(records),
+                    )
+                    await anyio.to_thread.run_sync(store.record_batch_best_effort, rows)
+                except Exception:
+                    logger.warning("stream capture hook failed", exc_info=True)
+
+            try:
                 if current_format == "cef":
                     cef_output, _ = serialize_predictions(predictions, "cef")
                     await websocket.send_text(cef_output)
