@@ -101,6 +101,15 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         logger.warning("Failed to initialize capture store; continuing without capture.", exc_info=True)
         app.state.capture_store = None
 
+    # Bound downtime at boot: one retention pass outside the interval. Its own
+    # guard keeps a prune failure from changing app.state.ready (D-08).
+    active_store = getattr(app.state, "capture_store", None)
+    if active_store is not None:
+        try:
+            active_store.prune_now()
+        except Exception:
+            logger.warning("Failed to prune capture store at startup; continuing.", exc_info=True)
+
     yield
 
     logger.info("Shutting down threat detection microservice.")

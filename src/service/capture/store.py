@@ -13,7 +13,7 @@ import json
 import logging
 import sqlite3
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Sequence
 
 from src.service.capture.config import CaptureConfig
@@ -118,9 +118,39 @@ _ELIGIBLE_SELECT_SQL = (
 _COUNT_SQL = "SELECT COUNT(*) FROM flows"
 _COUNT_BY_SOURCE_SQL = "SELECT source, COUNT(*) FROM flows GROUP BY source"
 
+# Retention (CAP-04, D-05..D-08). Constant table/column names, bound values only.
+_AGE_PRUNE_SQL = """
+DELETE FROM flows WHERE rowid IN (
+  SELECT rowid FROM flows
+  WHERE captured_at < ?
+  ORDER BY captured_at ASC
+  LIMIT ?
+);
+"""
+_UNLABELED_PRUNE_SQL = """
+DELETE FROM flows WHERE rowid IN (
+  SELECT f.rowid FROM flows f
+  WHERE NOT EXISTS (SELECT 1 FROM labels l WHERE l.flow_id = f.flow_id)
+  ORDER BY f.captured_at ASC
+  LIMIT ?
+);
+"""
+_LABELED_PRUNE_SQL = """
+DELETE FROM flows WHERE rowid IN (
+  SELECT f.rowid FROM flows f
+  WHERE EXISTS (SELECT 1 FROM labels l WHERE l.flow_id = f.flow_id)
+  ORDER BY f.captured_at ASC
+  LIMIT ?
+);
+"""
+
 
 class CaptureStore:
     """SQLite-backed durable store for scored flows and their labels."""
+
+    # Bound a single prune to tens of milliseconds instead of a multi-second
+    # delete after a long idle (RESEARCH §6.1).
+    PRUNE_DELETE_LIMIT = 5000
 
     def __init__(
         self,
@@ -144,6 +174,7 @@ class CaptureStore:
         self.feature_schema_hash = feature_schema_hash(self.feature_names)
         self.enabled = bool(config.enabled)
         self._clock = clock or (lambda: datetime.now(timezone.utc))
+        self._clock_injected = clock is not None
         self._lock = threading.Lock()
         self._read_lock = threading.Lock()
         self._conn: sqlite3.Connection | None = None
@@ -151,6 +182,8 @@ class CaptureStore:
         self._last_write_at: str | None = None
         self._failure_count = 0
         self._row_count = 0
+        self._writes_since_prune = 0
+        self._last_prune_at: datetime | None = None
 
         if not self.enabled:
             logger.info("Capture store disabled by configuration.")
@@ -186,6 +219,12 @@ class CaptureStore:
         """Return the exact current row count (startup/prune bookkeeping only)."""
         row = self._conn.execute(_COUNT_SQL).fetchone()
         return int(row[0]) if row is not None else 0
+
+    def _now_utc(self) -> datetime:
+        """Return UTC now from the injected clock, else the system wall clock."""
+        if self._clock_injected:
+            return self._clock()
+        return datetime.now(timezone.utc)
 
     def _read_connection(self) -> sqlite3.Connection | None:
         """Lazily open the read-only WAL reader connection."""
@@ -234,6 +273,16 @@ class CaptureStore:
                         logger.warning("capture_rollback_failed", exc_info=True)
                 raise
             self._last_write_at = max(row.captured_at for row in batch)
+
+        # Retention runs strictly after the insert commit, in its own
+        # transaction, and never propagates into the write path (CAP-03, D-08).
+        self._writes_since_prune += len(batch)
+        if self._writes_since_prune >= self.config.prune_interval:
+            self._writes_since_prune = 0
+            try:
+                self._prune()
+            except Exception:
+                logger.warning("capture_prune_failed", exc_info=True)
         return len(batch)
 
     def record_batch_best_effort(self, rows: Sequence[CaptureRecord]) -> None:
@@ -245,6 +294,88 @@ class CaptureStore:
         except Exception:
             self._failure_count += 1
             logger.warning("capture_write_failed row_count=%d", len(rows), exc_info=True)
+
+    # -- retention --------------------------------------------------------
+
+    def prune_now(self) -> int:
+        """
+        Force one retention pass, ignoring the write interval.
+
+        Safe for the lifespan startup hook and tests: failures are logged and
+        return 0 instead of raising (CAP-04, D-08).
+        """
+        if not self.enabled or self._conn is None:
+            return 0
+        self._writes_since_prune = 0
+        try:
+            return self._prune()
+        except Exception:
+            logger.warning("capture_prune_failed", exc_info=True)
+            return 0
+
+    def _prune(self) -> int:
+        """
+        Delete age-expired rows, then enforce the row cap unlabeled-first.
+
+        Runs in its own ``BEGIN IMMEDIATE`` transaction under the writer lock.
+        Callers own failure handling; this rolls back before re-raising so a
+        failed statement never leaves the writer inside an explicit transaction.
+        """
+        if not self.enabled or self._conn is None:
+            return 0
+        cutoff = (self._now_utc() - timedelta(days=self.config.max_age_days)).strftime(
+            "%Y-%m-%dT%H:%M:%S.%fZ"
+        )
+        deleted_total = 0
+        with self._lock:
+            try:
+                self._conn.execute("BEGIN IMMEDIATE")
+
+                # (a) Age bound: hard cutoff, labeled and unlabeled alike.
+                cursor = self._conn.execute(
+                    _AGE_PRUNE_SQL, (cutoff, self.PRUNE_DELETE_LIMIT)
+                )
+                deleted_total += max(0, cursor.rowcount)
+
+                # (b) Row cap: oldest unlabeled first (D-06).
+                current = self._count_rows()
+                excess = current - int(self.config.max_rows)
+                while excess > 0:
+                    cursor = self._conn.execute(
+                        _UNLABELED_PRUNE_SQL,
+                        (min(excess, self.PRUNE_DELETE_LIMIT),),
+                    )
+                    deleted = max(0, cursor.rowcount)
+                    if deleted == 0:
+                        break
+                    deleted_total += deleted
+                    excess -= deleted
+
+                # (c) Only once unlabeled rows are exhausted, oldest labeled.
+                while excess > 0:
+                    cursor = self._conn.execute(
+                        _LABELED_PRUNE_SQL,
+                        (min(excess, self.PRUNE_DELETE_LIMIT),),
+                    )
+                    deleted = max(0, cursor.rowcount)
+                    if deleted == 0:
+                        break
+                    deleted_total += deleted
+                    excess -= deleted
+
+                # Exact refresh inside the prune transaction (D-11).
+                self._row_count = self._count_rows()
+                if deleted_total > 0:
+                    self._last_prune_at = self._now_utc()
+                self._conn.execute("COMMIT")
+            except BaseException:
+                if self._conn.in_transaction:
+                    try:
+                        self._conn.execute("ROLLBACK")
+                    except sqlite3.Error:
+                        logger.warning("capture_prune_rollback_failed", exc_info=True)
+                raise
+        return deleted_total
 
     @staticmethod
     def _row_params(row: CaptureRecord) -> tuple[Any, ...]:
