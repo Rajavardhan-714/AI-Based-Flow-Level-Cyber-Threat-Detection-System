@@ -118,6 +118,15 @@ class BatchPredictResponse(BaseModel):
     batch_latency_ms: float
 
 
+class CaptureHealth(BaseModel):
+    """Operational counters for the scored-flow capture store."""
+
+    enabled: bool
+    last_write_at: str | None = None
+    failure_count: int = 0
+    row_count: int = 0
+
+
 class HealthResponse(BaseModel):
     """Microservice health, model readiness, and operational status payload."""
 
@@ -126,4 +135,5 @@ class HealthResponse(BaseModel):
     models_loaded: dict[str, bool]
     uptime_seconds: float
     timestamp: str
+    capture: CaptureHealth | None = None
 

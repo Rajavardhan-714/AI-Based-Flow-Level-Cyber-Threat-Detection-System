@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import time
+from datetime import datetime, timezone
+from functools import partial
 from typing import Any
 
 import anyio
@@ -24,9 +25,12 @@ from fastapi import (
 )
 from fastapi.responses import JSONResponse
 
+from src.service.capture.config import env_positive_int
+from src.service.capture.records import build_capture_records
 from src.service.schemas import (
     BatchPredictRequest,
     BatchPredictResponse,
+    CaptureHealth,
     FlowInputRecord,
     HealthResponse,
     PredictionResponse,
@@ -40,25 +44,15 @@ router = APIRouter()
 DEFAULT_MAX_WS_FRAME_BYTES = 1024 * 1024  # 1 MiB per WebSocket frame
 DEFAULT_MAX_STREAM_BATCH = 1000  # mirrors the REST batch ceiling
 
+MAX_WS_FRAME_BYTES = env_positive_int("MAX_WS_FRAME_BYTES", DEFAULT_MAX_WS_FRAME_BYTES)
+MAX_STREAM_BATCH = env_positive_int("MAX_STREAM_BATCH", DEFAULT_MAX_STREAM_BATCH)
 
-def _env_positive_int(name: str, default: int) -> int:
-    """Read a positive integer environment variable, falling back safely."""
-    raw = os.getenv(name)
-    if raw is None:
-        return default
-    try:
-        value = int(raw)
-    except ValueError:
-        logger.warning("Ignoring invalid %s=%r; using %d.", name, raw, default)
-        return default
-    if value <= 0:
-        logger.warning("Ignoring non-positive %s=%r; using %d.", name, raw, default)
-        return default
-    return value
-
-
-MAX_WS_FRAME_BYTES = _env_positive_int("MAX_WS_FRAME_BYTES", DEFAULT_MAX_WS_FRAME_BYTES)
-MAX_STREAM_BATCH = _env_positive_int("MAX_STREAM_BATCH", DEFAULT_MAX_STREAM_BATCH)
+DISABLED_CAPTURE_BLOCK: dict[str, Any] = {
+    "enabled": False,
+    "last_write_at": None,
+    "failure_count": 0,
+    "row_count": 0,
+}
 
 
 def serialize_predictions(
@@ -101,12 +95,25 @@ async def health_probe(request: Request) -> HealthResponse:
 
     uptime = time.time() - getattr(request.app.state, "start_time", time.time())
 
+    # Capture health is additive: it never influences status/model_readiness or
+    # the HTTP code, and it is always a schema-valid, non-null object (D-11).
+    store = getattr(request.app.state, "capture_store", None)
+    if store is not None and store.enabled:
+        try:
+            capture = await anyio.to_thread.run_sync(store.health_snapshot)
+        except Exception:
+            logger.warning("capture health snapshot failed; reporting counters only.", exc_info=True)
+            capture = {"enabled": True, "last_write_at": None, "failure_count": 0, "row_count": 0}
+    else:
+        capture = DISABLED_CAPTURE_BLOCK
+
     resp = HealthResponse(
         status="healthy" if overall_healthy else "degraded",
         model_readiness=overall_healthy,
         models_loaded=models_loaded,
         uptime_seconds=round(uptime, 2),
         timestamp=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        capture=CaptureHealth(**capture),
     )
 
     if not overall_healthy:
@@ -127,12 +134,14 @@ async def predict_flows(
     payload: BatchPredictRequest | FlowInputRecord | list[FlowInputRecord],
     request: Request,
     format: str = Query(default="standard", pattern="^(standard|cef|json|siem)$"),
+    source: str | None = Query(default=None),
 ) -> Any:
     """
     Evaluate single or micro-batch flow telemetry records through the hybrid ensemble.
     Offloads CPU-bound gradient-boosted tree and Isolation Forest calculations
     to worker threads via anyio.to_thread.run_sync per T-12-04.
     Supports format selection: standard, cef, json/siem (PKG-03).
+    An optional ``source`` declaration can only downgrade the stored source (D-01).
     """
     pipeline = getattr(request.app.state, "pipeline", None)
     if not pipeline:
@@ -140,6 +149,9 @@ async def predict_flows(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Inference pipeline not initialized.",
         )
+
+    store = getattr(request.app.state, "capture_store", None)
+    baseline = store.config.source_baseline if store is not None else "live"
 
     is_single = False
     records: list[dict[str, Any]] = []
@@ -171,7 +183,9 @@ async def predict_flows(
 
     t0 = time.perf_counter()
     # Offload CPU inference to worker threadpool to preserve async event-loop responsiveness (T-12-04)
-    raw_predictions = await anyio.to_thread.run_sync(pipeline.process_batch, records)
+    raw_predictions, feat_matrix = await anyio.to_thread.run_sync(
+        partial(pipeline.process_batch, with_features=True), records
+    )
     total_batch_latency_ms = (time.perf_counter() - t0) * 1000.0
 
     prediction_responses = [
@@ -192,6 +206,24 @@ async def predict_flows(
         )
         for p in raw_predictions
     ]
+
+    # Best-effort capture before the early format returns so every transport
+    # path is durable (Pitfall 14). A capture error never reaches the response.
+    if store is not None and store.enabled:
+        try:
+            captured_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+            rows = build_capture_records(
+                records=records,
+                predictions=raw_predictions,
+                features=feat_matrix,
+                baseline=baseline,
+                model_id=store.model_id,
+                captured_at=captured_at,
+                declared_sources=[source] * len(records) if source else None,
+            )
+            await anyio.to_thread.run_sync(store.record_batch_best_effort, rows)
+        except Exception:
+            logger.warning("capture hook failed; continuing", exc_info=True)
 
     # Handle SIEM export format requests (PKG-03, D-03)
     if format == "cef":
