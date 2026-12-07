@@ -1,6 +1,6 @@
 """
-Integration Tests for /predict Capture, Source Authority, and Health Surface
-(Phase 14 — CAP-01, CAP-02, CAP-03, D-01, D-11, D-12)
+Integration Tests for /predict and /stream Capture, Source Authority, and Health Surface
+(Phase 14 — CAP-01, CAP-02, CAP-03, D-01, D-02, D-10, D-11, D-12)
 
 Every app is built from ``create_app()`` and shares one session-scoped real
 pipeline so the whole matrix runs inside a single model load. Capture rows are
@@ -24,6 +24,9 @@ from src.service.schemas import FlowInputRecord
 # monkeypatch target resolves to that instance instead of the module. Keep a
 # direct reference to the module object for attribute patching.
 service_app = import_module("src.service.app")
+# ``routes`` holds the mutable MAX_WS_FRAME_BYTES limit that the oversized-frame
+# test lowers, mirroring the style used by tests/test_service_api.py.
+service_routes = import_module("src.service.routes")
 
 DISABLED_CAPTURE = {
     "enabled": False,
@@ -354,3 +357,141 @@ def test_captured_scores_match_response_within_tolerance(app_client, live_flow):
     assert row["ueba_risk"] == pytest.approx(body["ueba_risk"], abs=1e-5)
     assert row["fused_risk"] == pytest.approx(body["fused_risk"], abs=1e-5)
     assert row["is_threat"] == body["is_threat"]
+
+
+def test_stream_frame_is_captured(app_client):
+    """Verify one /stream frame is persisted with the canonical vector and fields."""
+    with app_client.websocket_connect("/stream") as websocket:
+        websocket.send_json(_flow("stream-frame-001"))
+        frame = websocket.receive_json()
+
+    assert isinstance(frame, list) and len(frame) == 1
+    store = app_client.app.state.capture_store
+    row = store.get_flow("stream-frame-001")
+    assert row is not None
+    assert row["source"] == "live"
+    assert row["model_id"].startswith("m1-")
+    assert row["captured_at"].endswith("Z")
+    assert row["src_ip"] == "192.168.1.100"
+    assert row["dst_port"] == 80
+    assert len(row["features"]) == 77
+    assert list(row["features"]) == CIC_IDS2017_ORDERED_FEATURES
+
+
+def test_stream_connection_source_cannot_be_promoted(app_client):
+    """Verify a replay connection stays replay when frames and records claim live."""
+    live_record = _flow("stream-no-promote-001")
+    live_record["source"] = "live"
+
+    with app_client.websocket_connect("/stream?source=replay") as websocket:
+        websocket.send_json({"source": "live", "flows": [live_record]})
+        websocket.receive_json()
+
+    store = app_client.app.state.capture_store
+    row = store.get_flow("stream-no-promote-001")
+    assert row is not None
+    assert row["source"] == "replay"
+    assert store.query_training_eligible() == []
+
+
+def test_stream_unknown_connection_source_fails_closed(app_client):
+    """Verify ?source=demoo on connect resolves to demo and cannot be promoted."""
+    with app_client.websocket_connect("/stream?source=demoo") as websocket:
+        websocket.send_json({**_flow("stream-unknown-001"), "source": "live"})
+        websocket.receive_json()
+
+    row = app_client.app.state.capture_store.get_flow("stream-unknown-001")
+    assert row is not None
+    assert row["source"] == "demo"
+
+
+def test_stream_frame_source_stripped_from_features(app_client):
+    """Verify a frame-level source never becomes a stored flow feature."""
+    with app_client.websocket_connect("/stream") as websocket:
+        websocket.send_json({**_flow("stream-strip-001"), "source": "demo"})
+        frame = websocket.receive_json()
+
+    assert isinstance(frame, list) and len(frame) == 1
+    row = app_client.app.state.capture_store.get_flow("stream-strip-001")
+    assert row is not None
+    assert "source" not in row["features"]
+    assert set(row["features"]) == set(CIC_IDS2017_ORDERED_FEATURES)
+    assert row["source"] == "demo"
+
+
+def test_stream_record_source_downgrades_single_record(app_client):
+    """Verify a record-level source downgrades only that row inside a streamed batch."""
+    live = _flow("stream-record-live-001")
+    demo = _flow("stream-record-demo-001")
+    demo["source"] = "demo"
+
+    with app_client.websocket_connect("/stream") as websocket:
+        websocket.send_json({"flows": [live, demo]})
+        assert len(websocket.receive_json()) == 2
+
+    store = app_client.app.state.capture_store
+    assert store.get_flow("stream-record-live-001")["source"] == "live"
+    assert store.get_flow("stream-record-demo-001")["source"] == "demo"
+    assert {row["flow_id"] for row in store.query_training_eligible()} == {
+        "stream-record-live-001"
+    }
+
+
+def test_stream_survives_store_write_failure(app_client, monkeypatch):
+    """Verify a store failure leaves the frame unchanged and keeps the socket usable."""
+    store = app_client.app.state.capture_store
+
+    def _boom(_rows):
+        raise sqlite3.OperationalError("disk I/O error")
+
+    monkeypatch.setattr(store, "record_batch", _boom)
+    with app_client.websocket_connect("/stream") as websocket:
+        websocket.send_json(_flow("stream-broken-store-001"))
+        first = websocket.receive_json()
+        websocket.send_json(_flow("stream-broken-store-002"))
+        second = websocket.receive_json()
+
+        assert isinstance(first, list) and len(first) == 1
+        assert set(first[0]) == PREDICTION_KEYS
+        assert isinstance(second, list) and len(second) == 1
+        assert set(second[0]) == PREDICTION_KEYS
+
+    assert store.health_snapshot()["failure_count"] >= 2
+    assert store.count() == 0
+
+
+def test_stream_rejected_frame_writes_nothing(app_client, monkeypatch):
+    """Verify schema, JSON, and size rejections never write a capture row."""
+    monkeypatch.setattr(service_routes, "MAX_WS_FRAME_BYTES", 64)
+    store = app_client.app.state.capture_store
+
+    with app_client.websocket_connect("/stream") as websocket:
+        websocket.send_json({"flows": [{"src_port": 70000}]})
+        assert websocket.receive_json()["status"] == 422
+        websocket.send_text("{bad json")
+        assert websocket.receive_json()["status"] == 400
+        websocket.send_text("x" * 200)
+        assert websocket.receive_json()["status"] == 413
+
+    assert store.count() == 0
+
+
+def test_stream_rescore_keeps_single_row(app_client):
+    """Verify re-sending one flow_id upserts one row with a new captured_at."""
+    store = app_client.app.state.capture_store
+    payload = _flow("stream-rescore-001")
+
+    with app_client.websocket_connect("/stream") as websocket:
+        websocket.send_json(payload)
+        websocket.receive_json()
+        first = store.get_flow("stream-rescore-001")
+        payload["features"] = {"Total Fwd Packets": 42.0}
+        websocket.send_json(payload)
+        websocket.receive_json()
+        second = store.get_flow("stream-rescore-001")
+
+    assert first is not None and second is not None
+    assert store.count() == 1
+    assert second["first_captured_at"] == first["first_captured_at"]
+    assert second["captured_at"] != first["captured_at"]
+    assert second["features"]["Total Fwd Packets"] == pytest.approx(42.0)
