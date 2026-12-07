@@ -14,6 +14,7 @@ from typing import AsyncGenerator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.service.capture import CaptureConfig, CaptureStore, compute_model_id
 from src.service.routes import router
 from src.streaming.pipeline import StreamingInferencePipeline
 
@@ -72,10 +73,45 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         app.state.pipeline = None
         app.state.ready = False
 
+    # Capture is a best-effort sidecar: construction failure leaves the store
+    # None and never touches app.state.ready (CAP-03, D-11). A disabled config
+    # skips construction entirely so CAPTURE_ENABLED=0 never touches disk.
+    app.state.capture_store = None
+    try:
+        capture_config = CaptureConfig.from_env()
+        if capture_config.enabled:
+            active_pipeline = getattr(app.state, "pipeline", None)
+            if active_pipeline is not None:
+                model_id = compute_model_id(
+                    active_pipeline.artifact_paths,
+                    active_pipeline.fusion_method,
+                    getattr(active_pipeline.fuser, "threshold", None),
+                    override=capture_config.model_id_override,
+                )
+            else:
+                model_id = compute_model_id(
+                    {},
+                    fusion_method,
+                    None,
+                    override=capture_config.model_id_override,
+                )
+            app.state.capture_store = CaptureStore(capture_config, model_id)
+            logger.info("Capture store attached to app.state (model_id=%s).", model_id)
+    except Exception:
+        logger.warning("Failed to initialize capture store; continuing without capture.", exc_info=True)
+        app.state.capture_store = None
+
     yield
 
     logger.info("Shutting down threat detection microservice.")
     app.state.ready = False
+    capture_store = getattr(app.state, "capture_store", None)
+    if capture_store is not None:
+        try:
+            capture_store.close()
+        except Exception:
+            logger.warning("Failed to close capture store during shutdown.", exc_info=True)
+        app.state.capture_store = None
 
 
 def create_app() -> FastAPI:

@@ -113,6 +113,14 @@ class StreamingInferencePipeline:
         if not fusion_path.exists():
             fusion_path = self.model_dir / "fusion_model.pkl"
 
+        # Record the artifacts actually loaded so provenance hashes real bytes
+        # once at startup; never recompute per row (D-04).
+        self.artifact_paths: dict[str, str | None] = {
+            "xgb": str(xgb_path),
+            "ueba": str(ueba_path),
+            "fusion": str(fusion_path) if fusion_path.exists() else None,
+        }
+
         if fusion_path.exists():
             try:
                 self.fuser = RobustRiskFuser.load(fusion_path)

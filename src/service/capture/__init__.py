@@ -8,6 +8,7 @@ scores, per-row provenance, fail-closed source classification, and retention.
 from __future__ import annotations
 
 from src.service.capture.config import CaptureConfig
+from src.service.capture.model_id import compute_model_id
 from src.service.capture.records import CaptureRecord, build_capture_records
 from src.service.capture.source import classify_source
 from src.service.capture.store import CaptureStore
@@ -18,4 +19,5 @@ __all__ = [
     "CaptureRecord",
     "build_capture_records",
     "classify_source",
+    "compute_model_id",
 ]
