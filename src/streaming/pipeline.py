@@ -141,18 +141,26 @@ class StreamingInferencePipeline:
             self.fuser.threshold = float(self.threshold_override)
 
     def process_batch(
-        self, flow_records: Sequence[FlowRecord | RawFlowEvent]
-    ) -> list[StreamPrediction]:
+        self,
+        flow_records: Sequence[FlowRecord | RawFlowEvent],
+        *,
+        with_features: bool = False,
+    ) -> list[StreamPrediction] | tuple[list[StreamPrediction], np.ndarray]:
         """
         Score a micro-batch of flow records using vectorized feature extraction and model inference.
 
         Args:
             flow_records: Sequence of FlowRecord or RawFlowEvent objects.
+            with_features: When true, also return the exact (N, 77) matrix the
+                models consumed so capture can persist it without re-normalizing.
 
         Returns:
-            List of StreamPrediction objects with latency and threat metrics.
+            List of StreamPrediction objects with latency and threat metrics, or a
+            ``(predictions, feat_matrix)`` tuple when ``with_features`` is true.
         """
         if not flow_records:
+            if with_features:
+                return [], np.empty((0, 77), dtype=np.float32)
             return []
 
         t_start = time.perf_counter_ns()
@@ -191,7 +199,16 @@ class StreamingInferencePipeline:
         # Step 5: Construct enriched StreamPrediction objects
         predictions: list[StreamPrediction] = []
         for i, rec in enumerate(flow_records):
-            if isinstance(rec, FlowRecord):
+            if isinstance(rec, dict):
+                flow_id = str(rec.get("flow_id", f"unknown-{i}"))
+                src_ip = str(rec.get("src_ip", "0.0.0.0"))
+                dst_ip = str(rec.get("dst_ip", "0.0.0.0"))
+                src_port = int(rec.get("src_port", 0))
+                dst_port = int(rec.get("dst_port", 0))
+                protocol = int(rec.get("protocol", 6))
+                timestamp = float(rec.get("timestamp", 0.0) or 0.0)
+                duration = float(rec.get("duration", 0.0) or 0.0)
+            elif isinstance(rec, FlowRecord):
                 flow_id = rec.flow_id
                 src_ip = rec.src_ip
                 dst_ip = rec.dst_ip
@@ -236,6 +253,8 @@ class StreamingInferencePipeline:
             )
             predictions.append(pred)
 
+        if with_features:
+            return predictions, feat_matrix
         return predictions
 
     def process_stream(
