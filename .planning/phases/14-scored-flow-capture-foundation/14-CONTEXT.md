@@ -108,6 +108,7 @@ Deliver a durable, non-blocking capture store that persists every scored flow fr
 - **Archiving pruned rows** to Parquet/CSV before deletion — explicitly rejected for this phase (hard delete chosen).
 - **Raw request payload retention** — explicitly rejected (structured fields only).
 - **IP hashing/anonymization** — not needed now; raw IPs stay local and out of the CSV.
+- **Container writable capture mount (`docker-compose.yml`)** — deferred out of Phase 14. The shipped compose file is `read_only: true` with no writable data volume, so a containerized service starts with capture disabled; a `./data/capture` bind mount plus a UID-10001 write check would be required for durable containerized capture. **Owner:** deployment operator. **Forced later by:** the first real containerized deployment that needs durable capture. Phase 14 leaves `docker-compose.yml` untouched (see `14-PATTERNS.md` and `14-RESEARCH.md § Open Questions (RESOLVED)` item 5).
 
 </deferred>
 

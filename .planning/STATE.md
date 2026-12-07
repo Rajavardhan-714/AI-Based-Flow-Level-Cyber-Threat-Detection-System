@@ -3,15 +3,16 @@ gsd_state_version: "1.0"
 milestone: v1.4
 milestone_name: Labeled Capture & Training Export
 current_phase: 14
-status: planning
-stopped_at: v1.4 requirements + roadmap created (Phases 14–18); awaiting Phase 14 discussion
-last_updated: "2026-12-06T02:01:39.862Z"
-last_activity: 2026-12-06
-last_activity_desc: Milestone v1.4 requirements and roadmap created (Phases 14–18)
+current_phase_name: Scored-Flow Capture Foundation
+status: executing
+stopped_at: Phase 14 planned (4 plans, 3 waves); ready to execute
+last_updated: "2026-12-07T12:50:00.000Z"
+last_activity: 2026-12-07
+last_activity_desc: Phase 14 planned — Scored-Flow Capture Foundation (4 plans, 3 waves)
 progress:
   total_phases: 5
   completed_phases: 0
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
   percent: 0
 ---
@@ -23,14 +24,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-05)
 
 **Core value:** Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion, quality-gated synthetic data augmentation, domain-invariant unsupervised representation learning, and evasion-hardened streaming telemetry inference.
-**Current focus:** Planning Phase 14 — v1.4 roadmap complete (Phases 14–18)
+**Current focus:** Executing Phase 14 — Scored-Flow Capture Foundation (4 plans, 3 waves)
 
 ## Current Position
 
-Phase: 14 (not started)
-Plan: —
-Status: Ready to discuss Phase 14 — Scored-Flow Capture Foundation
-Last activity: 2026-12-06 — Milestone v1.4 requirements and roadmap created (Phases 14–18)
+Phase: 14 (Scored-Flow Capture Foundation) — READY TO EXECUTE
+Plan: 4 plans across 3 waves (14-01 → 14-02 → 14-03/14-04)
+Status: Ready to execute
+Last activity: 2026-12-07 — Phase 14 planned
 
 
 ## Performance Metrics
@@ -71,12 +72,13 @@ Last activity: 2026-12-06 — Milestone v1.4 requirements and roadmap created (P
 
 ## Session Continuity
 
-Last session: 2026-12-06T02:01:39.795Z
-Stopped at: Phase 14 context gathered
+Last session: 2026-12-07T12:50:00.000Z
+Stopped at: Phase 14 planned (4 plans, 3 waves)
 
-Next command: `/gsd-plan-phase 14`
-Resume file: .planning/phases/14-scored-flow-capture-foundation/14-CONTEXT.md
+Next command: `/gsd-execute-phase 14`
+Resume file: .planning/phases/14-scored-flow-capture-foundation/14-01-PLAN.md
 
 ## Operator Next Steps
 
-- Run `/gsd-plan-phase 14` to plan the capture foundation from CONTEXT.md
+- Run `/gsd-execute-phase 14` to build the capture foundation
+- Review the plans first with `cat .planning/phases/14-scored-flow-capture-foundation/*-PLAN.md`
