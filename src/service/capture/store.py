@@ -117,6 +117,11 @@ _ELIGIBLE_SELECT_SQL = (
 )
 _COUNT_SQL = "SELECT COUNT(*) FROM flows"
 _COUNT_BY_SOURCE_SQL = "SELECT source, COUNT(*) FROM flows GROUP BY source"
+# Counts rows that already exist before an upsert so the exact row count can be
+# maintained without a full-table scan on every write (SQLITE_MAX_VARIABLE_NUMBER
+# is 32766 in current builds; 500 keeps the statement well inside older limits).
+_EXISTING_FLOW_IDS_SQL = "SELECT COUNT(*) FROM flows WHERE flow_id IN ({placeholders})"
+_EXISTING_FLOW_IDS_CHUNK = 500
 
 # Retention (CAP-04, D-05..D-08). Constant table/column names, bound values only.
 _AGE_PRUNE_SQL = """
@@ -220,6 +225,19 @@ class CaptureStore:
         row = self._conn.execute(_COUNT_SQL).fetchone()
         return int(row[0]) if row is not None else 0
 
+    def _count_existing_flow_ids(self, flow_ids: Sequence[str]) -> int:
+        """Return how many ids already exist; caller holds the writer lock/txn."""
+        ids = [str(flow_id) for flow_id in flow_ids]
+        existing = 0
+        for start in range(0, len(ids), _EXISTING_FLOW_IDS_CHUNK):
+            chunk = ids[start : start + _EXISTING_FLOW_IDS_CHUNK]
+            placeholders = ",".join("?" for _ in chunk)
+            row = self._conn.execute(
+                _EXISTING_FLOW_IDS_SQL.format(placeholders=placeholders), chunk
+            ).fetchone()
+            existing += int(row[0]) if row is not None else 0
+        return existing
+
     def _now_utc(self) -> datetime:
         """Return UTC now from the injected clock, else the system wall clock."""
         if self._clock_injected:
@@ -263,6 +281,9 @@ class CaptureStore:
         with self._lock:
             try:
                 self._conn.execute("BEGIN IMMEDIATE")
+                existing = self._count_existing_flow_ids(
+                    [row.flow_id for row in batch]
+                )
                 self._conn.executemany(_UPSERT_SQL, params)
                 self._conn.execute("COMMIT")
             except BaseException:
@@ -272,6 +293,8 @@ class CaptureStore:
                     except sqlite3.Error:
                         logger.warning("capture_rollback_failed", exc_info=True)
                 raise
+            # Exact live count: upserts of existing flow ids are not new rows.
+            self._row_count = max(0, self._row_count + len(batch) - existing)
             self._last_write_at = max(row.captured_at for row in batch)
 
         # Retention runs strictly after the insert commit, in its own
@@ -472,7 +495,7 @@ class CaptureStore:
         return counts
 
     def health_snapshot(self) -> dict[str, Any]:
-        """Return the cached capture health counters (never raises)."""
+        """Return the exact capture health counters (never raises)."""
         return {
             "enabled": self.enabled,
             "last_write_at": self._last_write_at,

@@ -238,6 +238,31 @@ def test_prune_refreshes_cached_row_count(tmp_path):
         store.close()
 
 
+def test_health_row_count_is_exact_after_each_write(tmp_path):
+    """Verify /health row_count tracks inserts and upserts without waiting for prune."""
+    store = _make_store(tmp_path, max_rows=100)
+    try:
+        now = _utc_now()
+        stamp = _stamp(now)
+        assert store.health_snapshot()["row_count"] == 0
+
+        store.record_batch([_record("a", stamp), _record("b", stamp)])
+        assert store.health_snapshot()["row_count"] == store.count() == 2
+
+        # Re-scoring an existing flow id must not inflate the count.
+        store.record_batch([_record("a", stamp)])
+        assert store.health_snapshot()["row_count"] == store.count() == 2
+
+        # Mixed batches count only genuinely new ids.
+        store.record_batch([_record("b", stamp), _record("c", stamp)])
+        assert store.health_snapshot()["row_count"] == store.count() == 3
+
+        store.record_batch([_record("a", stamp), _record("b", stamp), _record("c", stamp)])
+        assert store.health_snapshot()["row_count"] == store.count() == 3
+    finally:
+        store.close()
+
+
 def test_age_cutoff_comes_from_config(tmp_path):
     """Verify the age cutoff is derived from max_age_days, not a hard-coded 30."""
     store = _make_store(tmp_path, max_age_days=1)
