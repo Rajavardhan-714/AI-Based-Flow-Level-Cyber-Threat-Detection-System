@@ -4,10 +4,12 @@ import { useTelemetry } from '../context/TelemetryContext';
 import type { Route } from '../router';
 import { displayAlerts, displayHero, displayLatency, displayRows } from '../demo/canonical';
 import { SAMPLE_ACTION_NOTE, gateReason } from '../services/actions';
+import { MAX_THREAT_BATCH, clampThreatCount } from '../dev/threats';
 import { compareSeverity } from '../utils/severitySort';
 import type { TrafficRowData } from '../types';
 import {
   ActionRow,
+  Button,
   Card,
   Gauge,
   InfoPopover,
@@ -29,16 +31,19 @@ function SampleChip({ show }: { show: boolean }) {
 }
 
 export const LiveMonitor: React.FC<LiveMonitorProps> = ({ navigate }) => {
-  const { state, retryConnection, triggerDevReplay } = useTelemetry();
+  const { state, retryConnection, triggerDevReplay, sendThreatFlows } = useTelemetry();
   const [sortColumn, setSortColumn] = useState<'time' | 'status'>('status');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [notice, setNotice] = useState<string | null>(null);
+  const [threatCountInput, setThreatCountInput] = useState('10');
+  const [threatSending, setThreatSending] = useState(false);
 
   const alerts = displayAlerts(state);
   const hero = displayHero(state);
   const rows = displayRows(state);
   const latency = displayLatency(state);
-  const showSample = state.isDemoMode || state.isReplaying;
+  const hasSampleFlows = state.flows.some((flow) => flow.isSample);
+  const showSample = state.isDemoMode || state.isReplaying || hasSampleFlows;
 
   const worstThreat = alerts.find(
     (alert) => alert.status === 'Ongoing' && alert.severity === 'threat'
@@ -83,6 +88,26 @@ export const LiveMonitor: React.FC<LiveMonitorProps> = ({ navigate }) => {
   };
 
   const sampleAction = () => setNotice(SAMPLE_ACTION_NOTE);
+
+  const threatCount = clampThreatCount(Number.parseInt(threatCountInput, 10));
+
+  const handleSendThreats = async () => {
+    setThreatCountInput(String(threatCount));
+    setNotice(null);
+    setThreatSending(true);
+    try {
+      const sent = await sendThreatFlows(threatCount);
+      setNotice(
+        sent === 1
+          ? 'Sent 1 threat flow through POST /predict.'
+          : `Sent ${sent} threat flows through POST /predict.`
+      );
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Could not send threat flows.');
+    } finally {
+      setThreatSending(false);
+    }
+  };
 
   const emptyText = state.isDemoMode
     ? 'No traffic recorded.'
@@ -187,6 +212,44 @@ export const LiveMonitor: React.FC<LiveMonitorProps> = ({ navigate }) => {
                   void triggerDevReplay();
                 }}
               />
+            )}
+            {import.meta.env.DEV && (
+              <div className="flex flex-col gap-3 border-b border-hairline py-3.5 last:border-b-0">
+                <div className="space-y-0.5">
+                  <h4 className="font-sans font-semibold text-body-md text-ink">
+                    Send threat flows
+                  </h4>
+                  <p className="font-sans text-label-md text-ink-muted">
+                    Scores {threatCount} approved threat samples through POST /predict. Sample
+                    data only.</p>
+                </div>
+                <div className="flex shrink-0 items-end gap-2">
+                  <label className="flex flex-col gap-1">
+                    <span className="font-sans text-label-sm text-ink-muted">Threats</span>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={MAX_THREAT_BATCH}
+                      step={1}
+                      value={threatCountInput}
+                      onChange={(event) => setThreatCountInput(event.target.value)}
+                      aria-label={`Number of threat flows to send (1 to ${MAX_THREAT_BATCH})`}
+                      className="min-h-[44px] w-20 rounded border border-hairline bg-surface px-3 text-center font-mono text-body-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+                    />
+                  </label>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      void handleSendThreats();
+                    }}
+                    loading={threatSending}
+                    loadingText="Sending…"
+                  >
+                    Send threats
+                  </Button>
+                </div>
+              </div>
             )}
           </div>
 

@@ -30,6 +30,7 @@ import type { HealthPollerState } from '../services/healthPoller';
 import { loadThresholds, ThresholdLoadError } from '../services/thresholds';
 import { DEMO_BANNER_TEXT } from '../services/formatters';
 import { runReplay, loadSampleFlowsFixture } from '../dev/replay';
+import { buildThreatBatch, loadThreatFixtureFlows } from '../dev/threats';
 import {
   createInitialTelemetryState,
   telemetryReducer,
@@ -208,6 +209,34 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   }, [state.thresholds, ingestFlows]);
 
+  /**
+   * Dev-only: score `count` clones of the approved threat fixture through
+   * POST /predict. Returns the number of flows scored. Production no-op.
+   */
+  const sendThreatFlows = useCallback(
+    async (count: number): Promise<number> => {
+      if (import.meta.env.PROD) return 0;
+
+      const threatFlows = await loadThreatFixtureFlows();
+      const batch = buildThreatBatch(threatFlows, count);
+
+      dispatch({ type: 'SET_REPLAY_ACTIVE', payload: { isReplaying: true } });
+      try {
+        const records = await runReplay({
+          flows: batch,
+          thresholds: state.thresholds,
+          postBatchFn: postPredictBatch,
+          nowSeconds: Date.now() / 1000,
+        });
+        ingestFlows(records, false);
+        return records.length;
+      } finally {
+        dispatch({ type: 'SET_REPLAY_ACTIVE', payload: { isReplaying: false } });
+      }
+    },
+    [state.thresholds, ingestFlows]
+  );
+
   // ---------------------------------------------------------------------------
   // Context value
   // ---------------------------------------------------------------------------
@@ -218,8 +247,9 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       retryConnection,
       toggleDemoMode,
       triggerDevReplay,
+      sendThreatFlows,
     }),
-    [state, ingestFlows, retryConnection, toggleDemoMode, triggerDevReplay]
+    [state, ingestFlows, retryConnection, toggleDemoMode, triggerDevReplay, sendThreatFlows]
   );
 
   return (

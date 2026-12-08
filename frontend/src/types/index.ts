@@ -217,6 +217,8 @@ export interface TelemetryContextValue {
   retryConnection: () => void;
   toggleDemoMode: (on: boolean) => void;
   triggerDevReplay: () => Promise<void>;
+  /** Dev-only: score N threat-fixture clones through POST /predict; returns the count scored. */
+  sendThreatFlows: (count: number) => Promise<number>;
 }
 
 

@@ -34,7 +34,10 @@ export const Alerts: React.FC<AlertsProps> = ({ navigate }) => {
 
   const alerts = displayAlerts(state);
   const hero = displayHero(state);
-  const showSample = state.isDemoMode || state.isReplaying;
+  const hasSampleAlerts = state.alerts.some((alert) =>
+    alert.flows.some((flow) => flow.isSample)
+  );
+  const showSample = state.isDemoMode || state.isReplaying || hasSampleAlerts;
 
   const counts: Record<Filter, number> = {
     all: alerts.length,

@@ -81,6 +81,7 @@ function setTelemetry(state: TelemetryState) {
     retryConnection: vi.fn(),
     toggleDemoMode: vi.fn(),
     triggerDevReplay: vi.fn().mockResolvedValue(undefined),
+    sendThreatFlows: vi.fn().mockResolvedValue(0),
   };
   mocks.telemetry.current = value;
 }
