@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v1.4
 milestone_name: Labeled Capture & Training Export
-current_phase: 14
-current_phase_name: Scored-Flow Capture Foundation
-status: executing
-stopped_at: Phase 14 planned (4 plans, 3 waves); ready to execute
-last_updated: "2026-12-07T12:50:00.000Z"
-last_activity: 2026-12-07
-last_activity_desc: Phase 14 planned — Scored-Flow Capture Foundation (4 plans, 3 waves)
+current_phase: 15
+current_phase_name: Operator Triage & Labeling API
+status: planning
+stopped_at: Phase 14 complete, ready to plan Phase 15
+last_updated: "2026-12-08T03:07:35.618Z"
+last_activity: 2026-12-08
+last_activity_desc: Phase 14 complete, transitioned to Phase 15
 progress:
   total_phases: 5
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 0
-  percent: 0
+  completed_plans: 4
+  percent: 20
 ---
 
 # Project State
@@ -24,14 +24,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-05)
 
 **Core value:** Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion, quality-gated synthetic data augmentation, domain-invariant unsupervised representation learning, and evasion-hardened streaming telemetry inference.
-**Current focus:** Executing Phase 14 — Scored-Flow Capture Foundation (4 plans, 3 waves)
+**Current focus:** Phase 15 — Operator Triage & Labeling API
 
 ## Current Position
 
-Phase: 14 (Scored-Flow Capture Foundation) — READY TO EXECUTE
-Plan: 4 plans across 3 waves (14-01 → 14-02 → 14-03/14-04)
-Status: Ready to execute
-Last activity: 2026-12-07 — Phase 14 planned
+Phase: 15 — Operator Triage & Labeling API
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-08 — Phase 14 complete, transitioned to Phase 15
 
 
 ## Performance Metrics
@@ -73,12 +73,12 @@ Last activity: 2026-12-07 — Phase 14 planned
 ## Session Continuity
 
 Last session: 2026-12-07T12:50:00.000Z
-Stopped at: Phase 14 planned (4 plans, 3 waves)
+Stopped at: Phase 14 complete, ready to plan Phase 15
 
-Next command: `/gsd-execute-phase 14`
-Resume file: .planning/phases/14-scored-flow-capture-foundation/14-01-PLAN.md
+Next command: `/gsd-plan-phase 15`
+Resume file: (none — Phase 15 not planned yet)
 
 ## Operator Next Steps
 
-- Run `/gsd-execute-phase 14` to build the capture foundation
-- Review the plans first with `cat .planning/phases/14-scored-flow-capture-foundation/*-PLAN.md`
+- Run `/gsd-plan-phase 15` to plan the labeling API
+- Optionally review the completed Phase 14 artifacts under `.planning/phases/14-scored-flow-capture-foundation/`

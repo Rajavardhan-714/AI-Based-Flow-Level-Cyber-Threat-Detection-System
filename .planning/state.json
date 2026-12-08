@@ -71,7 +71,7 @@
     {
       "number": "14",
       "name": "Scored-Flow Capture Foundation",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "15",
@@ -96,8 +96,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 1 of 5 · 0% · executing"
+    "label": "Advance to the next step (plan phase 15)",
+    "reason": "Phase 2 of 5 — needs a plan"
   },
-  "updated_at": "2026-12-07T12:22:46.278Z"
+  "updated_at": "2026-12-08T03:07:35.647Z"
 }

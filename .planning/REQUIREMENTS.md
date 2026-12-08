@@ -12,19 +12,19 @@ Requirements for the labeled-capture and training-export milestone. Each maps to
 
 ### Capture & Persistence
 
-- [ ] **CAP-01**: The service persists every scored flow from `POST /predict` and the `/stream` path to a durable local store (SQLite via stdlib `sqlite3`, WAL mode) capturing: `flow_id`, capture timestamp, `src_ip`, `dst_ip`, `src_port`, `dst_port`, `protocol`, `duration`, `xgb_prob`, `ueba_risk`, `fused_risk`, `is_threat`, `latency_ms`, and the full canonical 77-feature vector produced by `StreamFeatureNormalizer` / `CIC_IDS2017_ORDERED_FEATURES`.
+- [x] **CAP-01**: The service persists every scored flow from `POST /predict` and the `/stream` path to a durable local store (SQLite via stdlib `sqlite3`, WAL mode) capturing: `flow_id`, capture timestamp, `src_ip`, `dst_ip`, `src_port`, `dst_port`, `protocol`, `duration`, `xgb_prob`, `ueba_risk`, `fused_risk`, `is_threat`, `latency_ms`, and the full canonical 77-feature vector produced by `StreamFeatureNormalizer` / `CIC_IDS2017_ORDERED_FEATURES`.
   - _Acceptance:_ After a `/predict` (and a `/stream` frame), the flow is queryable by `flow_id` with all required fields and exactly 77 feature keys. Capture is idempotent — re-scoring the same `flow_id` does not create a duplicate row.
   - _Verification:_ Automated test asserts row presence, field completeness, feature count = 77, and idempotent re-insert.
 
-- [ ] **CAP-02**: Capture records a `source` classification for every flow — `live`, `demo`, or `replay` — and the export layer treats `demo`/`replay` as ineligible for training data by default. The server-side default is the authority; client-declared sample/demo flags alone must not be able to cause demo traffic to be exported as training truth.
+- [x] **CAP-02**: Capture records a `source` classification for every flow — `live`, `demo`, or `replay` — and the export layer treats `demo`/`replay` as ineligible for training data by default. The server-side default is the authority; client-declared sample/demo flags alone must not be able to cause demo traffic to be exported as training truth.
   - _Acceptance:_ A flow ingested as demo/replay is stored with its `source` and is excluded from any default export query. An export with only demo/replay rows produces zero training rows.
   - _Verification:_ Automated test seeds `live` + `demo` + `replay` rows and asserts the default export contains only `live` rows.
 
-- [ ] **CAP-03**: Capture never blocks or fails inference. Any store error (lock, disk, serialization) is caught, logged, and counted; the `/predict` and `/stream` responses remain successful and unchanged.
+- [x] **CAP-03**: Capture never blocks or fails inference. Any store error (lock, disk, serialization) is caught, logged, and counted; the `/predict` and `/stream` responses remain successful and unchanged.
   - _Acceptance:_ With a deliberately failing store injected, `/predict` still returns HTTP 200 with valid scores and `/stream` continues to emit frames; the failure is observable in logs/metrics.
   - _Verification:_ Fault-injection test asserts response success and a non-zero capture-failure counter.
 
-- [ ] **CAP-04**: The store enforces a configurable retention policy (`CAPTURE_MAX_ROWS`, `CAPTURE_MAX_AGE_DAYS`) that prunes the oldest rows opportunistically without blocking request handling, and exposes current row counts.
+- [x] **CAP-04**: The store enforces a configurable retention policy (`CAPTURE_MAX_ROWS`, `CAPTURE_MAX_AGE_DAYS`) that prunes the oldest rows opportunistically without blocking request handling, and exposes current row counts.
   - _Acceptance:_ Inserting beyond the configured cap prunes to the cap; rows older than the age limit are removed; counts are queryable.
   - _Verification:_ Automated test inserts past the cap and asserts pruning to bounds and age-based deletion.
 
@@ -126,10 +126,23 @@ Deferred to a later milestone. Tracked but not in the current roadmap.
 
 ## Traceability
 
-| Requirement | Category | Roadmap phase |
-|---|---|---|
-| CAP-01 – CAP-04 | Capture & Persistence | Phase 14 |
-| LBL-01 – LBL-04 | Triage & Labeling | Phase 15 |
-| EXP-01 – EXP-04 | CSV Export & Schema | Phase 16 |
-| UI-01 – UI-03 | UI Integration | Phase 17 |
-| TRN-01 – TRN-03 | Training Validation | Phase 18 |
+| Requirement | Category | Roadmap phase | Status |
+|---|---|---|---|
+| CAP-01 | Capture & Persistence | Phase 14 | Complete |
+| CAP-02 | Capture & Persistence | Phase 14 | Complete |
+| CAP-03 | Capture & Persistence | Phase 14 | Complete |
+| CAP-04 | Capture & Persistence | Phase 14 | Complete |
+| LBL-01 | Triage & Labeling | Phase 15 | Pending |
+| LBL-02 | Triage & Labeling | Phase 15 | Pending |
+| LBL-03 | Triage & Labeling | Phase 15 | Pending |
+| LBL-04 | Triage & Labeling | Phase 15 | Pending |
+| EXP-01 | CSV Export & Schema | Phase 16 | Pending |
+| EXP-02 | CSV Export & Schema | Phase 16 | Pending |
+| EXP-03 | CSV Export & Schema | Phase 16 | Pending |
+| EXP-04 | CSV Export & Schema | Phase 16 | Pending |
+| TRN-01 | Training Validation | Phase 18 | Pending |
+| TRN-02 | Training Validation | Phase 18 | Pending |
+| TRN-03 | Training Validation | Phase 18 | Pending |
+| UI-01 | UI Integration | Phase 17 | Pending |
+| UI-02 | UI Integration | Phase 17 | Pending |
+| UI-03 | UI Integration | Phase 17 | Pending |

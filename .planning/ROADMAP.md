@@ -66,16 +66,16 @@
   2. Demo/replay flows are stored but excluded from training-eligible data by default, server-side.
   3. With the store forced to fail, `/predict` and `/stream` still succeed unchanged.
   4. Exceeding the retention cap or age limit prunes old rows to bounds.
-**Plans**: 4 plans
+**Plans**: 4/4 plans complete
 **Wave 1**
-  - [ ] 14-01-PLAN.md — Capture package, source classifier, record builder, `process_batch(with_features=True)`, and Wave 0 store/unit tests (CAP-01, CAP-02)
+  - [x] 14-01-PLAN.md — Capture package, source classifier, record builder, `process_batch(with_features=True)`, and Wave 0 store/unit tests (CAP-01, CAP-02)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-  - [ ] 14-02-PLAN.md — Model provenance, lifespan wiring, `/predict` capture hook, and additive `/health` capture block (CAP-01, CAP-02, CAP-03)
+  - [x] 14-02-PLAN.md — Model provenance, lifespan wiring, `/predict` capture hook, and additive `/health` capture block (CAP-01, CAP-02, CAP-03)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-  - [ ] 14-03-PLAN.md — `/stream` capture parity and connection-level source authority (CAP-01, CAP-02, CAP-03)
-  - [ ] 14-04-PLAN.md — Retention pruning (row/age caps, unlabeled-first, hard delete) and retention tests (CAP-04)
+  - [x] 14-03-PLAN.md — `/stream` capture parity and connection-level source authority (CAP-01, CAP-02, CAP-03)
+  - [x] 14-04-PLAN.md — Retention pruning (row/age caps, unlabeled-first, hard delete) and retention tests (CAP-04)
 
 #### Phase 15: Operator Triage & Labeling API
 **Goal**: Alert-level operator labels (Benign / Attack + canonical category) applied to contributing flows with auditable provenance.
@@ -138,7 +138,7 @@
 | 11. Streaming Flow Inference Engine | v1.2 | 3/3 | Complete | 2026-11-08 |
 | 12. Production Packaging & SIEM | v1.2 | 3/3 | Complete | 2026-11-09 |
 | 13. Sentinel AI Mist & Plum Web Frontend | v1.3 | 6/6 | Complete | 2026-12-05 |
-| 14. Scored-Flow Capture Foundation | v1.4 | 0/4 | Planned | - |
+| 14. Scored-Flow Capture Foundation | v1.4 | 4/4 | Complete | 2026-12-08 |
 | 15. Operator Triage & Labeling API | v1.4 | 0/? | Not started | - |
 | 16. Canonical CSV Export API | v1.4 | 0/? | Not started | - |
 | 17. Dashboard Triage & Export UI | v1.4 | 0/? | Not started | - |
