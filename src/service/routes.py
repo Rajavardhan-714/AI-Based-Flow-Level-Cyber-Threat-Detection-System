@@ -221,6 +221,7 @@ async def predict_flows(
                 model_id=store.model_id,
                 captured_at=captured_at,
                 declared_sources=[source] * len(records) if source else None,
+                prefixes=store.config.demo_prefixes,
             )
             await anyio.to_thread.run_sync(store.record_batch_best_effort, rows)
         except Exception:
@@ -416,6 +417,7 @@ async def stream_telemetry_endpoint(
                         model_id=store.model_id,
                         captured_at=captured_at,
                         declared_sources=[frame_source] * len(records),
+                        prefixes=store.config.demo_prefixes,
                     )
                     await anyio.to_thread.run_sync(store.record_batch_best_effort, rows)
                 except Exception:

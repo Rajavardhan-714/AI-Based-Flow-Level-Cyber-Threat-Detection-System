@@ -186,6 +186,23 @@ def test_per_record_source_downgrades_only_that_record(app_client):
     assert {row["flow_id"] for row in store.query_training_eligible()} == {"record-live-001"}
 
 
+def test_configured_demo_prefixes_are_applied(make_client, monkeypatch):
+    """Verify CAPTURE_DEMO_FLOW_PREFIXES replaces the default fixture prefixes."""
+    monkeypatch.setenv("CAPTURE_DEMO_FLOW_PREFIXES", "custom-prefix-")
+    with make_client() as client:
+        response = client.post("/predict", json=_flow("custom-prefix-001"))
+        assert response.status_code == 200
+
+        row = client.app.state.capture_store.get_flow("custom-prefix-001")
+        assert row["source"] == "demo"
+        assert row["source_reason"] == "auto:fixture_flow_id"
+
+        # The configured list replaces the defaults: a default-prefixed id stays live.
+        response = client.post("/predict", json=_flow("sample-001"))
+        assert response.status_code == 200
+        assert client.app.state.capture_store.get_flow("sample-001")["source"] == "live"
+
+
 def test_baseline_demo_cannot_be_promoted(make_client, monkeypatch):
     """Verify a live declaration cannot beat a demo server baseline."""
     monkeypatch.setenv("CAPTURE_SOURCE_BASELINE", "demo")
