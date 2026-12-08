@@ -8,6 +8,11 @@ per-alert **SHAP explanations**, and evaluates whether **synthetic data
 augmentation** (CTGAN, TVAE, GaussianCopula, SMOTE) improves detection of
 rare attack classes.
 
+> **What "prediction" means here.** Sentinel assigns each scored network flow a
+> **per-flow threat probability**, which the service and dashboard convert into a
+> risk tier and alerts. It does **not** forecast future attacks, attacker intent,
+> or attack timing; it scores traffic that has already been observed.
+
 ---
 
 ## Key Capabilities
@@ -29,6 +34,15 @@ rare attack classes.
 | **Evasion Robustness** | Feature perturbation toward benign centroid (0–50%) |
 | **Privacy Check** | Distance-to-Closest-Record (DCR) near-copy leakage test |
 | **Dashboard** | Streamlit app with risk trends, alert table, SHAP bar charts |
+
+---
+
+## Project Summary
+
+For a plain-language walkthrough of the full system — how a raw flow travels
+from the dataset through training, the FastAPI engine, and the React dashboard,
+plus a page-by-page guide to Monitor / Alerts / Alert Detail / Health / Connect —
+see **[`docs/PROJECT_SUMMARY.md`](docs/PROJECT_SUMMARY.md)**.
 
 ---
 
