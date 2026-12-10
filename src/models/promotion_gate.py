@@ -32,6 +32,7 @@ class PromotionTolerances:
     max_evasion_f1_drop: float = 0.03
     max_p95_latency_ms: float = 50.0
     min_clean_f1: float = 0.70
+    min_evasion_f1: float = 0.70
 
 
 def _apply_centroid_evasion(
@@ -144,6 +145,10 @@ def check_promotion_gate(
     if clean_f1 < tol.min_clean_f1:
         reasons.append(
             f"clean_f1 {clean_f1:.4f} is below minimum floor {tol.min_clean_f1:.4f}."
+        )
+    if evasion_f1 < tol.min_evasion_f1:
+        reasons.append(
+            f"evasion_f1 {evasion_f1:.4f} is below minimum floor {tol.min_evasion_f1:.4f}."
         )
     if p95_ms > tol.max_p95_latency_ms:
         reasons.append(

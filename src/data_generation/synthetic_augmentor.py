@@ -15,11 +15,11 @@ import yaml  # noqa: E402
 from imblearn.over_sampling import SMOTE  # noqa: E402
 from sdv.single_table import CTGANSynthesizer, TVAESynthesizer  # noqa: E402
 from sdv.metadata import SingleTableMetadata  # noqa: E402
-from src.data_generation.rare_class_handler import (
+from src.data_generation.rare_class_handler import (  # noqa: E402
     MIN_GENERATIVE_SAMPLES,
     augment_rare_dataframe,
     should_use_generative_model,
-)  # noqa: E402
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -111,6 +111,7 @@ def main():
     # ─── 2. CTGAN & TVAE ───
     ctgan_dfs = []
     tvae_dfs = []
+    interpolated_dfs = []
     
     for cls in target_groups:
         count = int((df["MetricGroup"] == cls).sum())
@@ -128,7 +129,8 @@ def main():
                 target_class=cls,
                 n_samples=200,
             )
-            rare_df.to_parquet(synth_dir / f"{cls.lower()}_interpolated.parquet", index=False)
+            if not rare_df.empty:
+                interpolated_dfs.append(rare_df)
             continue
             
         logger.info(f"Training CTGAN on class {cls} (n={count})...")
@@ -154,6 +156,14 @@ def main():
     if tvae_dfs:
         pd.concat(tvae_dfs).to_parquet(synth_dir / "tvae_augmented.parquet", index=False)
         logger.info(f"Saved TVAE augmented data to {synth_dir / 'tvae_augmented.parquet'}")
+
+    if interpolated_dfs:
+        pd.concat(interpolated_dfs, ignore_index=True).to_parquet(
+            synth_dir / "rare_interpolated.parquet", index=False
+        )
+        logger.info(
+            f"Saved rare-class interpolations to {synth_dir / 'rare_interpolated.parquet'}"
+        )
         
 
 if __name__ == "__main__":

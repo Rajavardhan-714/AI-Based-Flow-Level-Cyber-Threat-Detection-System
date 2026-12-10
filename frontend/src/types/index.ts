@@ -244,6 +244,7 @@ export interface TelemetryState {
   heroSubline: string;
   alertVerdicts?: Record<string, LabelVerdict>;
   captureStatus?: CaptureStatus | null;
+  captureStatusError?: string | null;
 }
 
 export type TelemetryAction =
@@ -255,7 +256,7 @@ export type TelemetryAction =
   | { type: 'TOGGLE_DEMO_MODE'; payload: { isDemoMode: boolean; nowMs?: number } }
   | { type: 'SET_REPLAY_ACTIVE'; payload: { isReplaying: boolean } }
   | { type: 'SET_ALERT_VERDICT'; payload: { alertId: string; verdict: LabelVerdict } }
-  | { type: 'SET_CAPTURE_STATUS'; payload: { status: CaptureStatus | null } };
+  | { type: 'SET_CAPTURE_STATUS'; payload: { status: CaptureStatus | null; error?: string | null } };
 
 export interface TelemetryContextValue {
   state: TelemetryState;

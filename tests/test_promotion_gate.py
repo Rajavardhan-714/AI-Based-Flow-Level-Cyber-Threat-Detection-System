@@ -6,8 +6,6 @@ from __future__ import annotations
 
 import json
 
-import pandas as pd
-
 from src.data.captured_export import load_captured_export_csv
 from src.data.temporal_splitter import split_captured_temporal
 from src.models.captured_retrainer import RetrainConfig, retrain_from_captured_csv
@@ -47,6 +45,17 @@ def test_gate02_passes_non_regressing_candidate():
     verdict = check_promotion_gate(candidate, baseline)
     assert verdict["passed"] is True
     assert verdict["reasons"] == []
+
+
+def test_gate02_blocks_evasion_f1_below_floor_without_baseline():
+    """A first promotion must not pass when the evasion score collapses."""
+    candidate = {"clean_f1": 0.95, "evasion_f1": 0.05, "p95_latency_ms": 2.0}
+    verdict = check_promotion_gate(candidate)
+    assert verdict["passed"] is False
+    assert any(
+        "evasion_f1" in reason and "minimum floor" in reason
+        for reason in verdict["reasons"]
+    )
 
 
 def test_gate02_blocks_clean_f1_evasion_f1_and_latency_regressions():

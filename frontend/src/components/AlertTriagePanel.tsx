@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Tag } from 'lucide-react';
 import { useTelemetry } from '../context/TelemetryContext';
 import {
@@ -24,6 +24,14 @@ export const AlertTriagePanel: React.FC<AlertTriagePanelProps> = ({ alert }) => 
   );
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // The panel can be reused across alert routes, so re-sync the form whenever the
+  // selected alert (or its stored verdict) changes instead of keeping stale input.
+  useEffect(() => {
+    setCategory(existingVerdict?.label_multiclass ?? 'Benign');
+    setOperatorNote(existingVerdict?.operator_note ?? '');
+    setErrorMsg(null);
+  }, [alert.alert_id, existingVerdict]);
 
   const flowIds = Array.from(new Set(alert.flows.map((f) => f.flow_id).filter(Boolean)));
   const hasSampleFlow = alert.flows.some((f) => f.isSample);

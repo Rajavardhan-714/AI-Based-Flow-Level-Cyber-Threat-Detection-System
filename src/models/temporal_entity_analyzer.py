@@ -205,11 +205,10 @@ def load_flow_events_from_capture_db(
     events: list[FlowEvent] = []
     for row in rows:
         ts = _parse_event_ts(row["flow_timestamp"], row["captured_at"])
-        confirmed = (
-            bool(row["label_binary"])
-            if row["label_binary"] is not None
-            else bool(row["is_threat"])
-        )
+        # Only operator-confirmed labels count as ground truth. `is_threat` is the
+        # model's own fused-risk verdict, which is the same signal the early-warning
+        # rule reads; treating it as confirmation collapses measured lead time to 0.
+        confirmed = row["label_binary"] is not None and bool(row["label_binary"])
         events.append(
             FlowEvent(
                 timestamp=ts,

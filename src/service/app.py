@@ -15,6 +15,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.service.action_routes import ActionRegistry, action_router
+from src.service.auth import load_operator_tokens
 from src.service.capture import CaptureConfig, CaptureStore, compute_model_id
 from src.service.label_routes import label_router
 from src.service.routes import router
@@ -57,6 +58,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     model_dir = os.getenv("MODEL_DIR", "saved_models")
     batch_size = int(os.getenv("BATCH_SIZE", "50"))
     fusion_method = os.getenv("FUSION_METHOD", "soft_or")
+
+    # Fail fast on a malformed operator token configuration instead of raising a
+    # JSONDecodeError (HTTP 500) on the first authenticated request.
+    try:
+        load_operator_tokens()
+    except RuntimeError as exc:
+        logger.error("Operator authentication misconfigured: %s", exc)
+        raise
 
     logger.info("Initializing StreamingInferencePipeline from %s...", model_dir)
     app.state.start_time = time.time()

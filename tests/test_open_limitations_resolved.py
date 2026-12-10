@@ -191,6 +191,9 @@ def test_analyze_captured_entities_from_sqlite_store(tmp_path):
         )
     ]
     store.record_batch(records)
+    # Lead time must only count operator-confirmed attacks; `is_threat` alone is
+    # the model's own verdict, not ground truth.
+    store.apply_labels(["flow-3"], label_binary=1, label_multiclass="Other_Attack")
     store.close()
 
     seq, reports = analyze_captured_entities(db_path, window_seconds=300.0, early_warning_threshold=0.45)
@@ -252,3 +255,60 @@ def test_metadata_dataset_loader_supports_unsw_cic_and_netflow(tmp_path):
     loaded_nf = load_metadata_dataframe(nf_df)
     assert loaded_nf["timestamp"].iloc[0] == pytest.approx(1700000000.0)
     assert loaded_nf["is_attack"].iloc[0] == 1
+
+
+def test_metadata_loader_rejects_string_nan_timestamp():
+    """A stringified missing timestamp must fail like the numeric NaN branch."""
+    df = pd.DataFrame(
+        {
+            "src_ip": ["10.0.0.1"],
+            "dst_ip": ["10.0.0.2"],
+            "timestamp": ["nan"],
+        }
+    )
+    with pytest.raises(ValueError, match="NaN timestamp"):
+        load_metadata_dataframe(df, schema="generic")
+
+
+def test_temporal_analyzer_ignores_model_verdict_as_confirmation(tmp_path):
+    """`is_threat` is the model's own verdict and must not be treated as a confirmed attack."""
+    from src.service.capture.config import CaptureConfig
+    from src.service.capture.records import CaptureRecord, feature_schema_hash
+    from src.service.capture.store import CaptureStore
+    from src.models.temporal_entity_analyzer import load_flow_events_from_capture_db
+
+    db_path = tmp_path / "unlabeled.db"
+    store = CaptureStore(CaptureConfig(db_path=db_path), model_id="test-model")
+    store.record_batch(
+        [
+            CaptureRecord(
+                flow_id="threat-flow",
+                first_captured_at="2026-12-08T00:00:00+00:00",
+                captured_at="2026-12-08T00:00:00+00:00",
+                source="live",
+                source_rank=0,
+                source_reason="server_baseline",
+                is_training_eligible=True,
+                model_id="test-model",
+                src_ip="192.168.1.50",
+                dst_ip="10.0.0.10",
+                src_port=50000,
+                dst_port=22,
+                protocol=6,
+                flow_timestamp=1000.0,
+                duration=1.0,
+                xgb_prob=0.95,
+                ueba_risk=0.95,
+                fused_risk=0.95,
+                is_threat=True,
+                latency_ms=0.5,
+                features=tuple([0.0] * 77),
+                feature_schema_hash=feature_schema_hash(),
+            )
+        ]
+    )
+    store.close()
+
+    events = load_flow_events_from_capture_db(db_path)
+    assert len(events) == 1
+    assert events[0].is_confirmed_attack is False

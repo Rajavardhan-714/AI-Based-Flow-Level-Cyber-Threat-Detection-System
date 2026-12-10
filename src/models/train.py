@@ -43,14 +43,26 @@ def main():
         logger.error(f"Failed to load standard splits: {e}")
         return
         
-    # Load synthetic data for TSTR / Augmentation ablation if available
-    try:
-        smote_df = pd.read_parquet(synth_dir / "smote_augmented.parquet")
-        # To avoid diluting the training set, we only augment the minority classes
-        # This replaces the original minority class rows in train_df
-        # Or we can just append. Let's just append.
-        train_augmented_df = pd.concat([train_df, smote_df[smote_df["Label"] != "Benign"]], ignore_index=True)
-    except Exception:
+    # Load synthetic data for TSTR / Augmentation ablation if available.
+    # `rare_interpolated.parquet` holds the ultra-rare classes that bypass CTGAN/TVAE.
+    synthetic_frames: list[pd.DataFrame] = []
+    for name in ("smote_augmented.parquet", "rare_interpolated.parquet"):
+        path = synth_dir / name
+        if not path.exists():
+            continue
+        try:
+            frame = pd.read_parquet(path)
+        except Exception as exc:
+            logger.warning("Could not read %s: %s", name, exc)
+            continue
+        if "Label" in frame.columns:
+            frame = frame[frame["Label"] != "Benign"]
+        if not frame.empty:
+            synthetic_frames.append(frame)
+
+    if synthetic_frames:
+        train_augmented_df = pd.concat([train_df, *synthetic_frames], ignore_index=True)
+    else:
         train_augmented_df = train_df
         logger.warning("SMOTE synthetic data not found. Running without augmentation.")
 

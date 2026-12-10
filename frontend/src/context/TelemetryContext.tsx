@@ -264,8 +264,9 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const status = await fetchCaptureStats();
       dispatch({ type: 'SET_CAPTURE_STATUS', payload: { status } });
       return status;
-    } catch {
-      dispatch({ type: 'SET_CAPTURE_STATUS', payload: { status: null } });
+    } catch (err: unknown) {
+      const detail = err instanceof Error ? err.message : 'Capture status unavailable';
+      dispatch({ type: 'SET_CAPTURE_STATUS', payload: { status: null, error: detail } });
       return null;
     }
   }, []);

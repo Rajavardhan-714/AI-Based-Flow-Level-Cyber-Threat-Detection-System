@@ -9,8 +9,6 @@ import io
 import sqlite3
 from datetime import datetime, timezone
 
-import pytest
-
 from src.data.loaders.base import STANDARD_METADATA_COLUMNS
 from src.features.feature_aligner import CIC_IDS2017_ORDERED_FEATURES
 from src.service.capture.config import CaptureConfig
@@ -181,5 +179,27 @@ def test_iter_export_csv_chunks_is_lazy_and_respects_batch_size(tmp_path):
         assert len(chunks) == 4
         parsed = list(csv.DictReader(io.StringIO("".join(chunks))))
         assert [r["flow_id"] for r in parsed] == [f"live-{i:02d}" for i in range(5)]
+    finally:
+        store.close()
+
+
+def test_export_excludes_rows_written_under_a_different_feature_schema(tmp_path):
+    """Rows with a stale feature_schema_hash must never be emitted positionally."""
+    store = _make_store(tmp_path)
+    try:
+        now = _stamp(datetime.now(timezone.utc))
+        stale = _record("stale-schema", now)
+        stale.feature_schema_hash = "000000000000"
+        store.record_batch([_record("current-schema", now), stale])
+        store.apply_labels(
+            ["current-schema", "stale-schema"],
+            label_binary=1,
+            label_multiclass="Botnet",
+        )
+
+        assert store.count_exportable_flows() == 1
+        csv_text = "".join(store.iter_export_csv_chunks(batch_size=10))
+        rows = list(csv.DictReader(io.StringIO(csv_text)))
+        assert [r["flow_id"] for r in rows] == ["current-schema"]
     finally:
         store.close()

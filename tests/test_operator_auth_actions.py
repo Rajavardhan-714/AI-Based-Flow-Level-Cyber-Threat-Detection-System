@@ -75,6 +75,15 @@ def test_auth01_rejects_missing_and_invalid_tokens_and_audits_operator_id(
     assert app_client.app.state.capture_store.get_label("auth-flow-1")["operator_id"] == "bob"
 
 
+def test_auth_malformed_json_tokens_raise_clear_error(monkeypatch):
+    """Malformed OPERATOR_API_TOKENS must fail with a clear config error, not JSONDecodeError."""
+    from src.service.auth import load_operator_tokens
+
+    monkeypatch.setenv("OPERATOR_API_TOKENS", '{"tok": "ops"')
+    with pytest.raises(RuntimeError, match="not valid JSON"):
+        load_operator_tokens()
+
+
 def test_act01_collector_and_block_source_endpoints(app_client, monkeypatch):
     """ACT-01: Collector config, test, secret rotation, and block-source endpoints work end-to-end."""
     monkeypatch.setenv("OPERATOR_API_TOKENS", "tok-sec:secops")

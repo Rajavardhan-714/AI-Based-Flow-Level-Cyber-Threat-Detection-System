@@ -62,11 +62,14 @@ export const Connect: React.FC = () => {
   }, [refreshCaptureStatus]);
 
   const captureStatus = state.captureStatus ?? null;
+  const captureStatusError = state.captureStatusError ?? null;
   const isSimulatedSession = state.isDemoMode || state.isReplaying;
   const exportDisabledReason = isSimulatedSession
     ? 'Demo and replay traffic cannot be exported as training data. Switch to a live capture session with confirmed labels.'
     : !captureStatus
-      ? 'Capture status unavailable. Connect to the Sentinel service to check export readiness.'
+      ? captureStatusError
+        ? `Capture status unavailable: ${captureStatusError} If the service requires an operator token, enter it below.`
+        : 'Capture status unavailable. Connect to the Sentinel service to check export readiness.'
       : captureStatus.eligible_labeled === 0
         ? 'No confirmed live labels yet. Triage at least one live alert before exporting training data.'
         : undefined;
@@ -416,6 +419,31 @@ export const Connect: React.FC = () => {
           )}
         </div>
 
+        <div className="mt-4 rounded border border-hairline bg-surface-sunken p-3">
+          <label
+            htmlFor="operator-token-input"
+            className="block text-label-md font-medium text-ink"
+          >
+            Operator access token
+          </label>
+          <input
+            id="operator-token-input"
+            type="password"
+            autoComplete="off"
+            placeholder="X-Operator-Token"
+            value={operatorToken}
+            onChange={(e) => {
+              setOperatorTokenInput(e.target.value);
+              setOperatorToken(e.target.value);
+            }}
+            className="mt-1 w-full min-h-[44px] rounded border border-hairline bg-surface px-3 text-body-md text-ink"
+          />
+          <p className="mt-1 text-label-sm text-ink-muted">
+            Required when the service sets OPERATOR_API_TOKENS. Stored for this browser session and
+            sent with capture, label, export, and action requests.
+          </p>
+        </div>
+
         {exportDisabledReason && (
           <p className="mt-2 text-label-md text-ink-muted" data-testid="export-disabled-reason">
             {exportDisabledReason}
@@ -509,23 +537,6 @@ export const Connect: React.FC = () => {
                   <option value="json">JSON</option>
                   <option value="cef">CEF</option>
                 </select>
-              </div>
-
-              <div className="flex flex-1 flex-col gap-1">
-                <label htmlFor="operator-token-input" className="text-label-md font-medium text-ink">
-                  Operator token (optional)
-                </label>
-                <input
-                  id="operator-token-input"
-                  type="password"
-                  placeholder="X-Operator-Token"
-                  value={operatorToken}
-                  onChange={(e) => {
-                    setOperatorTokenInput(e.target.value);
-                    setOperatorToken(e.target.value);
-                  }}
-                  className="rounded border border-hairline bg-surface px-3 py-1.5 text-body-md text-ink"
-                />
               </div>
 
               <Button type="submit" variant="primary" disabled={actionPending || !collectorUrl.trim()}>

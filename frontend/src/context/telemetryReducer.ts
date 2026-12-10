@@ -50,6 +50,7 @@ export function createInitialTelemetryState(options?: {
     heroSubline: 'Establishing telemetry link with Sentinel AI microservice.',
     alertVerdicts: {},
     captureStatus: null,
+    captureStatusError: null,
   };
 }
 
@@ -398,6 +399,7 @@ export function telemetryReducer(state: TelemetryState, action: TelemetryAction)
       return {
         ...state,
         captureStatus: action.payload.status,
+        captureStatusError: action.payload.error ?? null,
       };
     }
 

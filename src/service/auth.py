@@ -22,7 +22,14 @@ def load_operator_tokens() -> dict[str, str]:
     raw_multi = (os.getenv("OPERATOR_API_TOKENS") or "").strip()
     if raw_multi:
         if raw_multi.startswith("{"):
-            parsed = json.loads(raw_multi)
+            try:
+                parsed = json.loads(raw_multi)
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(
+                    "OPERATOR_API_TOKENS starts with '{' but is not valid JSON. "
+                    "Use a JSON object ({\"token\": \"operator_id\"}) or a "
+                    "comma-separated token list."
+                ) from exc
             if isinstance(parsed, dict):
                 return {
                     str(tok).strip(): str(op).strip() or "operator"

@@ -57,7 +57,15 @@ _PROTOCOL_MAP: dict[int, str] = {6: "TCP", 17: "UDP", 1: "ICMP"}
 _EXPORT_COUNT_SQL = (
     "SELECT COUNT(*) FROM flows f "
     "JOIN labels l ON l.flow_id = f.flow_id "
-    "WHERE f.is_training_eligible = 1 AND l.label_source = 'operator'"
+    "WHERE f.is_training_eligible = 1 AND l.label_source = 'operator' "
+    "AND f.feature_schema_hash = ?"
+)
+
+_EXPORT_STALE_COUNT_SQL = (
+    "SELECT COUNT(*) FROM flows f "
+    "JOIN labels l ON l.flow_id = f.flow_id "
+    "WHERE f.is_training_eligible = 1 AND l.label_source = 'operator' "
+    "AND f.feature_schema_hash != ?"
 )
 
 _EXPORT_SELECT_SQL = """
@@ -82,6 +90,7 @@ SELECT
 FROM flows f
 JOIN labels l ON l.flow_id = f.flow_id
 WHERE f.is_training_eligible = 1 AND l.label_source = 'operator'
+  AND f.feature_schema_hash = ?
 ORDER BY f.captured_at ASC, f.flow_id ASC
 """
 
@@ -172,7 +181,11 @@ class ExportStoreMixin:
         if connection is None:
             return 0
         with self._read_lock:
-            return int(connection.execute(_EXPORT_COUNT_SQL).fetchone()[0])
+            return int(
+                connection.execute(
+                    _EXPORT_COUNT_SQL, (self.feature_schema_hash,)
+                ).fetchone()[0]
+            )
 
     def iter_export_csv_chunks(
         self,
@@ -207,7 +220,18 @@ class ExportStoreMixin:
         try:
             conn.execute("PRAGMA query_only = ON")
             conn.execute("BEGIN")
-            cursor = conn.execute(_EXPORT_SELECT_SQL)
+            stale_count = int(
+                conn.execute(
+                    _EXPORT_STALE_COUNT_SQL, (self.feature_schema_hash,)
+                ).fetchone()[0]
+            )
+            if stale_count:
+                logger.warning(
+                    "export_skipped_stale_schema_rows count=%d current_hash=%s",
+                    stale_count,
+                    self.feature_schema_hash,
+                )
+            cursor = conn.execute(_EXPORT_SELECT_SQL, (self.feature_schema_hash,))
             while True:
                 batch = cursor.fetchmany(batch_size)
                 if not batch:

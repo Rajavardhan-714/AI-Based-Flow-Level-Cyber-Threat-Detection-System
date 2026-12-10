@@ -150,6 +150,28 @@ describe('AlertTriagePanel', () => {
     });
   });
 
+  it('re-syncs the form when switching to a different alert', () => {
+    mocks.telemetry.current = makeCtx();
+    const { rerender } = render(<AlertTriagePanel alert={makeAlert()} />);
+
+    fireEvent.change(screen.getByLabelText('Verdict category'), {
+      target: { value: 'DoS_DDoS' },
+    });
+    fireEvent.change(screen.getByLabelText('Operator note (optional)'), {
+      target: { value: 'stale note' },
+    });
+
+    const nextAlert: Alert = { ...makeAlert(), alert_id: 'alert-2' };
+    rerender(<AlertTriagePanel alert={nextAlert} />);
+
+    expect((screen.getByLabelText('Verdict category') as HTMLSelectElement).value).toBe(
+      'Benign'
+    );
+    expect(
+      (screen.getByLabelText('Operator note (optional)') as HTMLInputElement).value
+    ).toBe('');
+  });
+
   it('marks sample/demo flows as excluded from export', () => {
     mocks.telemetry.current = makeCtx();
     render(<AlertTriagePanel alert={makeAlert(true)} />);

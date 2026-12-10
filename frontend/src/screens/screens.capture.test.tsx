@@ -71,6 +71,26 @@ describe('Connect capture status and gated CSV export (UI-01, UI-03)', () => {
     );
   });
 
+  it('surfaces operator auth failures and exposes the token field outside the collector form', () => {
+    const baseState = createInitialTelemetryState({ isDemoMode: false });
+    mocks.telemetry.current = makeCtx({
+      state: {
+        ...baseState,
+        captureStatus: null,
+        captureStatusError: 'Operator authentication required.',
+      },
+    });
+
+    render(<Connect />);
+    expect(screen.getByLabelText('Operator access token')).toBeTruthy();
+    expect(screen.getByTestId('export-disabled-reason').textContent).toContain(
+      'Operator authentication required.'
+    );
+    expect(screen.getByTestId('export-disabled-reason').textContent).toContain(
+      'enter it below'
+    );
+  });
+
   it('disables Training export (CSV) when Demo Mode is active even if eligible_labeled > 0', () => {
     const baseState = createInitialTelemetryState({ isDemoMode: true });
     mocks.telemetry.current = makeCtx({

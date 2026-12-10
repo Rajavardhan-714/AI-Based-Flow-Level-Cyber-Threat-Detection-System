@@ -82,9 +82,12 @@ def _parse_timestamp_value(value: object) -> float:
     # Numeric string
     try:
         num = float(text)
-        return num / 1000.0 if num > 1e11 else num
     except ValueError:
         pass
+    else:
+        if np.isnan(num):
+            raise ValueError(f"NaN timestamp value {text!r}")
+        return num / 1000.0 if num > 1e11 else num
 
     for fmt in (
         "%d/%m/%Y %H:%M:%S",
