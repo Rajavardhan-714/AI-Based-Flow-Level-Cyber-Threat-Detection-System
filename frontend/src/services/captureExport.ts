@@ -3,6 +3,8 @@
  * Uses fetch + Blob + <a download> with zero third-party dependencies.
  */
 
+import { getOperatorHeaders } from './api';
+
 function parseDownloadFilename(disposition: string | null): string {
   if (disposition) {
     const match = /filename="([^"]+)"/i.exec(disposition);
@@ -16,7 +18,7 @@ function parseDownloadFilename(disposition: string | null): string {
 export async function downloadTrainingCsv(baseUrl = ''): Promise<string> {
   const response = await fetch(`${baseUrl}/capture/export.csv`, {
     method: 'GET',
-    headers: { Accept: 'text/csv' },
+    headers: { Accept: 'text/csv', ...getOperatorHeaders() },
   });
 
   if (!response.ok) {

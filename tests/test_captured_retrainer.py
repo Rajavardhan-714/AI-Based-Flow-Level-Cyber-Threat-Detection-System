@@ -8,8 +8,10 @@ import json
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.data.captured_export import REQUIRED_EXPORT_COLUMNS
+from src.data.temporal_splitter import SplitLeakageError
 from src.features.feature_aligner import CIC_IDS2017_ORDERED_FEATURES
 from src.models.captured_retrainer import (
     RetrainConfig,
@@ -88,6 +90,19 @@ def test_retrain02_calibration_uses_val_only_with_zero_test_leakage(tmp_path):
 
     cal_json = json.loads((tmp_path / "out_a" / "threshold_calibration.json").read_text(encoding="utf-8"))
     assert cal_json["model_version"] == m_a["model_id"]
+
+
+def test_retrain_rejects_baseline_rows_that_leak_into_val_or_test(tmp_path):
+    """Baseline rows appended to train must not share a flow_id with captured val/test."""
+    csv_path = tmp_path / "captured.csv"
+    _write_captured_csv(csv_path, n=30)
+    baseline = pd.read_csv(csv_path).iloc[[-1]].copy()
+
+    cfg = RetrainConfig(random_state=42, xgb_n_estimators=15, ueba_n_estimators=15)
+    with pytest.raises(SplitLeakageError, match="flow_id overlap"):
+        retrain_from_captured_csv(
+            csv_path, tmp_path / "out", baseline_df=baseline, config=cfg
+        )
 
 
 def test_calibrate_thresholds_on_val_bounds():

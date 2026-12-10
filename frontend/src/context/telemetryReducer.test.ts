@@ -88,6 +88,25 @@ describe('Pure Telemetry Reducer & Hero Derivation (Task 13-03-04)', () => {
     expect(disconnected.heroSubline).toBe('Check that the service is running, then try again.');
   });
 
+  it('rule: duplicate flow_id ingest is deduped (predict response echo vs pushed frame)', () => {
+    const base = createConnectedBase();
+    const flow = createSampleFlow('echo-1', 0.1, false);
+
+    const first = telemetryReducer(base, {
+      type: 'INGEST_FLOW_BATCH',
+      payload: { flows: [flow], nowMs: 1_000_000 },
+    });
+    const second = telemetryReducer(first, {
+      type: 'INGEST_FLOW_BATCH',
+      payload: { flows: [{ ...flow }], nowMs: 1_000_050 },
+    });
+
+    expect(first.flows).toHaveLength(1);
+    expect(second.flows).toHaveLength(1);
+    expect(second.recentLatencies).toHaveLength(1);
+    expect(second.lastFlowReceivedClientMs).toBe(first.lastFlowReceivedClientMs);
+  });
+
   it('rule: SET_CONNECTION uses real nowMs to calculate idle elapsed minutes after reconnect', () => {
     const base = createConnectedBase();
     const t0 = 1_000_000;

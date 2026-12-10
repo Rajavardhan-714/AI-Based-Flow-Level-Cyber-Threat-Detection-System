@@ -7,9 +7,11 @@ from __future__ import annotations
 
 from importlib import import_module
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from src.service import action_routes
 from src.service.app import create_app
 
 service_app = import_module("src.service.app")
@@ -78,6 +80,19 @@ def test_act01_collector_and_block_source_endpoints(app_client, monkeypatch):
     monkeypatch.setenv("OPERATOR_API_TOKENS", "tok-sec:secops")
     headers = {"Authorization": "Bearer tok-sec"}
 
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url == "https://siem.example.local/ingest"
+        return httpx.Response(204)
+
+    original_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        action_routes.httpx,
+        "AsyncClient",
+        lambda **kwargs: original_client(
+            transport=httpx.MockTransport(handler), **kwargs
+        ),
+    )
+
     unconf = app_client.post("/actions/collector/test", headers=headers)
     assert unconf.status_code == 200
     assert unconf.json()["ok"] is False
@@ -94,6 +109,8 @@ def test_act01_collector_and_block_source_endpoints(app_client, monkeypatch):
     tested = app_client.post("/actions/collector/test", headers=headers)
     assert tested.status_code == 200
     assert tested.json()["ok"] is True
+    assert tested.json()["status"] == "reachable"
+    assert tested.json()["status_code"] == 204
 
     rotated = app_client.post("/actions/collector/rotate-secret", headers=headers)
     assert rotated.status_code == 200
@@ -115,3 +132,34 @@ def test_act01_collector_and_block_source_endpoints(app_client, monkeypatch):
         json={"src_ip": "not-an-ip"},
     )
     assert bad_ip.status_code == 422
+
+
+def test_act01_collector_test_reports_unreachable_destination(app_client, monkeypatch):
+    """ACT-01: /actions/collector/test must fail when the destination cannot be reached."""
+    monkeypatch.setenv("OPERATOR_API_TOKENS", "tok-sec:secops")
+    headers = {"Authorization": "Bearer tok-sec"}
+
+    original_client = httpx.AsyncClient
+    conf = app_client.post(
+        "/actions/collector",
+        headers=headers,
+        json={"destination_url": "https://siem.example.local/ingest", "format": "json"},
+    )
+    assert conf.status_code == 200
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("connection refused", request=request)
+
+    monkeypatch.setattr(
+        action_routes.httpx,
+        "AsyncClient",
+        lambda **kwargs: original_client(
+            transport=httpx.MockTransport(handler), **kwargs
+        ),
+    )
+
+    tested = app_client.post("/actions/collector/test", headers=headers)
+    assert tested.status_code == 200
+    assert tested.json()["ok"] is False
+    assert tested.json()["status"] == "unreachable"
+    assert tested.json()["status_code"] is None

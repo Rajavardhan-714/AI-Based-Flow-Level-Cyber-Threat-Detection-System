@@ -13,12 +13,19 @@ import threading
 from datetime import datetime, timezone
 from typing import Literal
 
+import httpx
 from fastapi import APIRouter, Depends, Request, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.service.auth import require_operator
 
 action_router = APIRouter()
+
+COLLECTOR_TEST_TIMEOUT_S = 5.0
+COLLECTOR_TEST_PAYLOAD: dict[str, object] = {
+    "source": "sentinel-ai",
+    "event": "collector_connection_test",
+}
 
 
 class CollectorConfigRequest(BaseModel):
@@ -110,22 +117,45 @@ async def test_collector_connection(
     request: Request,
     operator_id: str = Depends(require_operator),
 ) -> dict[str, object]:
+    """Send a probe payload to the configured collector and report what happened."""
     registry = _get_registry(request)
     with registry._lock:
-        if not registry.destination_url:
-            return {
-                "ok": False,
-                "status": "unconfigured",
-                "detail": "No collector destination configured.",
-                "operator_id": operator_id,
-            }
+        destination_url = registry.destination_url
+        collector_format = registry.format
+
+    if not destination_url:
         return {
-            "ok": True,
-            "status": "configured",
-            "destination_url": registry.destination_url,
-            "format": registry.format,
+            "ok": False,
+            "status": "unconfigured",
+            "detail": "No collector destination configured.",
             "operator_id": operator_id,
         }
+
+    try:
+        async with httpx.AsyncClient(
+            timeout=COLLECTOR_TEST_TIMEOUT_S, follow_redirects=False
+        ) as client:
+            response = await client.post(destination_url, json=COLLECTOR_TEST_PAYLOAD)
+    except httpx.HTTPError as exc:
+        return {
+            "ok": False,
+            "status": "unreachable",
+            "destination_url": destination_url,
+            "format": collector_format,
+            "status_code": None,
+            "detail": f"{type(exc).__name__}: {exc}",
+            "operator_id": operator_id,
+        }
+
+    return {
+        "ok": True,
+        "status": "reachable",
+        "destination_url": destination_url,
+        "format": collector_format,
+        "status_code": response.status_code,
+        "detail": f"Collector responded with HTTP {response.status_code}.",
+        "operator_id": operator_id,
+    }
 
 
 @action_router.post("/actions/collector/rotate-secret", status_code=status.HTTP_200_OK)

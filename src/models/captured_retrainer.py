@@ -23,7 +23,7 @@ from sklearn.metrics import f1_score
 from sklearn.preprocessing import StandardScaler
 
 from src.data.captured_export import load_captured_export_csv, validate_training_export
-from src.data.temporal_splitter import split_captured_temporal
+from src.data.temporal_splitter import split_captured_temporal, validate_split_leakage
 from src.features.feature_aligner import CIC_IDS2017_ORDERED_FEATURES
 from src.models.fusion_model import RiskFuser
 from src.models.supervised_model import SupervisedModel
@@ -112,6 +112,16 @@ def retrain_from_captured_csv(
     if baseline_df is not None and not baseline_df.empty:
         validate_training_export(baseline_df)
         train_df = pd.concat([train_df, baseline_df], ignore_index=True)
+        # Baseline rows are historical, so temporal ordering does not apply to them, but
+        # they must still never share a flow_id or group with the captured val/test splits.
+        validate_split_leakage(
+            train_df,
+            val_df,
+            test_df,
+            group_col=cfg.group_col,
+            enforce_temporal_order=False,
+            min_classes_per_split=cfg.min_classes_per_split,
+        )
 
     X_train = train_df[CIC_IDS2017_ORDERED_FEATURES].to_numpy(dtype=np.float32)
     y_train = train_df["label_binary"].to_numpy(dtype=np.int64)

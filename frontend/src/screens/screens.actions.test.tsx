@@ -62,12 +62,18 @@ describe('Phase 25 live operator action wiring', () => {
       expect(headers['X-Operator-Token']).toBe('secret-token-123');
 
       if (url.endsWith('/actions/collector')) {
+        const body = JSON.parse(String(init?.body ?? '{}'));
+        expect(body.destination_url).toBe('https://siem.example.internal/ingest');
+        expect(body).not.toHaveProperty('collector_url');
         return new Response(
           JSON.stringify({
-            collector_url: 'https://siem.example.internal/ingest',
-            format: 'json',
             configured: true,
-            secret_hint: '****1234',
+            destination_url: 'https://siem.example.internal/ingest',
+            format: 'json',
+            secret_preview: '****1234',
+            secret_rotated_at: null,
+            updated_by: 'ops-1',
+            blocked_count: 0,
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         );
@@ -76,9 +82,12 @@ describe('Phase 25 live operator action wiring', () => {
         return new Response(
           JSON.stringify({
             ok: true,
+            status: 'reachable',
+            destination_url: 'https://siem.example.internal/ingest',
+            format: 'json',
             status_code: 200,
-            detail: 'Reachable',
-            target: 'https://siem.example.internal/ingest',
+            detail: 'Collector responded with HTTP 200.',
+            operator_id: 'ops-1',
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         );
@@ -86,8 +95,9 @@ describe('Phase 25 live operator action wiring', () => {
       if (url.endsWith('/actions/collector/rotate-secret')) {
         return new Response(
           JSON.stringify({
-            rotated: true,
-            secret_hint: '****9999',
+            status: 'rotated',
+            secret_preview: '****9999',
+            rotated_at: '2026-12-10T15:00:00Z',
             operator_id: 'ops-1',
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
@@ -119,7 +129,9 @@ describe('Phase 25 live operator action wiring', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Test' }));
     await waitFor(() => {
-      expect(screen.getByText('Collector test succeeded (200): Reachable')).toBeTruthy();
+      expect(
+        screen.getByText('Collector test succeeded (200): Collector responded with HTTP 200.')
+      ).toBeTruthy();
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
@@ -137,16 +149,17 @@ describe('Phase 25 live operator action wiring', () => {
       expect(url).toMatch(/\/actions\/block-source$/);
       expect(headers['X-Operator-Token']).toBe('ops-token-abc');
       const body = JSON.parse(String(init?.body ?? '{}'));
-      expect(body.source_ip).toBe(targetAlert.src_ip);
-      expect(body.alert_id).toBe(targetAlert.alert_id);
+      expect(body.src_ip).toBe(targetAlert.src_ip);
+      expect(body).not.toHaveProperty('source_ip');
+      expect(body).not.toHaveProperty('alert_id');
 
       return new Response(
         JSON.stringify({
-          blocked: true,
-          source_ip: targetAlert.src_ip,
-          alert_id: targetAlert.alert_id,
+          status: 'blocked',
+          src_ip: targetAlert.src_ip,
+          blocked_at: '2026-12-10T15:00:00Z',
+          operator_id: 'ops-1',
           reason: body.reason,
-          blocked_count: 1,
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
@@ -165,7 +178,9 @@ describe('Phase 25 live operator action wiring', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(`Block recorded for ${targetAlert.src_ip} (1 active rule).`)
+        screen.getByText(
+          `Block recorded for ${targetAlert.src_ip} at 2026-12-10T15:00:00Z by ops-1.`
+        )
       ).toBeTruthy();
     });
   });

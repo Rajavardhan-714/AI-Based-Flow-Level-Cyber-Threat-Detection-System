@@ -321,31 +321,38 @@ export function getOperatorHeaders(): Record<string, string> {
 }
 
 export interface CollectorConfig {
-  collector_url: string;
-  format: 'json' | 'cef';
   configured: boolean;
-  secret_hint: string;
+  destination_url: string | null;
+  format: 'json' | 'cef';
+  secret_preview: string;
+  secret_rotated_at: string | null;
+  updated_by: string | null;
+  blocked_count: number;
 }
 
 export interface CollectorTestResult {
   ok: boolean;
+  status: 'configured' | 'unconfigured' | 'reachable' | 'unreachable';
+  destination_url?: string | null;
+  format?: 'json' | 'cef';
   status_code?: number | null;
-  detail: string;
-  target?: string;
+  detail?: string;
+  operator_id?: string;
 }
 
 export interface SecretRotateResult {
-  rotated: boolean;
-  secret_hint: string;
+  status: 'rotated';
+  secret_preview: string;
+  rotated_at: string;
   operator_id: string;
 }
 
 export interface BlockSourceResult {
-  blocked: boolean;
-  source_ip: string;
-  alert_id?: string | null;
-  reason?: string | null;
-  blocked_count: number;
+  status: 'blocked';
+  src_ip: string;
+  blocked_at: string;
+  operator_id: string;
+  reason: string;
 }
 
 /**
@@ -445,7 +452,7 @@ async function postOperatorAction<T>(
 }
 
 export function configureCollector(
-  payload: { collector_url: string; format?: 'json' | 'cef' },
+  payload: { destination_url: string; format?: 'json' | 'cef' },
   callerSignal?: AbortSignal,
   baseUrl = ''
 ): Promise<CollectorConfig> {
@@ -472,7 +479,7 @@ export function rotateCollectorSecret(
 }
 
 export function blockSourceIp(
-  payload: { source_ip: string; alert_id?: string; reason?: string },
+  payload: { src_ip: string; reason?: string },
   callerSignal?: AbortSignal,
   baseUrl = ''
 ): Promise<BlockSourceResult> {

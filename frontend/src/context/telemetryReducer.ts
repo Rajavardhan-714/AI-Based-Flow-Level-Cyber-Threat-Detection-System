@@ -259,22 +259,28 @@ export function telemetryReducer(state: TelemetryState, action: TelemetryAction)
     case 'INGEST_FLOW_BATCH': {
       const { flows: newFlows, nowMs, isWarmup = false } = action.payload;
 
+      // A flow_id already in the buffer is an echo (e.g. the /predict response and the
+      // pushed stream frame for the same request) or a refresh; keep the first copy so
+      // alerts and counters never count one flow twice.
+      const knownFlowIds = new Set(state.flows.map((flow) => flow.flow_id));
+      const freshFlows = newFlows.filter((flow) => !knownFlowIds.has(flow.flow_id));
+
       // If empty batch received, do NOT update lastFlowReceivedClientMs (Review 2 P3-4)
       const nextLastFlowMs =
-        newFlows.length > 0 ? nowMs : state.lastFlowReceivedClientMs;
+        freshFlows.length > 0 ? nowMs : state.lastFlowReceivedClientMs;
 
-      const hasLiveFlows = newFlows.some((f) => !f.isSample);
+      const hasLiveFlows = freshFlows.some((f) => !f.isSample);
       const nextLastLiveFlowMs = hasLiveFlows
         ? nowMs
         : state.lastLiveFlowReceivedClientMs;
 
       // Bound flows buffer at 500
-      const cappedFlows = [...newFlows, ...state.flows].slice(0, 500);
+      const cappedFlows = [...freshFlows, ...state.flows].slice(0, 500);
 
       // Latency rolling buffer of 50 samples (warm-up batch excluded)
       let recentLatencies = state.recentLatencies;
-      if (!isWarmup && newFlows.length > 0) {
-        const validNewLatencies = newFlows
+      if (!isWarmup && freshFlows.length > 0) {
+        const validNewLatencies = freshFlows
           .map((f) => f.latency_ms)
           .filter((l) => typeof l === 'number' && Number.isFinite(l) && l >= 0);
         recentLatencies = [...state.recentLatencies, ...validNewLatencies].slice(-50);
@@ -284,7 +290,7 @@ export function telemetryReducer(state: TelemetryState, action: TelemetryAction)
       // Alert correlation & cap eviction (max 100 alerts)
       const correlatedAlerts = correlateFlows(
         state.alerts,
-        newFlows,
+        freshFlows,
         state.thresholds,
         state.clockOffsetMs,
         nowMs

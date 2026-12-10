@@ -102,14 +102,11 @@ export const AlertDetail: React.FC<AlertDetailProps> = ({ alertId, navigate }) =
     setBlocking(true);
     try {
       const result = await blockSourceIp({
-        source_ip: alert.src_ip,
-        alert_id: alert.alert_id,
+        src_ip: alert.src_ip,
         reason: `${alert.status} incident`,
       });
       setNotice(
-        `Block recorded for ${result.source_ip} (${result.blocked_count} active rule${
-          result.blocked_count === 1 ? '' : 's'
-        }).`
+        `Block recorded for ${result.src_ip} at ${result.blocked_at} by ${result.operator_id}.`
       );
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Failed to block source.');

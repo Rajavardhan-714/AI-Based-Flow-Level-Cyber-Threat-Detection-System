@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchCaptureStats, postAlertLabels } from './api';
+import { fetchCaptureStats, postAlertLabels, setOperatorToken } from './api';
 import { downloadTrainingCsv } from './captureExport';
 
 afterEach(() => {
+  setOperatorToken(null);
   vi.restoreAllMocks();
 });
 
@@ -75,7 +76,8 @@ describe('capture & label API client', () => {
     ).rejects.toThrow('Capture store is not enabled.');
   });
 
-  it('downloadTrainingCsv triggers Blob download and throws detail on 409', async () => {
+  it('downloadTrainingCsv sends the operator token and throws detail on 409', async () => {
+    setOperatorToken('export-token-1');
     const csvResp = new Response('label_raw,label_binary\nBenign,0\n', {
       status: 200,
       headers: {
@@ -97,6 +99,11 @@ describe('capture & label API client', () => {
 
     const filename = await downloadTrainingCsv();
     expect(filename).toBe('sentinel_captured_v1_test.csv');
+    const [exportUrl, exportInit] = vi.mocked(fetch).mock.calls[0];
+    expect(exportUrl).toBe('/capture/export.csv');
+    expect((exportInit?.headers as Record<string, string>)['X-Operator-Token']).toBe(
+      'export-token-1'
+    );
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(clickSpy).toHaveBeenCalledTimes(1);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock');

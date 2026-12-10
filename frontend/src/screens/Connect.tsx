@@ -124,11 +124,11 @@ export const Connect: React.FC = () => {
     setActionPending(true);
     try {
       const result = await configureCollector({
-        collector_url: collectorUrl.trim(),
+        destination_url: collectorUrl.trim(),
         format: collectorFormat,
       });
       setNotice(
-        `Collector configured (${result.format.toUpperCase()}): ${result.collector_url}.`
+        `Collector configured (${result.format.toUpperCase()}): ${result.destination_url}.`
       );
       setShowCollectorForm(false);
     } catch (err) {
@@ -149,8 +149,8 @@ export const Connect: React.FC = () => {
       const result = await testCollectorConnection();
       setNotice(
         result.ok
-          ? `Collector test succeeded (${result.status_code ?? 'OK'}): ${result.detail}`
-          : `Collector test failed: ${result.detail}`
+          ? `Collector test succeeded (${result.status_code ?? 'OK'}): ${result.detail ?? ''}`
+          : `Collector test failed: ${result.detail ?? result.status}`
       );
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Collector test failed.');
@@ -169,7 +169,7 @@ export const Connect: React.FC = () => {
     try {
       const result = await rotateCollectorSecret();
       setNotice(
-        `API secret rotated (${result.secret_hint}) by ${result.operator_id}.`
+        `API secret rotated (${result.secret_preview}) by ${result.operator_id}.`
       );
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Failed to rotate API secret.');
