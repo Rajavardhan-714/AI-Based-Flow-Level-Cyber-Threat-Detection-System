@@ -2,7 +2,9 @@
 
 ## Milestones
 
-- 🚧 **v1.4 — Labeled Capture & Training Export** — Durable scored-flow capture, alert-level operator triage, canonical CSV export, and a training-boundary proof (Phases 14–18, in progress)
+- ✅ **v1.6 — Shipped 2026-12-08** — Frontend & Streaming Limitations Resolution: bidirectional alert correlation, live WebSocket `/stream` push feed, and authenticated operator/collector actions (Phases 23–25, 5/5 plans complete)
+- ✅ **[v1.5 — Shipped 2026-12-08](milestones/v1.5-ROADMAP.md)** — Automated Retraining & Evaluation Loop: temporal/group splitting, captured-data retraining, regression-blocking gates, and atomic promotion/rollback (Phases 19–22, 4/4 plans complete)
+- ✅ **[v1.4 — Shipped 2026-12-08](milestones/v1.4-ROADMAP.md)** — Labeled Capture & Training Export: durable scored-flow capture, alert-level operator triage, canonical CSV export, dashboard UI, and training-boundary proof (Phases 14–18, 10/10 plans complete)
 - ✅ **[v1.3 — Shipped 2026-12-05](milestones/v1.3-ROADMAP.md)** — Sentinel AI Mist & Plum Web Frontend: 7 Stitch screens, shared component library, telemetry streaming adapter, WCAG 2.x accessibility, and visual diff audit (Phase 13, 6/6 plans complete)
 - ✅ **[v1.2 — Shipped 2026-11-09](milestones/v1.2-ROADMAP.md)** — Adversarial evasion hardening, real-time streaming flow inference, and SIEM containerized packaging (Phases 10–12, all complete)
 - ✅ **[v1.1 — Shipped 2026-11-07](milestones/v1.1-ROADMAP.md)** — Cross-dataset generalization: multi-dataset ingestion, semantic feature alignment, transfer learning, unsupervised domain adaptation, and comparative benchmarking (Phases 5–9, all complete)
@@ -53,7 +55,57 @@
 
 </details>
 
-### 🚧 v1.4 Labeled Capture & Training Export (In Progress)
+<details>
+<summary>✅ v1.6 Frontend & Streaming Limitations Resolution (Phases 23–25) — SHIPPED 2026-12-08</summary>
+
+- [x] **Phase 23: Bidirectional Alert Correlation** — Merge responder flows with initiator flows using canonical endpoint-pair correlation (`CORR-01`)
+  - [x] 23-01-PLAN.md — Bidirectional responder-flow matching in `alertCorrelation.ts` and unit tests (`CORR-01`)
+- [x] **Phase 24: Live WebSocket Streaming & Push Feed** — Backend `/stream` heartbeats, correlation IDs, and autonomous push feed + frontend `streamClient.ts` (`STREAM-UI-01`, `STREAM-UI-02`)
+  - [x] 24-01-PLAN.md — Backend `StreamBroadcaster`, `/stream?mode=push` heartbeats, `correlation_id`, and push tests (`STREAM-UI-01`)
+  - [x] 24-02-PLAN.md — Frontend `streamClient.ts` with reconnect/backoff, `TelemetryContext` wiring, and Vitest suite (`STREAM-UI-02`)
+- [x] **Phase 25: Operator Auth & Collector Action Endpoints** — Operator token auth, `operator_id` label auditing, and live `/actions/*` collector & containment endpoints (`AUTH-01`, `ACT-01`)
+  - [x] 25-01-PLAN.md — Operator token auth, `operator_id` label auditing, `/actions/*` endpoints, and pytest suite (`AUTH-01`, `ACT-01`)
+  - [x] 25-02-PLAN.md — Frontend auth headers, live collector/block actions on Connect & AlertDetail, and full frontend gates (`AUTH-01`, `ACT-01`)
+
+</details>
+
+### ✅ v1.5 Automated Retraining & Evaluation Loop (Shipped 2026-12-08)
+
+**Milestone Goal:** Close the loop from operator-labeled captures to safely evaluated model updates — time/flow-aware splitting, retraining/fine-tuning, evaluation gating, and atomic promotion/rollback.
+
+#### Phase 19: Time/Flow-Aware Splitting & Leakage Gates
+**Goal**: Partition validated captured CSVs into train/val/test splits with temporal ordering and automated leakage gates.
+**Depends on**: Phase 18
+**Requirements**: SPLIT-01, SPLIT-02
+**Plans**: 1/1 plans complete
+**Wave 1**
+  - [x] 19-01-PLAN.md — `split_captured_temporal()`, `validate_split_leakage()`, and `SPLIT-01`/`SPLIT-02` unit suite
+
+#### Phase 20: Captured-Data Retraining & Fine-Tuning Pipeline
+**Goal**: Reproducible retraining/fine-tuning of XGBoost + UEBA Isolation Forest + val-only threshold calibration with provenance.
+**Depends on**: Phase 19
+**Requirements**: RETRAIN-01, RETRAIN-02
+**Plans**: 1/1 plans complete
+**Wave 1**
+  - [x] 20-01-PLAN.md — `retrain_from_captured_csv()`, `calibrate_thresholds_on_val()`, and `RETRAIN-01`/`RETRAIN-02` unit suite
+
+#### Phase 21: Evaluation, Calibration & Model-Refresh Gating
+**Goal**: Evaluate candidate models on clean + evasion + latency metrics and block promotion on regression.
+**Depends on**: Phase 20
+**Requirements**: GATE-01, GATE-02
+**Plans**: 1/1 plans complete
+**Wave 1**
+  - [x] 21-01-PLAN.md — `evaluate_candidate_dir()`, `check_promotion_gate()`, and `GATE-01`/`GATE-02` unit suite
+
+#### Phase 22: Safe Artifact Promotion & Rollback
+**Goal**: Stage, atomically promote, and safely roll back production model artifacts with versioned manifests.
+**Depends on**: Phase 21
+**Requirements**: ROLL-01, ROLL-02
+**Plans**: 1/1 plans complete
+**Wave 1**
+  - [x] 22-01-PLAN.md — `promote_candidate()`, `rollback_promotion()`, and `ROLL-01`/`ROLL-02` integration suite
+
+### ✅ v1.4 Labeled Capture & Training Export (Shipped 2026-12-08)
 
 **Milestone Goal:** Turn Sentinel's own scored traffic into a trustworthy training dataset — capture scored flows, let an operator confirm labels per alert, and export a CSV the existing training pipeline ingests and validates.
 
@@ -86,7 +138,12 @@
   2. Invalid category or binary/category mismatch is rejected with a clear message and writes nothing.
   3. Relabeling replaces the prior label and updates `labeled_at`; `label_source` is always `operator`.
   4. The status endpoint reports captured/labeled/unlabeled/per-class/excluded counts exactly.
-**Plans**: TBD
+**Plans**: 2/2 plans complete
+**Wave 1**
+  - [x] 15-01-PLAN.md — End-to-end `POST /capture/labels` tracer slice, `LabelStoreMixin`, Pydantic schemas, and store-level unit tests (LBL-01, LBL-02, LBL-03)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+  - [x] 15-02-PLAN.md — Single-snapshot `label_status()`, `GET /capture/stats`, and full LBL-01..LBL-04 API integration gates (LBL-01, LBL-02, LBL-03, LBL-04)
 
 #### Phase 16: Canonical CSV Export API
 **Goal**: Stream a training-ready, canonical-schema CSV of confirmed-labeled, non-demo flows with gating and injection safety.
@@ -97,7 +154,9 @@
   2. Header carries the loader metadata contract, provenance, and all 77 features in canonical order.
   3. No confirmed labels yields an explicit non-success/empty outcome; exported rows are operator-only.
   4. Formula-injection payloads are neutralized and numeric columns round-trip as numbers.
-**Plans**: TBD
+**Plans**: 1/1 plans complete
+**Wave 1**
+  - [x] 16-01-PLAN.md — `ExportStoreMixin`, canonical 95-column streaming CSV serializer, `GET /capture/export.csv` gated endpoint, and `EXP-01`–`EXP-04` gates
 
 #### Phase 17: Dashboard Triage & Export UI
 **Goal**: Operator-facing triage controls and a gated training-export download on the existing dashboard, with no new dependencies and no fake controls.
@@ -107,7 +166,12 @@
   1. Connect shows capture counts and a CSV download that stays disabled with a reason until confirmed labels exist.
   2. An operator can label a correlated alert and the UI posts its contributing flow ids, reflecting success/failure truthfully.
   3. Demo/replay traffic is visibly marked and can never originate an enabled training export; the v1.3 safety invariant holds.
-**Plans**: TBD
+**Plans**: 2/2 plans complete
+**Wave 1**
+  - [x] 17-01-PLAN.md — Capture/label API client, native CSV blob download, context state, and Connect capture status + gated export card (UI-01, UI-03)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+  - [x] 17-02-PLAN.md — `AlertTriagePanel` on Alerts & AlertDetail, demo/replay exclusion badges, and full frontend gates (UI-02, UI-03)
 
 #### Phase 18: Training-Boundary Proof & Gates
 **Goal**: Prove the exported CSV is training-usable through the real loader/aligner and guard the boundary with automated gates.
@@ -117,7 +181,9 @@
   1. A generated export loads through the existing loader/aligner without reshaping.
   2. An end-to-end smoke train/predict step completes with finite metrics.
   3. Gates catch demo/replay, unlabeled rows, predicted-label leakage, invalid label domains, duplicate flows, and feature-order drift.
-**Plans**: TBD
+**Plans**: 1/1 plans complete
+**Wave 1**
+  - [x] 18-01-PLAN.md — Canonical export loader/validator (`src/data/captured_export.py`), `SupervisedModel` smoke train/predict proof, and 6-invariant `TRN-03` gates
 
 ---
 
@@ -139,7 +205,14 @@
 | 12. Production Packaging & SIEM | v1.2 | 3/3 | Complete | 2026-11-09 |
 | 13. Sentinel AI Mist & Plum Web Frontend | v1.3 | 6/6 | Complete | 2026-12-05 |
 | 14. Scored-Flow Capture Foundation | v1.4 | 4/4 | Complete | 2026-12-08 |
-| 15. Operator Triage & Labeling API | v1.4 | 0/? | Not started | - |
-| 16. Canonical CSV Export API | v1.4 | 0/? | Not started | - |
-| 17. Dashboard Triage & Export UI | v1.4 | 0/? | Not started | - |
-| 18. Training-Boundary Proof & Gates | v1.4 | 0/? | Not started | - |
+| 15. Operator Triage & Labeling API | v1.4 | 2/2 | Complete | 2026-12-08 |
+| 16. Canonical CSV Export API | v1.4 | 1/1 | Complete | 2026-12-08 |
+| 17. Dashboard Triage & Export UI | v1.4 | 2/2 | Complete | 2026-12-08 |
+| 18. Training-Boundary Proof & Gates | v1.4 | 1/1 | Complete | 2026-12-08 |
+| 19. Time/Flow-Aware Splitting & Leakage Gates | v1.5 | 1/1 | Complete | 2026-12-08 |
+| 20. Captured-Data Retraining & Fine-Tuning Pipeline | v1.5 | 1/1 | Complete | 2026-12-08 |
+| 21. Evaluation, Calibration & Model-Refresh Gating | v1.5 | 1/1 | Complete | 2026-12-08 |
+| 22. Safe Artifact Promotion & Rollback | v1.5 | 1/1 | Complete | 2026-12-08 |
+| 23. Bidirectional Alert Correlation | v1.6 | 1/1 | Complete | 2026-12-08 |
+| 24. Live WebSocket Streaming & Push Feed | v1.6 | 2/2 | Complete | 2026-12-08 |
+| 25. Operator Auth & Collector Action Endpoints | v1.6 | 2/2 | Complete | 2026-12-08 |

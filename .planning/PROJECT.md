@@ -1,32 +1,36 @@
 # AI-Based Flow-Level Cyber Threat Detection System
 
-## Current Milestone: v1.4 Labeled Capture & Training Export
-
-**Goal:** Turn Sentinel's own scored traffic into a trustworthy training dataset — capture scored flows, let an operator confirm labels per alert, and export a CSV that the existing training pipeline ingests and validates.
-
-**Target features:**
-- Durable capture of every scored flow (features, model scores, severity, timestamps) with demo/sample traffic excluded or flagged.
-- Alert-level operator triage (Benign or Attack plus one of the 8 canonical categories) recorded with who/when.
-- Canonical CSV export via a service API and the Connect screen, matching the training loader schema.
-- A training-boundary proof: the CSV loads through the existing loader/aligner and passes an end-to-end smoke test.
-
 ## Current State
 
-**In progress:** v1.4 — Labeled Capture & Training Export (started 2026-12-05)  
-**Last shipped:** v1.3 — Sentinel AI Mist & Plum Web Frontend (2026-12-05)
+**Last shipped:** v1.6 — Frontend & Streaming Limitations Resolution (2026-12-08)
 
-- Production web dashboard in `frontend/` (Vite + React 18 + TypeScript + Tailwind 3.4.19) implementing the 7 Google Stitch screens against `design/DESIGN.md`.
-- 196 frontend tests across 26 files; every gate green: typecheck, build, `check:classes`, `check:fixture`, `check:assets`, `audit:contrast`, `check:a11y`, `audit:visual`.
-- Consumes the v1.2 FastAPI service (`/health`, `/predict`) with an explicit, clearly bannered Demo Mode (never a silent fallback) and zero backend modifications.
-- Demo/replay safety preserved: simulated or replayed flows can never produce "Your network looks safe".
-
-## Future Milestone Candidates
-
-- Browser WebSocket `/stream` client once the backend provides heartbeat, request correlation IDs, and an autonomous push feed (deferred from v1.3).
-- Multi-source `/predict` refinement and the follow-ups noted in the 13-03 findings.
-- Automated retraining/fine-tuning from the labeled CSV (v1.4 proves the CSV is training-ready but does not retrain).
+- Bidirectional alert correlation, autonomous `WebSocket /stream` push feed with heartbeats/correlation IDs, operator token authentication (`X-Operator-Token`) with SQLite `operator_id` label auditing, and live collector/block actions all shipped (`329` backend pytest passed / `2` skipped, `220` frontend vitest passed).
 
 ## Shipped Milestones
+
+### ✅ v1.6: Frontend & Streaming Limitations Resolution (Shipped: 2026-12-08)
+
+- **Bidirectional Alert Correlation (`CORR-01`):** Canonical endpoint-pair matching in `alertCorrelation.ts` merges responder flows into the same incident.
+- **Live WebSocket Streaming (`STREAM-UI-01`, `STREAM-UI-02`):** Backend `StreamBroadcaster` + `/stream?mode=push` heartbeats & `correlation_id`, paired with frontend `streamClient.ts` exponential reconnect/backoff and clean polling fallback.
+- **Operator Auth & Live Collector Actions (`AUTH-01`, `ACT-01`):** Constant-time token verification (`require_operator`), `operator_id` label audit column, `/actions/*` collector/block endpoints, and live `Connect` / `AlertDetail` wiring.
+- **Archive:** [v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) · [v1.6-REQUIREMENTS.md](milestones/v1.6-REQUIREMENTS.md)
+
+### ✅ v1.5: Automated Retraining & Evaluation Loop (Shipped: 2026-12-08)
+
+- **Time/flow-aware splitting:** Deterministic chronological and group-aware train/val/test splitting (`split_captured_temporal`) with automated leakage and class-presence gates (Phase 19).
+- **Captured-data retraining:** `retrain_from_captured_csv` + val-only `calibrate_thresholds_on_val` emitting staged `.joblib` artifacts, `threshold_calibration.json`, and `retrain_manifest.json` (Phase 20).
+- **Evaluation & gating:** `evaluate_candidate_dir` (clean F1, centroid-directed evasion F1 at $\alpha=0.2$, $p_{95}$ latency) and regression-blocking `check_promotion_gate` (Phase 21).
+- **Atomic promotion & rollback:** `promote_candidate` with SHA-256 `active_manifest.json` and `rollback_promotion` backup restore (Phase 22).
+- **Archive:** [v1.5-ROADMAP.md](milestones/v1.5-ROADMAP.md) · [v1.5-REQUIREMENTS.md](milestones/v1.5-REQUIREMENTS.md) · [v1.5-MILESTONE-AUDIT.md](milestones/v1.5-MILESTONE-AUDIT.md)
+
+### ✅ v1.4: Labeled Capture & Training Export (Shipped: 2026-12-08)
+
+- **Scored-flow capture:** SQLite WAL store capturing `/predict` and `/stream` flows with 77 canonical features, fail-closed `classify_source`, fault isolation, and retention pruning (Phases 14).
+- **Operator triage & labeling API:** `POST /capture/labels` and single-snapshot `GET /capture/stats` with 8 canonical categories and server-enforced `label_source='operator'` (Phase 15).
+- **Canonical CSV export:** Streaming 95-column `GET /capture/export.csv` with `409` gating and string-only formula-injection neutralization (Phase 16).
+- **Dashboard triage & export UI:** Connect capture stats + gated CSV download, `AlertTriagePanel` on Alerts & AlertDetail, and demo/replay exclusion badges (Phase 17).
+- **Training-boundary proof:** `load_captured_export_csv`, `SupervisedModel` smoke train/predict, and 6-invariant `validate_training_export` gates (Phase 18).
+- **Archive:** [v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [v1.4-REQUIREMENTS.md](milestones/v1.4-REQUIREMENTS.md) · [v1.4-MILESTONE-AUDIT.md](milestones/v1.4-MILESTONE-AUDIT.md)
 
 ### ✅ v1.3: Sentinel AI Mist & Plum Web Frontend (Shipped: 2026-12-05)
 

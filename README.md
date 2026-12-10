@@ -44,6 +44,11 @@ from the dataset through training, the FastAPI engine, and the React dashboard,
 plus a page-by-page guide to Monitor / Alerts / Alert Detail / Health / Connect —
 see **[`docs/PROJECT_SUMMARY.md`](docs/PROJECT_SUMMARY.md)**.
 
+For the exhaustive reference — repository layout, data contracts, every endpoint,
+capture-store schema, frontend services, model artifacts, milestone history,
+configuration, and quality gates — see
+**[`docs/PROJECT_DETAILS.md`](docs/PROJECT_DETAILS.md)**.
+
 ---
 
 ## Dataset Integrity
@@ -156,32 +161,33 @@ All results are **mean ± std over 5 random seeds**.
 
 ---
 
-## Limitations
+## Limitations & Resolution Status
 
-1. **No temporal or entity features.**  CIC-IDS2017 no-metadata files lack
-   timestamps, IPs, and port columns.  All detection is **flow-level**
-   (single-flow classification).  This prevents UEBA per-user baselines,
-   time-windowed sequence models, and early-warning / lead-time analysis.
+1. **No temporal or entity features — *Solved for streaming & capture; dataset constraint on static CIC-IDS2017 parquets*.**
+   - *Solved in streaming & capture:* Streaming PCAP/Zeek/Suricata ingestion (`FlowAggregator`, v1.2), SQLite WAL capture (`src/service/capture/store.py`, v1.4), and metadata-preserving external loaders (`src/data/metadata_dataset_loader.py` for UNSW-NB15, CIC-IDS2017 `TrafficLabelling`, and NetFlow v2 CSVs) record `server_ts`/`timestamp`, `src_ip`, `dst_ip`, `src_port`, `dst_port`, and `flow_id`. Bidirectional endpoint-pair alert correlation (`canonicalFlowPair`, v1.6) merges responder flows into the same incident, and `src/models/temporal_entity_analyzer.py` (`load_flow_events_from_capture_db`, `analyze_captured_entities`, `EntityBaselineTracker`, `compute_windowed_sequence_features`, `analyze_lead_time`) runs per-entity UEBA baselines, rolling-window sequence features, and early-warning lead-time analysis directly on SQLite-captured, streaming, and metadata-bearing datasets.
+   - *Dataset constraint:* The static `CIC-IDS2017` no-metadata parquet files themselves omit timestamps, IPs, and port columns on disk, so offline single-dataset CIC-IDS2017 evaluation remains single-flow classification.
 
-2. **Random-split scores are optimistic.**  Similar flows from the same attack
-   session leak across train/test.  The LOOCV and cross-dataset tests give a
-   more realistic (lower) estimate of generalization.
+2. **Random-split scores are optimistic — *Solved for captured retraining (v1.5)*.**
+   - *Remaining:* The static CIC-IDS2017 research split (`audit_and_split.py`) is 70/15/15 stratified, evaluated alongside LOOCV and cross-dataset tests.
+   - *Solved in retraining pipeline:* `split_captured_temporal` (`src/retrain/split.py`, v1.5) enforces chronological ordering and `src_ip`/group-aware train/val/test partitioning with automated leakage gates before retraining (`retrain_from_captured_csv`).
 
-3. **Rare class is too small for generative models.**  With only ~49 total
-   training samples (Heartbleed 8, Web Attack - Sql Injection 15, Infiltration
-   26), CTGAN/TVAE will either memorize or produce noise.  Results for these
-   classes are reported as case studies without a PASS/FAIL gate because val
-   set sizes of 1–5 make the held-out detector AUC unreliable.
+3. **Rare class is too small for generative models — *Solved (bounded interpolation & CV gating)*.**
+   - *Previous constraint:* With ~49 total training samples (Heartbleed 8, Web Attack - Sql Injection 15, Infiltration 26), CTGAN/TVAE memorize or emit noise, and single-split validation sizes of 1–5 make held-out AUC unreliable.
+   - *Solution:* `src/data_generation/rare_class_handler.py` (wired into `synthetic_augmentor.py`) enforces `MIN_GENERATIVE_SAMPLES = 100`, routing ultra-rare classes away from CTGAN/TVAE to bounded convex interpolation (`generate_rare_interpolations`) with non-duplication checks, and evaluates them via stratified K-fold cross-validation + DCR privacy gating (`evaluate_rare_class_cv`).
 
-4. **Random Forest class weighting comparability.** The discrepancy between
-   first-run numbers and subsequent runs is explained for Feature Set A;
-   Feature Set B remains open (unweighted yields 2,581 FPs and weighted
-   yields 4,919 FPs, whereas old F1 0.9296 / recall 0.9329 implies ~3,700 FPs).
-   XGBoost binary and XGBoost 15-class macro-F1 reproduced consistently.
+4. **Random Forest class weighting comparability — *Solved (tempered weighting & threshold calibration)*.**
+   - *Previous discrepancy:* On Feature Set B, unweighted RF yielded 2,581 FPs and uncapped inverse-frequency RF yielded 4,919 FPs (vs. intermediate ~3,700 FPs).
+   - *Solution:* `src/models/rf_weight_calibration.py` parameterizes power-tempered class weights (`compute_tempered_rf_weights`, $\gamma \in [0, 1]$ with optional benign-relative cap), provides FPR-targeted threshold calibration (`calibrate_rf_binary_threshold`), and compares unweighted, tempered ($\gamma = 0.5$), capped-balanced, and uncapped-balanced variants deterministically (`reconcile_rf_weighting_variants`).
 
-5. **Single dataset.**  Results may not transfer to other network environments.
-   The UNSW-NB15 cross-dataset test (stubbed) would provide evidence of
-   transferability.
+5. **Single dataset (UNSW-NB15 cross-dataset test stubbed) — *Solved (v1.1)*.**
+   Multi-dataset ingestion (`UNSW-NB15`, `CSE-CIC-IDS2018`, `NSL-KDD`, `CIC-IoT-2023`), 4-tier semantic feature alignment (`FeatureAligner`), target transfer learning, and unsupervised/adversarial domain adaptation (CORAL/MMD and PyTorch DANN) are implemented and benchmarked in `src/models/` and `src/evaluation/`.
+
+### Dashboard & Streaming Limitations (Solved in v1.6)
+
+- **Live WebSocket `/stream` push telemetry:** `src/service/stream_broadcaster.py` and `WebSocket /stream?mode=push` emit periodic heartbeats, `correlation_id` values, and autonomous scored-flow pushes consumed by `frontend/src/services/streamClient.ts` with reconnect/backoff and polling fallback.
+- **Bidirectional alert correlation:** `frontend/src/services/alertCorrelation.ts` normalizes bidirectional endpoint pairs (`canonicalFlowPair`) so responder flows merge into the same incident.
+- **Operator authentication & label auditing:** `src/service/auth.py` enforces constant-time `X-Operator-Token` / Bearer verification when `OPERATOR_API_TOKENS` or `OPERATOR_API_TOKEN` is configured, persisting `operator_id` on `labels` across `/capture/labels`, `/capture/stats`, and `/capture/export.csv`.
+- **Live collector & containment actions:** `src/service/action_routes.py` provides `/actions/collector`, `/actions/collector/test`, `/actions/collector/rotate-secret`, and `/actions/block-source`, wired into `Connect` and `AlertDetail` when connected outside Demo Mode.
 
 ---
 
@@ -204,6 +210,7 @@ variables:
 | `MODEL_DIR` | `saved_models` | Directory containing pre-trained artifacts. |
 | `BATCH_SIZE` | `50` | Streaming micro-batch size. |
 | `FUSION_METHOD` | `soft_or` | Risk-fusion strategy. |
+| `OPERATOR_API_TOKENS` | *(unset)* | Optional comma-separated `token:operator_id` pairs enabling `X-Operator-Token` / Bearer auth on `/capture/*` and `/actions/*`. |
 
 `docker compose up --build` applies these defaults and runs the container as a
 non-root user with a read-only root filesystem, dropped Linux capabilities, and

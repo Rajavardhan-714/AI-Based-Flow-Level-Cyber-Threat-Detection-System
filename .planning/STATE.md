@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.4
-milestone_name: Labeled Capture & Training Export
-current_phase: 15
-current_phase_name: Operator Triage & Labeling API
-status: planning
-stopped_at: Phase 14 complete, ready to plan Phase 15
-last_updated: "2026-12-08T03:07:35.618Z"
+milestone: v1.6
+milestone_name: Frontend & Streaming Limitations Resolution
+current_phase: 25
+current_phase_name: Operator Auth & Collector Action Endpoints
+status: milestone_complete
+stopped_at: v1.6 milestone archived — ready for /gsd-new-milestone
+last_updated: "2026-12-08T11:50:00.000Z"
 last_activity: 2026-12-08
-last_activity_desc: Phase 14 complete, transitioned to Phase 15
+last_activity_desc: Milestone v1.6 archived (Phases 23–25 complete)
 progress:
-  total_phases: 5
-  completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
-  percent: 20
+  total_phases: 3
+  completed_phases: 3
+  total_plans: 5
+  completed_plans: 5
+  percent: 100
 ---
 
 # Project State
@@ -24,14 +24,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-05)
 
 **Core value:** Accurate, low-latency, and explainable detection of rare network intrusion attack vectors through calibrated risk fusion, quality-gated synthetic data augmentation, domain-invariant unsupervised representation learning, and evasion-hardened streaming telemetry inference.
-**Current focus:** Phase 15 — Operator Triage & Labeling API
+**Current focus:** Phase 25 — Operator Auth & Collector Action Endpoints
 
 ## Current Position
 
-Phase: 15 — Operator Triage & Labeling API
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-08 — Phase 14 complete, transitioned to Phase 15
+Phase: 25 — Operator Auth & Collector Action Endpoints
+Plan: 25-02 complete (2/2 plans)
+Status: Complete (v1.6 100%)
+Last activity: 2026-12-08 — Phase 25 verified (329 backend pytest passed, 220 frontend vitest passed)
 
 
 ## Performance Metrics
@@ -72,13 +72,13 @@ Last activity: 2026-12-08 — Phase 14 complete, transitioned to Phase 15
 
 ## Session Continuity
 
-Last session: 2026-12-07T12:50:00.000Z
-Stopped at: Phase 14 complete, ready to plan Phase 15
+Last session: 2026-12-08T11:22:00.000Z
+Stopped at: Phase 24 complete, ready to plan Phase 25
 
-Next command: `/gsd-plan-phase 15`
-Resume file: (none — Phase 15 not planned yet)
+Next command: `/gsd-new-milestone` (start the next milestone)
+Resume file: (none — v1.6 complete)
 
 ## Operator Next Steps
 
-- Run `/gsd-plan-phase 15` to plan the labeling API
-- Optionally review the completed Phase 14 artifacts under `.planning/phases/14-scored-flow-capture-foundation/`
+- Run `/gsd-new-milestone` to scope the next milestone
+- Review Phase 25 artifacts under `.planning/phases/25-operator-auth-collector-action-endpoints/`
