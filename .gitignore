@@ -38,6 +38,7 @@ CLAUDE.md
 .claude/
 .gemini/
 .planning/.gsd-allow-shrink
+.impeccable/
 
 # Python
 __pycache__/
