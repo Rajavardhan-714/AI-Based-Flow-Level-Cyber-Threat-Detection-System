@@ -222,8 +222,8 @@ describe('Model Health', () => {
 });
 
 describe('Connect & export', () => {
-  it('explains that no payload exists yet and gates endpoint actions', () => {
-    setTelemetry(makeState());
+  it('explains that no payload exists yet and gates endpoint actions when disconnected', () => {
+    setTelemetry(makeState({ connection: 'loading' }));
     render(<Connect />);
 
     expect(

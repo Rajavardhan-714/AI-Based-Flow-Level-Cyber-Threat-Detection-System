@@ -8,6 +8,7 @@ import { alertToRowTime } from '../services/viewModels';
 import type { Alert } from '../types';
 import {
   AlertSheet,
+  AlertTriagePanel,
   Button,
   Card,
   StatusChip,
@@ -169,6 +170,8 @@ export const Alerts: React.FC<AlertsProps> = ({ navigate }) => {
                           Investigate
                         </Button>
                       </div>
+
+                      <AlertTriagePanel alert={alert} />
                     </Card>
                   </li>
                 );

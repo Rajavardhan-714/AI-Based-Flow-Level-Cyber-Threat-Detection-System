@@ -9,4 +9,5 @@ export * from './InfoPopover';
 export * from './AlertSheet';
 export * from './Chart';
 export * from './AppShell';
+export * from './AlertTriagePanel';
 

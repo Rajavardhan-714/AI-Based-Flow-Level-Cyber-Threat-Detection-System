@@ -157,6 +157,48 @@ export interface FlowRecord {
   isSample?: boolean;
 }
 
+export const CANONICAL_LABEL_CATEGORIES = [
+  'Benign',
+  'DoS_DDoS',
+  'Recon_Probe',
+  'Brute_Force',
+  'Exploit_Infiltration',
+  'Botnet',
+  'Web_Attack',
+  'Other_Attack',
+] as const;
+
+export type LabelCategory = (typeof CANONICAL_LABEL_CATEGORIES)[number];
+
+export interface CaptureStatus {
+  captured: number;
+  labeled: number;
+  unlabeled: number;
+  eligible: number;
+  eligible_labeled: number;
+  per_category: Record<LabelCategory, number>;
+  excluded: {
+    demo: number;
+    replay: number;
+  };
+}
+
+export interface LabelVerdict {
+  label_binary: 0 | 1;
+  label_multiclass: LabelCategory;
+  label_raw: string;
+  labeled_at: string;
+  label_source: 'operator';
+  operator_note?: string | null;
+}
+
+export interface LabelApplyResult {
+  applied: number;
+  applied_flow_ids: string[];
+  unknown_flow_ids: string[];
+  label: LabelVerdict;
+}
+
 /**
  * Aggregated alert grouping one or more threat/suspicious flows.
  * evicted_alert_count tracks alerts silently dropped by the cap
@@ -200,6 +242,8 @@ export interface TelemetryState {
   heroStatus: HeroStatus;
   heroHeadline: string;
   heroSubline: string;
+  alertVerdicts?: Record<string, LabelVerdict>;
+  captureStatus?: CaptureStatus | null;
 }
 
 export type TelemetryAction =
@@ -209,7 +253,9 @@ export type TelemetryAction =
   | { type: 'INGEST_FLOW_BATCH'; payload: { flows: FlowRecord[]; nowMs: number; isWarmup?: boolean } }
   | { type: 'SWEEP_ALERTS'; payload: { nowMs: number } }
   | { type: 'TOGGLE_DEMO_MODE'; payload: { isDemoMode: boolean; nowMs?: number } }
-  | { type: 'SET_REPLAY_ACTIVE'; payload: { isReplaying: boolean } };
+  | { type: 'SET_REPLAY_ACTIVE'; payload: { isReplaying: boolean } }
+  | { type: 'SET_ALERT_VERDICT'; payload: { alertId: string; verdict: LabelVerdict } }
+  | { type: 'SET_CAPTURE_STATUS'; payload: { status: CaptureStatus | null } };
 
 export interface TelemetryContextValue {
   state: TelemetryState;
@@ -219,6 +265,13 @@ export interface TelemetryContextValue {
   triggerDevReplay: () => Promise<void>;
   /** Dev-only: score N threat-fixture clones through POST /predict; returns the count scored. */
   sendThreatFlows: (count: number) => Promise<number>;
+  refreshCaptureStatus?: () => Promise<CaptureStatus | null>;
+  submitAlertVerdict?: (
+    alertId: string,
+    flowIds: string[],
+    category: LabelCategory,
+    operatorNote?: string
+  ) => Promise<LabelApplyResult>;
 }
 
 

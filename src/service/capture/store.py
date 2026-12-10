@@ -17,6 +17,8 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Sequence
 
 from src.service.capture.config import CaptureConfig
+from src.service.capture.export import ExportStoreMixin
+from src.service.capture.labels import LabelStoreMixin
 from src.service.capture.records import (
     FEATURE_NAMES,
     CaptureRecord,
@@ -65,6 +67,7 @@ CREATE TABLE IF NOT EXISTS labels (
   label_raw         TEXT    NOT NULL,
   labeled_at        TEXT    NOT NULL,
   label_source      TEXT    NOT NULL DEFAULT 'operator',
+  operator_id       TEXT    NOT NULL DEFAULT 'operator',
   operator_note     TEXT
 );
 
@@ -150,7 +153,7 @@ DELETE FROM flows WHERE rowid IN (
 """
 
 
-class CaptureStore:
+class CaptureStore(LabelStoreMixin, ExportStoreMixin):
     """SQLite-backed durable store for scored flows and their labels."""
 
     # Bound a single prune to tens of milliseconds instead of a multi-second
@@ -219,6 +222,14 @@ class CaptureStore:
     def _ensure_schema(self) -> None:
         """Create the flows/labels tables and indexes when they are absent."""
         self._conn.executescript(_SCHEMA_SQL)
+        cols = {
+            str(row[1])
+            for row in self._conn.execute("PRAGMA table_info(labels)").fetchall()
+        }
+        if "operator_id" not in cols:
+            self._conn.execute(
+                "ALTER TABLE labels ADD COLUMN operator_id TEXT NOT NULL DEFAULT 'operator'"
+            )
 
     def _count_rows(self) -> int:
         """Return the exact current row count (startup/prune bookkeeping only)."""

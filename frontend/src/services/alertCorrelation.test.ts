@@ -543,5 +543,56 @@ describe('Bounded Alert Correlation Engine', () => {
     dateSpy.mockRestore();
     mathSpy.mockRestore();
   });
+
+  // -------------------------------------------------------------------------
+  // Bidirectional Responder-Flow Correlation (CORR-01)
+  // -------------------------------------------------------------------------
+  it('CORR-01: merges responder flow (dst -> src) into active Ongoing initiator alert within 60s', () => {
+    const initiator = makeFlow({
+      flow_id: 'flow-init',
+      src_ip: '198.51.100.10',
+      dst_ip: '198.51.100.200',
+      timestamp: 1_700_000_000,
+      fused_risk: 0.4,
+    });
+    const responder = makeFlow({
+      flow_id: 'flow-resp',
+      src_ip: '198.51.100.200',
+      dst_ip: '198.51.100.10',
+      timestamp: 1_700_000_005,
+      fused_risk: 0.85,
+      is_threat: true,
+    });
+
+    const alerts = correlateFlows([], [initiator, responder], defaultThresholds, 0, 1_700_000_005_000);
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].src_ip).toBe('198.51.100.10');
+    expect(alerts[0].flow_count).toBe(2);
+    expect(alerts[0].severity).toBe('threat');
+    expect(alerts[0].destination_ips).toEqual(['198.51.100.200']);
+    expect(alerts[0].flows.map((f) => f.flow_id)).toEqual(['flow-resp', 'flow-init']);
+  });
+
+  it('CORR-01: responder flow after >= 60s gap closes old alert and starts a new Ongoing alert', () => {
+    const initiator = makeFlow({
+      flow_id: 'flow-init',
+      src_ip: '198.51.100.10',
+      dst_ip: '198.51.100.200',
+      timestamp: 1_700_000_000,
+      fused_risk: 0.4,
+    });
+    const lateResponder = makeFlow({
+      flow_id: 'flow-resp-late',
+      src_ip: '198.51.100.200',
+      dst_ip: '198.51.100.10',
+      timestamp: 1_700_000_060,
+      fused_risk: 0.4,
+    });
+
+    const alerts = correlateFlows([], [initiator, lateResponder], defaultThresholds, 0, 1_700_000_060_000);
+    expect(alerts).toHaveLength(2);
+    expect(alerts[0].status).toBe('Ended');
+    expect(alerts[1].status).toBe('Ongoing');
+  });
 });
 

@@ -7,9 +7,16 @@ from __future__ import annotations
 
 import time
 import uuid
-from typing import Any
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+
+from src.service.capture.labels import (
+    MAX_FLOW_ID_LENGTH,
+    MAX_FLOW_IDS_PER_REQUEST,
+    MAX_LABEL_RAW_LENGTH,
+    MAX_OPERATOR_NOTE_LENGTH,
+)
 
 
 class FlowDict(dict):
@@ -136,4 +143,82 @@ class HealthResponse(BaseModel):
     uptime_seconds: float
     timestamp: str
     capture: CaptureHealth | None = None
+
+
+LabelCategory = Literal[
+    "Benign",
+    "DoS_DDoS",
+    "Recon_Probe",
+    "Brute_Force",
+    "Exploit_Infiltration",
+    "Botnet",
+    "Web_Attack",
+    "Other_Attack",
+]
+
+
+class LabelRequest(BaseModel):
+    """Operator triage verdict applied to one or more contributing flows."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    flow_ids: list[
+        Annotated[str, Field(min_length=1, max_length=MAX_FLOW_ID_LENGTH)]
+    ] = Field(
+        ...,
+        min_length=1,
+        max_length=MAX_FLOW_IDS_PER_REQUEST,
+    )
+    label_binary: StrictInt = Field(..., ge=0, le=1)
+    label_multiclass: LabelCategory
+    label_raw: str | None = Field(default=None, max_length=MAX_LABEL_RAW_LENGTH)
+    operator_note: str | None = Field(default=None, max_length=MAX_OPERATOR_NOTE_LENGTH)
+
+    @model_validator(mode="after")
+    def binary_matches_category(self) -> "LabelRequest":
+        """Enforce Benign <-> 0 and attack categories <-> 1 before any DB write."""
+        expected = 0 if self.label_multiclass == "Benign" else 1
+        if self.label_binary != expected:
+            raise ValueError("label_binary must be 0 for Benign and 1 for attack categories.")
+        return self
+
+
+class LabelVerdict(BaseModel):
+    """Persisted operator verdict returned after labeling."""
+
+    label_binary: int
+    label_multiclass: LabelCategory
+    label_raw: str
+    labeled_at: str
+    label_source: Literal["operator"] = "operator"
+    operator_id: str = "operator"
+    operator_note: str | None = None
+
+
+class LabelApplyResponse(BaseModel):
+    """Response payload for POST /capture/labels."""
+
+    applied: int
+    applied_flow_ids: list[str]
+    unknown_flow_ids: list[str]
+    label: LabelVerdict
+
+
+class CaptureExcludedCounts(BaseModel):
+    """Counts of non-eligible captured flows excluded from training export."""
+
+    demo: int = 0
+    replay: int = 0
+
+
+class CaptureStatusResponse(BaseModel):
+    """Aggregate capture and operator-labeling status counts (GET /capture/stats)."""
+
+    captured: int
+    labeled: int
+    unlabeled: int
+    eligible: int
+    eligible_labeled: int
+    per_category: dict[str, int]
+    excluded: CaptureExcludedCounts
 

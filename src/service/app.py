@@ -14,8 +14,11 @@ from typing import AsyncGenerator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.service.action_routes import ActionRegistry, action_router
 from src.service.capture import CaptureConfig, CaptureStore, compute_model_id
+from src.service.label_routes import label_router
 from src.service.routes import router
+from src.service.stream_bus import StreamBroadcaster
 from src.streaming.pipeline import StreamingInferencePipeline
 
 logger = logging.getLogger(__name__)
@@ -146,7 +149,11 @@ def create_app() -> FastAPI:
     )
 
     # Register API endpoints
+    application.state.stream_bus = StreamBroadcaster()
+    application.state.action_registry = ActionRegistry()
     application.include_router(router)
+    application.include_router(label_router)
+    application.include_router(action_router)
 
     return application
 

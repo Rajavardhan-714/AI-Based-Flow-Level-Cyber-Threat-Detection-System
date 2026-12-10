@@ -61,3 +61,12 @@ A restored file equal to its ad-hoc backup proves nothing if the backup was take
 6. **Full Suite Re-run:** Run the **entire** test suite (`npm test -- --run`) after every restore, not just the single test file, to confirm zero unintended side effects or cross-suite regressions.
 7. **Post-Audit Comparison:** Compare all project files against the baseline manifest at the end of the run to verify that no files drifted.
 
+## Resolved Limitations (Milestone v1.6)
+
+All four limitations previously tracked for Milestone v1.6 are now resolved:
+
+1. **Live WebSocket `/stream` push telemetry (Phase 24):** `src/service/stream_broadcaster.py` and `WebSocket /stream?mode=push` emit periodic heartbeats, `correlation_id` values, and autonomous scored-flow pushes; `frontend/src/services/streamClient.ts` and `TelemetryContext` consume the live push feed with exponential reconnect/backoff and clean fallback to health polling.
+2. **Bidirectional endpoint-pair alert correlation (Phase 23):** `frontend/src/services/alertCorrelation.ts` normalizes bidirectional endpoint pairs (`canonicalFlowPair`) so responder flows merge into the same correlated incident rather than splitting into two alerts.
+3. **Authenticated operator triage & `operator_id` auditing (Phase 25):** `src/service/auth.py` enforces constant-time token verification (`X-Operator-Token` / Bearer) when `OPERATOR_API_TOKENS` or `OPERATOR_API_TOKEN` is configured, and `labels.operator_id` records the acting operator on `POST /capture/labels`, `GET /capture/stats`, and `GET /capture/export.csv`.
+4. **Live collector & containment action endpoints (Phase 25):** `src/service/action_routes.py` provides `GET/POST /actions/collector`, `POST /actions/collector/test`, `POST /actions/collector/rotate-secret`, and `POST /actions/block-source`, wired into `Connect` and `AlertDetail` when connected outside Demo Mode (while preserving Demo Mode notices and disconnected gating).
+

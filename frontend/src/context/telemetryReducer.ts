@@ -48,6 +48,8 @@ export function createInitialTelemetryState(options?: {
     heroStatus: 'loading',
     heroHeadline: 'Connecting to detection engine...',
     heroSubline: 'Establishing telemetry link with Sentinel AI microservice.',
+    alertVerdicts: {},
+    captureStatus: null,
   };
 }
 
@@ -365,6 +367,23 @@ export function telemetryReducer(state: TelemetryState, action: TelemetryAction)
       return {
         ...state,
         isReplaying: action.payload.isReplaying,
+      };
+    }
+
+    case 'SET_ALERT_VERDICT': {
+      return {
+        ...state,
+        alertVerdicts: {
+          ...(state.alertVerdicts ?? {}),
+          [action.payload.alertId]: action.payload.verdict,
+        },
+      };
+    }
+
+    case 'SET_CAPTURE_STATUS': {
+      return {
+        ...state,
+        captureStatus: action.payload.status,
       };
     }
 

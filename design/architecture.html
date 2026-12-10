@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentinel AI — System Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:       #EEF2F4;
+      --color-paper-2:     #FFFFFF;
+      --color-ink:         #1D2330;
+      --color-muted:       #566074;
+      --color-soft:        #6B7587;
+      --color-accent:      #6E2E63;
+      --color-accent-tint: #F3E8F1;
+      --color-link:        #2E5AA8;
+      --font-sans:         'Geist', system-ui, sans-serif;
+      --font-serif:        'Instrument Serif', Georgia, serif;
+      --font-mono:         'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Sentinel Mist &amp; Plum</p>
+    <h1>Sentinel AI — Flow Detection, Capture &amp; Operator Triage</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sentinel-arch-title sentinel-arch-desc">
+        <title id="sentinel-arch-title">Sentinel AI System Architecture</title>
+        <desc id="sentinel-arch-desc">End-to-end architecture showing telemetry sources and the React dashboard feeding the FastAPI hybrid ML inference pipeline, SQLite WAL capture store, and SIEM/CSV export.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#566074"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#6E2E63"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#2E5AA8"/>
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#EEF2F4"/>
+
+        <!-- ZONES (drawn before arrows and nodes) -->
+        <!-- Zone 1: Ingestion & Operator -->
+        <rect x="32" y="32" width="248" height="424" rx="8" fill="rgba(29,35,48,0.02)" stroke="rgba(29,35,48,0.12)" stroke-width="0.8"/>
+        <rect x="44" y="36" width="144" height="12" rx="2" fill="#EEF2F4"/>
+        <text x="116" y="45" fill="#6B7587" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.14em">INGESTION &amp; OPERATOR</text>
+
+        <!-- Zone 2: FastAPI Service & ML Core -->
+        <rect x="340" y="32" width="280" height="424" rx="8" fill="rgba(29,35,48,0.02)" stroke="rgba(29,35,48,0.12)" stroke-width="0.8"/>
+        <rect x="352" y="36" width="156" height="12" rx="2" fill="#EEF2F4"/>
+        <text x="430" y="45" fill="#6B7587" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.14em">FASTAPI SERVICE &amp; ML</text>
+
+        <!-- Zone 3: Capture & Downstream -->
+        <rect x="680" y="32" width="248" height="424" rx="8" fill="rgba(29,35,48,0.02)" stroke="rgba(29,35,48,0.12)" stroke-width="0.8"/>
+        <rect x="692" y="36" width="144" height="12" rx="2" fill="#EEF2F4"/>
+        <text x="764" y="45" fill="#6B7587" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.14em">CAPTURE &amp; OUTPUT</text>
+
+        <!-- ARROWS (drawn before nodes) -->
+        <!-- 1. Telemetry Sources -> Streaming Pipeline (horizontal at y=120) -->
+        <line x1="260" y1="120" x2="364" y2="120" stroke="#566074" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="284" y="102" width="56" height="12" rx="2" fill="#EEF2F4"/>
+        <text x="312" y="111" fill="#566074" font-size="7.5" font-family="Geist Mono, monospace" text-anchor="middle">77-FEAT</text>
+
+        <!-- 2. Sentinel Dashboard -> FastAPI & Label Routes (right+down elbow, mid=312, link blue) -->
+        <path d="M 260,256 H 304 Q 312,256 312,264 V 368 Q 312,376 320,376 H 364" fill="none" stroke="#2E5AA8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="282" y="308" width="60" height="14" rx="2" fill="#EEF2F4"/>
+        <text x="312" y="318" fill="#2E5AA8" font-size="7.5" font-family="Geist Mono, monospace" text-anchor="middle">WS / REST</text>
+
+        <!-- 3. Operator Triage -> FastAPI & Label Routes (horizontal at y=400, link blue) -->
+        <line x1="260" y1="400" x2="364" y2="400" stroke="#2E5AA8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="276" y="406" width="72" height="12" rx="2" fill="#EEF2F4"/>
+        <text x="312" y="415" fill="#2E5AA8" font-size="7.5" font-family="Geist Mono, monospace" text-anchor="middle">POST LABELS</text>
+
+        <!-- 4. Streaming Pipeline -> Hybrid Fusion Engine (vertical at x=480) -->
+        <line x1="480" y1="164" x2="480" y2="212" stroke="#566074" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="490" y="180" width="44" height="14" rx="2" fill="#EEF2F4"/>
+        <text x="512" y="190" fill="#566074" font-size="7.5" font-family="Geist Mono, monospace" text-anchor="middle">SCORE</text>
+
+        <!-- 5. Hybrid Fusion Engine -> FastAPI & Label Routes (vertical at x=480) -->
+        <line x1="480" y1="300" x2="480" y2="348" stroke="#566074" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="490" y="316" width="52" height="14" rx="2" fill="#EEF2F4"/>
+        <text x="516" y="326" fill="#566074" font-size="7.5" font-family="Geist Mono, monospace" text-anchor="middle">VERDICT</text>
+
+        <!-- 6. FastAPI & Label Routes -> SQLite Capture Store (right+up elbow, mid=648, accent plum) -->
+        <path d="M 596,376 H 640 Q 648,376 648,368 V 200 Q 648,192 656,192 H 700" fill="none" stroke="#6E2E63" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <rect x="614" y="276" width="68" height="14" rx="2" fill="#EEF2F4"/>
+        <text x="648" y="286" fill="#6E2E63" font-size="7.5" font-family="Geist Mono, monospace" text-anchor="middle">FLOW + LABEL</text>
+
+        <!-- 7. FastAPI & Label Routes -> SIEM & Training Export (right+up elbow, mid=632, muted) -->
+        <path d="M 596,408 H 624 Q 632,408 632,400 V 352 Q 632,344 640,344 H 700" fill="none" stroke="#566074" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="600" y="414" width="64" height="12" rx="2" fill="#EEF2F4"/>
+        <text x="632" y="423" fill="#566074" font-size="7.5" font-family="Geist Mono, monospace" text-anchor="middle">CEF / ECS</text>
+
+        <!-- 8. SQLite Capture Store -> SIEM & Training Export (vertical dashed at x=804) -->
+        <line x1="804" y1="236" x2="804" y2="300" stroke="#566074" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <rect x="814" y="260" width="84" height="14" rx="2" fill="#EEF2F4"/>
+        <text x="856" y="270" fill="#566074" font-size="7.5" font-family="Geist Mono, monospace" text-anchor="middle">ELIGIBLE ONLY</text>
+
+        <!-- NODES (drawn after arrows) -->
+        <!-- Node 1: Telemetry Sources -->
+        <rect x="52" y="76" width="208" height="88" rx="6" fill="#EEF2F4"/>
+        <rect x="52" y="76" width="208" height="88" rx="6" fill="#FFFFFF" stroke="rgba(29,35,48,0.18)" stroke-width="1"/>
+        <rect x="64" y="88" width="44" height="14" rx="2" fill="#E4EAED"/>
+        <text x="86" y="98" fill="#566074" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle">INPUT</text>
+        <text x="64" y="122" fill="#1D2330" font-size="12" font-weight="600" font-family="Geist, sans-serif">Telemetry Sources</text>
+        <text x="64" y="140" fill="#566074" font-size="9" font-family="Geist Mono, monospace">PCAP · Zeek · Suricata</text>
+        <text x="64" y="152" fill="#6B7587" font-size="8.5" font-family="Geist Mono, monospace">Sliding flow windows</text>
+
+        <!-- Node 2: Sentinel Dashboard -->
+        <rect x="52" y="212" width="208" height="88" rx="6" fill="#EEF2F4"/>
+        <rect x="52" y="212" width="208" height="88" rx="6" fill="#FFFFFF" stroke="rgba(29,35,48,0.18)" stroke-width="1"/>
+        <rect x="64" y="224" width="60" height="14" rx="2" fill="#E4EAED"/>
+        <text x="94" y="234" fill="#566074" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle">FRONTEND</text>
+        <text x="64" y="258" fill="#1D2330" font-size="12" font-weight="600" font-family="Geist, sans-serif">Sentinel Dashboard</text>
+        <text x="64" y="276" fill="#566074" font-size="9" font-family="Geist Mono, monospace">React 18 · Tailwind</text>
+        <text x="64" y="288" fill="#6B7587" font-size="8.5" font-family="Geist Mono, monospace">LiveWS + Demo safety gate</text>
+
+        <!-- Node 3: Operator Triage -->
+        <rect x="52" y="348" width="208" height="88" rx="6" fill="#EEF2F4"/>
+        <rect x="52" y="348" width="208" height="88" rx="6" fill="#FFFFFF" stroke="rgba(29,35,48,0.18)" stroke-width="1"/>
+        <rect x="64" y="360" width="56" height="14" rx="2" fill="#E4EAED"/>
+        <text x="92" y="370" fill="#566074" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle">OPERATOR</text>
+        <text x="64" y="394" fill="#1D2330" font-size="12" font-weight="600" font-family="Geist, sans-serif">Alert Triage</text>
+        <text x="64" y="412" fill="#566074" font-size="9" font-family="Geist Mono, monospace">60s/15m src_ip groups</text>
+        <text x="64" y="424" fill="#6B7587" font-size="8.5" font-family="Geist Mono, monospace">8 canonical categories</text>
+
+        <!-- Node 4: Streaming Pipeline -->
+        <rect x="364" y="76" width="232" height="88" rx="6" fill="#EEF2F4"/>
+        <rect x="364" y="76" width="232" height="88" rx="6" fill="#FFFFFF" stroke="rgba(29,35,48,0.18)" stroke-width="1"/>
+        <rect x="376" y="88" width="60" height="14" rx="2" fill="#E4EAED"/>
+        <text x="406" y="98" fill="#566074" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle">PIPELINE</text>
+        <text x="376" y="122" fill="#1D2330" font-size="12" font-weight="600" font-family="Geist, sans-serif">Streaming Inference</text>
+        <text x="376" y="140" fill="#566074" font-size="9" font-family="Geist Mono, monospace">FeatureAligner + Scaler</text>
+        <text x="376" y="152" fill="#6B7587" font-size="8.5" font-family="Geist Mono, monospace">p95 = 0.79 ms / flow</text>
+
+        <!-- Node 5: Hybrid Fusion Engine (FOCAL 1) -->
+        <rect x="364" y="212" width="232" height="88" rx="6" fill="#EEF2F4"/>
+        <rect x="364" y="212" width="232" height="88" rx="6" fill="#F3E8F1" stroke="#6E2E63" stroke-width="1.4"/>
+        <rect x="376" y="224" width="44" height="14" rx="2" fill="#6E2E63"/>
+        <text x="398" y="234" fill="#FFFFFF" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle">CORE</text>
+        <text x="376" y="258" fill="#1D2330" font-size="12" font-weight="600" font-family="Geist, sans-serif">Hybrid Fusion Engine</text>
+        <text x="376" y="276" fill="#566074" font-size="9" font-family="Geist Mono, monospace">XGBoost + UEBA IsoForest</text>
+        <text x="376" y="288" fill="#6E2E63" font-size="8.5" font-family="Geist Mono, monospace">Soft-OR risk · SHAP top-k</text>
+
+        <!-- Node 6: FastAPI & Label Routes -->
+        <rect x="364" y="348" width="232" height="88" rx="6" fill="#EEF2F4"/>
+        <rect x="364" y="348" width="232" height="88" rx="6" fill="#FFFFFF" stroke="rgba(29,35,48,0.18)" stroke-width="1"/>
+        <rect x="376" y="360" width="36" height="14" rx="2" fill="#E4EAED"/>
+        <text x="394" y="370" fill="#566074" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle">API</text>
+        <text x="376" y="394" fill="#1D2330" font-size="12" font-weight="600" font-family="Geist, sans-serif">FastAPI Service</text>
+        <text x="376" y="412" fill="#566074" font-size="9" font-family="Geist Mono, monospace">/predict · /stream · /health</text>
+        <text x="376" y="424" fill="#6B7587" font-size="8.5" font-family="Geist Mono, monospace">/capture/labels · /stats</text>
+
+        <!-- Node 7: SQLite Capture Store (FOCAL 2) -->
+        <rect x="700" y="148" width="208" height="88" rx="6" fill="#EEF2F4"/>
+        <rect x="700" y="148" width="208" height="88" rx="6" fill="#F3E8F1" stroke="#6E2E63" stroke-width="1.4"/>
+        <rect x="712" y="160" width="48" height="14" rx="2" fill="#6E2E63"/>
+        <text x="736" y="170" fill="#FFFFFF" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle">STORE</text>
+        <text x="712" y="194" fill="#1D2330" font-size="12" font-weight="600" font-family="Geist, sans-serif">SQLite Capture Store</text>
+        <text x="712" y="212" fill="#566074" font-size="9" font-family="Geist Mono, monospace">WAL · flows + labels</text>
+        <text x="712" y="224" fill="#6E2E63" font-size="8.5" font-family="Geist Mono, monospace">source='live' gate · prune</text>
+
+        <!-- Node 8: SIEM & Training Export -->
+        <rect x="700" y="300" width="208" height="88" rx="6" fill="#EEF2F4"/>
+        <rect x="700" y="300" width="208" height="88" rx="6" fill="#FFFFFF" stroke="rgba(29,35,48,0.18)" stroke-width="1"/>
+        <rect x="712" y="312" width="52" height="14" rx="2" fill="#E4EAED"/>
+        <text x="738" y="322" fill="#566074" font-size="7" font-family="Geist Mono, monospace" text-anchor="middle">OUTPUT</text>
+        <text x="712" y="346" fill="#1D2330" font-size="12" font-weight="600" font-family="Geist, sans-serif">SIEM &amp; CSV Export</text>
+        <text x="712" y="364" fill="#566074" font-size="9" font-family="Geist Mono, monospace">ArcSight CEF · ECS JSON</text>
+        <text x="712" y="376" fill="#6B7587" font-size="8.5" font-family="Geist Mono, monospace">Canonical CSV (Phase 16)</text>
+
+        <!-- LEGEND STRIP (bottom) -->
+        <line x1="32" y1="484" x2="928" y2="484" stroke="rgba(29,35,48,0.10)" stroke-width="0.8"/>
+
+        <rect x="32" y="500" width="14" height="10" rx="2" fill="#F3E8F1" stroke="#6E2E63" stroke-width="1.2"/>
+        <text x="54" y="508" fill="#566074" font-size="8.5" font-family="Geist Mono, monospace">Focal core / store</text>
+
+        <rect x="196" y="500" width="14" height="10" rx="2" fill="#FFFFFF" stroke="rgba(29,35,48,0.18)" stroke-width="1"/>
+        <text x="218" y="508" fill="#566074" font-size="8.5" font-family="Geist Mono, monospace">Service / I/O node</text>
+
+        <line x1="364" y1="505" x2="392" y2="505" stroke="#2E5AA8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="402" y="508" fill="#566074" font-size="8.5" font-family="Geist Mono, monospace">HTTP / WS</text>
+
+        <line x1="496" y1="505" x2="524" y2="505" stroke="#6E2E63" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="534" y="508" fill="#566074" font-size="8.5" font-family="Geist Mono, monospace">Capture / Label write</text>
+
+        <line x1="696" y1="505" x2="724" y2="505" stroke="#566074" stroke-width="1.0" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="734" y="508" fill="#566074" font-size="8.5" font-family="Geist Mono, monospace">Gated live-only export</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

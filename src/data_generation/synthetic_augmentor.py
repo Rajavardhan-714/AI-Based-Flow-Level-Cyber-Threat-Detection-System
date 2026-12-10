@@ -15,6 +15,11 @@ import yaml  # noqa: E402
 from imblearn.over_sampling import SMOTE  # noqa: E402
 from sdv.single_table import CTGANSynthesizer, TVAESynthesizer  # noqa: E402
 from sdv.metadata import SingleTableMetadata  # noqa: E402
+from src.data_generation.rare_class_handler import (
+    MIN_GENERATIVE_SAMPLES,
+    augment_rare_dataframe,
+    should_use_generative_model,
+)  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -108,8 +113,22 @@ def main():
     tvae_dfs = []
     
     for cls in target_groups:
-        count = (df["MetricGroup"] == cls).sum()
+        count = int((df["MetricGroup"] == cls).sum())
         if count == 0:
+            continue
+
+        if not should_use_generative_model(count):
+            logger.info(
+                f"Class {cls} (n={count} < {MIN_GENERATIVE_SAMPLES}) bypasses CTGAN/TVAE; "
+                "using bounded convex interpolation."
+            )
+            rare_df = augment_rare_dataframe(
+                df,
+                class_col="MetricGroup",
+                target_class=cls,
+                n_samples=200,
+            )
+            rare_df.to_parquet(synth_dir / f"{cls.lower()}_interpolated.parquet", index=False)
             continue
             
         logger.info(f"Training CTGAN on class {cls} (n={count})...")

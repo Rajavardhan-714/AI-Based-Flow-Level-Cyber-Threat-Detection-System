@@ -4,10 +4,12 @@ import { useTelemetry } from '../context/TelemetryContext';
 import type { Route } from '../router';
 import { displayAlerts } from '../demo/canonical';
 import { SAMPLE_ACTION_NOTE, gateReason } from '../services/actions';
+import { blockSourceIp } from '../services/api';
 import { buildCefExport, copyText } from '../services/exportPayload';
 import { formatEncryptionChip } from '../services/formatters';
 import { alertToRowTime, confidencePercent } from '../services/viewModels';
 import {
+  AlertTriagePanel,
   Button,
   Card,
   InfoPopover,
@@ -29,7 +31,11 @@ function clampRatio(value: number): number {
 export const AlertDetail: React.FC<AlertDetailProps> = ({ alertId, navigate }) => {
   const { state } = useTelemetry();
   const [notice, setNotice] = useState<string | null>(null);
+  const [blocking, setBlocking] = useState(false);
   const [copyState, setCopyState] = useState<CopyState>('idle');
+
+  const canRunLiveAction = state.connection === 'connected' && !state.isDemoMode;
+  const actionEnabled = state.isDemoMode || canRunLiveAction;
 
   const alerts = displayAlerts(state);
   const alert = alertId ? alerts.find((entry) => entry.alert_id === alertId) : undefined;
@@ -86,6 +92,31 @@ export const AlertDetail: React.FC<AlertDetailProps> = ({ alertId, navigate }) =
   };
 
   const sampleAction = () => setNotice(SAMPLE_ACTION_NOTE);
+
+  const handleBlockSource = async () => {
+    if (state.isDemoMode) {
+      sampleAction();
+      return;
+    }
+    if (!canRunLiveAction) return;
+    setBlocking(true);
+    try {
+      const result = await blockSourceIp({
+        source_ip: alert.src_ip,
+        alert_id: alert.alert_id,
+        reason: `${alert.status} incident`,
+      });
+      setNotice(
+        `Block recorded for ${result.source_ip} (${result.blocked_count} active rule${
+          result.blocked_count === 1 ? '' : 's'
+        }).`
+      );
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Failed to block source.');
+    } finally {
+      setBlocking(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -236,9 +267,11 @@ export const AlertDetail: React.FC<AlertDetailProps> = ({ alertId, navigate }) =
 
               <Button
                 variant="destructive-outline"
-                onClick={sampleAction}
-                disabled={!state.isDemoMode}
-                disabledReason={gateReason(state.isDemoMode)}
+                onClick={() => {
+                  void handleBlockSource();
+                }}
+                disabled={!actionEnabled || blocking}
+                disabledReason={gateReason(actionEnabled)}
                 icon={<WifiOff className="w-4 h-4" strokeWidth={1.5} />}
               >
                 Block source
@@ -258,6 +291,8 @@ export const AlertDetail: React.FC<AlertDetailProps> = ({ alertId, navigate }) =
                 {notice}
               </p>
             )}
+
+            <AlertTriagePanel alert={alert} />
           </Card>
 
           <Card as="section">

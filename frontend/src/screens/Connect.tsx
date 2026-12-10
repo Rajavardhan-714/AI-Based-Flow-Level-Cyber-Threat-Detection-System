@@ -1,8 +1,16 @@
-import React, { useState } from 'react';
-import { CheckCircle2, Copy, Plug, Server, WifiOff } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2, Copy, Download, Plug, RefreshCw, Server, WifiOff } from 'lucide-react';
 import { useTelemetry } from '../context/TelemetryContext';
 import { displayAlerts } from '../demo/canonical';
 import { SAMPLE_ACTION_NOTE, gateReason } from '../services/actions';
+import {
+  configureCollector,
+  getOperatorToken,
+  rotateCollectorSecret,
+  setOperatorToken,
+  testCollectorConnection,
+} from '../services/api';
+import { downloadTrainingCsv } from '../services/captureExport';
 import {
   buildExportPayload,
   copyText,
@@ -10,6 +18,7 @@ import {
 } from '../services/exportPayload';
 import { formatStreamChip } from '../services/formatters';
 import { alertToRowTime, formatUptime } from '../services/viewModels';
+import { CANONICAL_LABEL_CATEGORIES } from '../types';
 import { ActionRow, Button, Card, InfoPopover } from '../components';
 
 type CopyState = 'idle' | 'copied' | 'unavailable';
@@ -30,10 +39,55 @@ const SCHEMAS: Array<{ key: ExportFormat; label: string; description: string }> 
 ];
 
 export const Connect: React.FC = () => {
-  const { state } = useTelemetry();
+  const { state, refreshCaptureStatus } = useTelemetry();
   const [format, setFormat] = useState<ExportFormat>('json');
   const [copyState, setCopyState] = useState<CopyState>('idle');
   const [notice, setNotice] = useState<string | null>(null);
+  const [actionPending, setActionPending] = useState(false);
+  const [showCollectorForm, setShowCollectorForm] = useState(false);
+  const [collectorUrl, setCollectorUrl] = useState('');
+  const [collectorFormat, setCollectorFormat] = useState<'json' | 'cef'>('json');
+  const [operatorToken, setOperatorTokenInput] = useState(() => getOperatorToken() ?? '');
+  const [downloadingCsv, setDownloadingCsv] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportSuccess, setExportSuccess] = useState<string | null>(null);
+
+  const canRunLiveAction = state.connection === 'connected' && !state.isDemoMode;
+  const actionEnabled = state.isDemoMode || canRunLiveAction;
+
+  useEffect(() => {
+    if (refreshCaptureStatus) {
+      void refreshCaptureStatus();
+    }
+  }, [refreshCaptureStatus]);
+
+  const captureStatus = state.captureStatus ?? null;
+  const isSimulatedSession = state.isDemoMode || state.isReplaying;
+  const exportDisabledReason = isSimulatedSession
+    ? 'Demo and replay traffic cannot be exported as training data. Switch to a live capture session with confirmed labels.'
+    : !captureStatus
+      ? 'Capture status unavailable. Connect to the Sentinel service to check export readiness.'
+      : captureStatus.eligible_labeled === 0
+        ? 'No confirmed live labels yet. Triage at least one live alert before exporting training data.'
+        : undefined;
+  const canExportCsv = !exportDisabledReason && !downloadingCsv;
+
+  const handleDownloadCsv = async () => {
+    setDownloadingCsv(true);
+    setExportError(null);
+    setExportSuccess(null);
+    try {
+      const filename = await downloadTrainingCsv();
+      setExportSuccess(`Downloaded ${filename}`);
+    } catch (err: unknown) {
+      const detail = err instanceof Error ? err.message : 'Download failed';
+      setExportError(
+        `Could not download training CSV: ${detail}. Check that confirmed live labels exist and retry.`
+      );
+    } finally {
+      setDownloadingCsv(false);
+    }
+  };
 
   const alerts = [...displayAlerts(state)].sort(
     (a, b) => b.last_seen_server_ts - a.last_seen_server_ts
@@ -55,6 +109,74 @@ export const Connect: React.FC = () => {
   };
 
   const sampleAction = () => setNotice(SAMPLE_ACTION_NOTE);
+
+  const handleConfigureAction = () => {
+    if (state.isDemoMode) {
+      sampleAction();
+      return;
+    }
+    setShowCollectorForm((prev) => !prev);
+  };
+
+  const handleCollectorSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!canRunLiveAction) return;
+    setActionPending(true);
+    try {
+      const result = await configureCollector({
+        collector_url: collectorUrl.trim(),
+        format: collectorFormat,
+      });
+      setNotice(
+        `Collector configured (${result.format.toUpperCase()}): ${result.collector_url}.`
+      );
+      setShowCollectorForm(false);
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Failed to configure collector.');
+    } finally {
+      setActionPending(false);
+    }
+  };
+
+  const handleTestConnection = async () => {
+    if (state.isDemoMode) {
+      sampleAction();
+      return;
+    }
+    if (!canRunLiveAction) return;
+    setActionPending(true);
+    try {
+      const result = await testCollectorConnection();
+      setNotice(
+        result.ok
+          ? `Collector test succeeded (${result.status_code ?? 'OK'}): ${result.detail}`
+          : `Collector test failed: ${result.detail}`
+      );
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Collector test failed.');
+    } finally {
+      setActionPending(false);
+    }
+  };
+
+  const handleResetSecret = async () => {
+    if (state.isDemoMode) {
+      sampleAction();
+      return;
+    }
+    if (!canRunLiveAction) return;
+    setActionPending(true);
+    try {
+      const result = await rotateCollectorSecret();
+      setNotice(
+        `API secret rotated (${result.secret_hint}) by ${result.operator_id}.`
+      );
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Failed to rotate API secret.');
+    } finally {
+      setActionPending(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -211,6 +333,110 @@ export const Connect: React.FC = () => {
       </div>
 
       <Card as="section">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-headline-sm font-extrabold tracking-tight text-ink">
+              Training capture &amp; export
+            </h2>
+            <p className="text-label-md text-ink-muted">
+              Confirmed operator-labeled live captures ready for canonical CSV training export.
+            </p>
+          </div>
+          {isSimulatedSession && (
+            <span className="rounded-full border border-hairline bg-surface-sunken px-2.5 py-1 text-label-sm text-ink-muted">
+              {state.isReplaying ? 'replay · excluded from export' : 'demo · excluded from export'}
+            </span>
+          )}
+        </div>
+
+        {captureStatus ? (
+          <>
+            <dl className="mt-4 grid grid-cols-2 gap-3 text-label-md tablet:grid-cols-5">
+              <div>
+                <dt className="text-ink-muted">Captured</dt>
+                <dd className="font-mono text-ink">{captureStatus.captured}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">Labeled</dt>
+                <dd className="font-mono text-ink">{captureStatus.labeled}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">Unlabeled</dt>
+                <dd className="font-mono text-ink">{captureStatus.unlabeled}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">Eligible labeled</dt>
+                <dd className="font-mono text-ink font-semibold">{captureStatus.eligible_labeled}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">Excluded (demo / replay)</dt>
+                <dd className="font-mono text-ink">
+                  {captureStatus.excluded.demo} / {captureStatus.excluded.replay}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-4 grid grid-cols-2 gap-2 rounded bg-surface-sunken p-3 text-label-sm tablet:grid-cols-4">
+              {CANONICAL_LABEL_CATEGORIES.map((cat) => (
+                <div key={cat} className="flex items-center justify-between gap-2">
+                  <span className="text-ink-muted">{cat}</span>
+                  <span className="font-mono text-ink">{captureStatus.per_category[cat] ?? 0}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="mt-3 rounded bg-surface-sunken px-3 py-2 font-mono text-label-md text-ink-muted">
+            0 captured · 0 labeled · 0 eligible for export
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button
+            variant="primary"
+            disabled={!canExportCsv}
+            disabledReason={exportDisabledReason}
+            onClick={() => {
+              void handleDownloadCsv();
+            }}
+            icon={<Download className="w-4 h-4" strokeWidth={1.5} />}
+          >
+            {downloadingCsv ? 'Exporting...' : 'Training export (CSV)'}
+          </Button>
+          {refreshCaptureStatus && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void refreshCaptureStatus();
+              }}
+              icon={<RefreshCw className="w-4 h-4" strokeWidth={1.5} />}
+            >
+              Refresh counts
+            </Button>
+          )}
+        </div>
+
+        {exportDisabledReason && (
+          <p className="mt-2 text-label-md text-ink-muted" data-testid="export-disabled-reason">
+            {exportDisabledReason}
+          </p>
+        )}
+        {exportSuccess && (
+          <p role="status" className="mt-2 text-label-md text-safe-text">
+            {exportSuccess}
+          </p>
+        )}
+        {exportError && (
+          <p
+            role="alert"
+            className="mt-2 rounded border border-threat-stroke bg-threat-fill px-3 py-2 text-label-md text-threat-text"
+          >
+            {exportError}
+          </p>
+        )}
+      </Card>
+
+      <Card as="section">
         <h2 className="font-display text-headline-sm font-extrabold tracking-tight text-ink">
           Delivery and endpoint
         </h2>
@@ -220,28 +446,94 @@ export const Connect: React.FC = () => {
             title="Destination webhook or SIEM collector"
             description="An address for JSON or CEF incident payloads."
             buttonLabel="Configure"
-            onAction={sampleAction}
-            disabled={!state.isDemoMode}
-            disabledReason={gateReason(state.isDemoMode)}
+            onAction={handleConfigureAction}
+            disabled={!actionEnabled || actionPending}
+            disabledReason={gateReason(actionEnabled)}
           />
           <ActionRow
             title="Test connection"
             description="Ping the configured collector and report the HTTP status."
             buttonLabel="Test"
-            onAction={sampleAction}
-            disabled={!state.isDemoMode}
-            disabledReason={gateReason(state.isDemoMode)}
+            onAction={() => {
+              void handleTestConnection();
+            }}
+            disabled={!actionEnabled || actionPending}
+            disabledReason={gateReason(actionEnabled)}
           />
           <ActionRow
             title="Reset API secret"
             description="Existing integrations stop working until they use the new token."
             buttonLabel="Reset"
-            onAction={sampleAction}
-            disabled={!state.isDemoMode}
-            disabledReason={gateReason(state.isDemoMode)}
+            onAction={() => {
+              void handleResetSecret();
+            }}
+            disabled={!actionEnabled || actionPending}
+            disabledReason={gateReason(actionEnabled)}
             buttonVariant="destructive-outline"
           />
         </div>
+
+        {showCollectorForm && canRunLiveAction && (
+          <form
+            onSubmit={(e) => {
+              void handleCollectorSubmit(e);
+            }}
+            className="mt-3 flex flex-col gap-3 rounded bg-surface-sunken p-3"
+          >
+            <div className="flex flex-col gap-1">
+              <label htmlFor="collector-url-input" className="text-label-md font-medium text-ink">
+                Collector URL
+              </label>
+              <input
+                id="collector-url-input"
+                type="url"
+                required
+                placeholder="https://siem.example.internal/ingest"
+                value={collectorUrl}
+                onChange={(e) => setCollectorUrl(e.target.value)}
+                className="rounded border border-hairline bg-surface px-3 py-1.5 text-body-md text-ink"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="collector-format-select" className="text-label-md font-medium text-ink">
+                  Payload format
+                </label>
+                <select
+                  id="collector-format-select"
+                  value={collectorFormat}
+                  onChange={(e) => setCollectorFormat(e.target.value as 'json' | 'cef')}
+                  className="rounded border border-hairline bg-surface px-3 py-1.5 text-body-md text-ink"
+                >
+                  <option value="json">JSON</option>
+                  <option value="cef">CEF</option>
+                </select>
+              </div>
+
+              <div className="flex flex-1 flex-col gap-1">
+                <label htmlFor="operator-token-input" className="text-label-md font-medium text-ink">
+                  Operator token (optional)
+                </label>
+                <input
+                  id="operator-token-input"
+                  type="password"
+                  placeholder="X-Operator-Token"
+                  value={operatorToken}
+                  onChange={(e) => {
+                    setOperatorTokenInput(e.target.value);
+                    setOperatorToken(e.target.value);
+                  }}
+                  className="rounded border border-hairline bg-surface px-3 py-1.5 text-body-md text-ink"
+                />
+              </div>
+
+              <Button type="submit" variant="primary" disabled={actionPending || !collectorUrl.trim()}>
+                Save collector
+              </Button>
+            </div>
+          </form>
+        )}
 
         <dl className="mt-4 grid grid-cols-1 gap-3 text-label-md tablet:grid-cols-2">
           <div>
@@ -251,8 +543,9 @@ export const Connect: React.FC = () => {
           <div>
             <dt className="text-ink-muted">Push stream</dt>
             <dd className="text-ink">
-              Not connected. The dashboard checks engine health by polling; a push stream is
-              planned for a later release.
+              {state.connection === 'connected' && !state.isDemoMode
+                ? 'Active via WebSocket /stream (with automatic health-polling fallback).'
+                : 'Not connected. Using engine health polling until connected to the live service.'}
             </dd>
           </div>
         </dl>

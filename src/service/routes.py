@@ -5,9 +5,11 @@ FastAPI REST and WebSocket Endpoint Route Handlers
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import time
+import uuid
 from datetime import datetime, timezone
 from functools import partial
 from typing import Any
@@ -227,6 +229,18 @@ async def predict_flows(
         except Exception:
             logger.warning("capture hook failed; continuing", exc_info=True)
 
+    # Best-effort autonomous push to /stream?mode=push subscribers (STREAM-UI-01).
+    stream_bus = getattr(request.app.state, "stream_bus", None)
+    if stream_bus is not None:
+        try:
+            corr_id = request.headers.get("X-Correlation-ID") or uuid.uuid4().hex[:12]
+            stream_bus.publish_batch(
+                [p.to_dict() for p in raw_predictions],
+                correlation_id=corr_id,
+            )
+        except Exception:
+            logger.warning("stream_bus publish failed; continuing", exc_info=True)
+
     # Handle SIEM export format requests (PKG-03, D-03)
     if format == "cef":
         cef_body, media_type = serialize_predictions(prediction_responses, "cef")
@@ -251,6 +265,8 @@ async def stream_telemetry_endpoint(
     websocket: WebSocket,
     format: str = "standard",
     source: str | None = None,
+    mode: str = "standard",
+    heartbeat_s: float = 15.0,
 ) -> None:
     """
     Full-duplex WebSocket endpoint for continuous real-time telemetry streaming and threat alerting.
@@ -280,11 +296,35 @@ async def stream_telemetry_endpoint(
         dst_ip=None,
     )
     logger.info(
-        "Client connected to /stream WebSocket with default format: %s, source: %s (%s).",
+        "Client connected to /stream WebSocket with default format: %s, source: %s (%s), mode: %s.",
         format,
         connection_source,
         connection_reason,
+        mode,
     )
+
+    stream_bus = getattr(websocket.app.state, "stream_bus", None)
+    push_queue = stream_bus.subscribe() if (mode == "push" and stream_bus is not None) else None
+    send_lock = asyncio.Lock()
+    sender_task: asyncio.Task[None] | None = None
+
+    async def _push_sender() -> None:
+        assert push_queue is not None
+        interval = max(0.05, float(heartbeat_s))
+        while True:
+            try:
+                event = await asyncio.wait_for(push_queue.get(), timeout=interval)
+            except asyncio.TimeoutError:
+                event = {
+                    "type": "heartbeat",
+                    "ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                    "correlation_id": uuid.uuid4().hex[:12],
+                }
+            async with send_lock:
+                await websocket.send_json(event)
+
+    if push_queue is not None:
+        sender_task = asyncio.create_task(_push_sender())
 
     try:
         while True:
@@ -315,9 +355,23 @@ async def stream_telemetry_endpoint(
                 data = json.loads(raw_text)
             except json.JSONDecodeError as err:
                 logger.warning("Received malformed JSON frame: %s", err)
-                await websocket.send_json(
-                    {"error": "Invalid JSON payload.", "status": 400}
-                )
+                async with send_lock:
+                    await websocket.send_json(
+                        {"error": "Invalid JSON payload.", "status": 400}
+                    )
+                continue
+
+            if isinstance(data, dict) and data.get("type") == "ping":
+                async with send_lock:
+                    await websocket.send_json(
+                        {
+                            "type": "pong",
+                            "ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                            "correlation_id": str(
+                                data.get("correlation_id") or uuid.uuid4().hex[:12]
+                            ),
+                        }
+                    )
                 continue
 
             # A frame-level declaration can only downgrade the connection source (D-02).
@@ -442,5 +496,13 @@ async def stream_telemetry_endpoint(
     except Exception as exc:
         logger.error("Unexpected WebSocket exception: %s", exc)
     finally:
+        if sender_task is not None:
+            sender_task.cancel()
+            try:
+                await sender_task
+            except (asyncio.CancelledError, Exception):
+                pass
+        if push_queue is not None and stream_bus is not None:
+            stream_bus.unsubscribe(push_queue)
         logger.info("/stream WebSocket connection closed.")
 

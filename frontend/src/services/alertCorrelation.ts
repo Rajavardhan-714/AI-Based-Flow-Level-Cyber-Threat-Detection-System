@@ -23,6 +23,21 @@ function generateUniqueAlertId(srcIp: string, ts: number, alerts: Alert[]): stri
   return `${base}-${suffix}`;
 }
 
+function findMatchingOngoingIndex(alerts: Alert[], flow: FlowRecord): number {
+  const direct = alerts.findIndex(
+    (a) => a.status === 'Ongoing' && a.src_ip === flow.src_ip
+  );
+  if (direct !== -1) {
+    return direct;
+  }
+  return alerts.findIndex(
+    (a) =>
+      a.status === 'Ongoing' &&
+      a.src_ip === flow.dst_ip &&
+      a.destination_ips.includes(flow.src_ip)
+  );
+}
+
 /**
  * Correlates incoming flows into ongoing or new alerts.
  * Pure function: shallow-clones and sorts newFlows; does NOT mutate action payloads.
@@ -58,12 +73,7 @@ export function correlateFlows(
 
     const isThreat = flowSeverity === 'threat';
 
-    // Look for active Ongoing alert matching flow.src_ip
-    // (Note on responder flows: if server is src_ip, this may group under server IP.
-    // As documented in plan, this is a known limitation of src_ip grouping).
-    const ongoingIndex = alerts.findIndex(
-      (a) => a.status === 'Ongoing' && a.src_ip === flow.src_ip
-    );
+    const ongoingIndex = findMatchingOngoingIndex(alerts, flow);
 
     if (ongoingIndex !== -1) {
       const existing = alerts[ongoingIndex];
@@ -94,7 +104,8 @@ export function correlateFlows(
         existing.first_seen_server_ts = Math.min(existing.first_seen_server_ts, flow.timestamp);
 
         // Destination IP tracking (capped at 50 entries, accurate destination_count)
-        if (!existing.destination_ips.includes(flow.dst_ip)) {
+        const isResponder = existing.src_ip !== flow.src_ip && flow.dst_ip === existing.src_ip;
+        if (!isResponder && !existing.destination_ips.includes(flow.dst_ip)) {
           existing.destination_count += 1;
           if (existing.destination_ips.length < 50) {
             existing.destination_ips.push(flow.dst_ip);

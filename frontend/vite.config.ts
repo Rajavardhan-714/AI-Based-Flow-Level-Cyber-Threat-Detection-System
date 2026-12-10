@@ -20,6 +20,14 @@ export default defineConfig({
         ws: true,
         changeOrigin: true,
       },
+      '/capture': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+      '/actions': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
     },
   },
 });

@@ -23,10 +23,17 @@ import React, {
   useRef,
 } from 'react';
 
-import type { FlowRecord, TelemetryContextValue } from '../types';
-import { postPredictBatch } from '../services/api';
+import type {
+  CaptureStatus,
+  FlowRecord,
+  LabelApplyResult,
+  LabelCategory,
+  TelemetryContextValue,
+} from '../types';
+import { fetchCaptureStats, postAlertLabels, postPredictBatch } from '../services/api';
 import { HealthPoller } from '../services/healthPoller';
 import type { HealthPollerState } from '../services/healthPoller';
+import { createStreamClient, type StreamClient } from '../services/streamClient';
 import { loadThresholds, ThresholdLoadError } from '../services/thresholds';
 import { DEMO_BANNER_TEXT } from '../services/formatters';
 import { runReplay, loadSampleFlowsFixture } from '../dev/replay';
@@ -142,10 +149,25 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       dispatch({ type: 'SWEEP_ALERTS', payload: { nowMs: Date.now() } });
     }, 5000);
 
+    // 4. Optional live WebSocket push client (graceful fallback to polling)
+    let streamClient: StreamClient | null = null;
+    if (typeof WebSocket !== 'undefined' && import.meta.env.MODE !== 'test') {
+      streamClient = createStreamClient({
+        onFlows: (flows) => {
+          if (alive) ingestFlows(flows, false);
+        },
+      });
+      streamClient.start();
+    }
+
     return () => {
       alive = false;
       poller.destroy();
       pollerRef.current = null;
+      if (streamClient) {
+        streamClient.stop();
+        streamClient = null;
+      }
 
       if (sweepIntervalRef.current !== null) {
         clearInterval(sweepIntervalRef.current);
@@ -237,6 +259,41 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     [state.thresholds, ingestFlows]
   );
 
+  const refreshCaptureStatus = useCallback(async (): Promise<CaptureStatus | null> => {
+    try {
+      const status = await fetchCaptureStats();
+      dispatch({ type: 'SET_CAPTURE_STATUS', payload: { status } });
+      return status;
+    } catch {
+      dispatch({ type: 'SET_CAPTURE_STATUS', payload: { status: null } });
+      return null;
+    }
+  }, []);
+
+  const submitAlertVerdict = useCallback(
+    async (
+      alertId: string,
+      flowIds: string[],
+      category: LabelCategory,
+      operatorNote?: string
+    ): Promise<LabelApplyResult> => {
+      const label_binary: 0 | 1 = category === 'Benign' ? 0 : 1;
+      const result = await postAlertLabels({
+        flow_ids: flowIds,
+        label_binary,
+        label_multiclass: category,
+        ...(operatorNote ? { operator_note: operatorNote } : {}),
+      });
+      dispatch({
+        type: 'SET_ALERT_VERDICT',
+        payload: { alertId, verdict: result.label },
+      });
+      await refreshCaptureStatus();
+      return result;
+    },
+    [refreshCaptureStatus]
+  );
+
   // ---------------------------------------------------------------------------
   // Context value
   // ---------------------------------------------------------------------------
@@ -248,8 +305,19 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       toggleDemoMode,
       triggerDevReplay,
       sendThreatFlows,
+      refreshCaptureStatus,
+      submitAlertVerdict,
     }),
-    [state, ingestFlows, retryConnection, toggleDemoMode, triggerDevReplay, sendThreatFlows]
+    [
+      state,
+      ingestFlows,
+      retryConnection,
+      toggleDemoMode,
+      triggerDevReplay,
+      sendThreatFlows,
+      refreshCaptureStatus,
+      submitAlertVerdict,
+    ]
   );
 
   return (

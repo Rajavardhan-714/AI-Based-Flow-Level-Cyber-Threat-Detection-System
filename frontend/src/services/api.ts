@@ -10,8 +10,11 @@
 
 import type {
   BatchPredictResponse,
+  CaptureStatus,
   EngineHealth,
   FlowInputRecord,
+  LabelApplyResult,
+  LabelCategory,
 } from '../types';
 
 export class ApiValidationError extends Error {
@@ -263,5 +266,216 @@ export async function fetchBenchmarkSummary(
     throw new Error(`Failed to load benchmark ${name}: HTTP ${response.status}`);
   }
   return response.json();
+}
+
+function extractApiErrorDetail(body: unknown, fallback: string): string {
+  if (!body || typeof body !== 'object') return fallback;
+  const detail = (body as { detail?: unknown }).detail;
+  if (typeof detail === 'string' && detail.trim()) return detail;
+  if (Array.isArray(detail) && detail.length > 0) {
+    const first = detail[0] as { msg?: unknown; loc?: unknown };
+    if (typeof first?.msg === 'string') return first.msg;
+  }
+  if (detail && typeof detail === 'object' && 'message' in detail) {
+    const msg = (detail as { message?: unknown }).message;
+    if (typeof msg === 'string' && msg.trim()) return msg;
+  }
+  return fallback;
+}
+
+const OPERATOR_TOKEN_STORAGE_KEY = 'ids.operator_token';
+let inMemoryOperatorToken: string | null = null;
+
+export function setOperatorToken(token: string | null): void {
+  const normalized = token && token.trim() ? token.trim() : null;
+  inMemoryOperatorToken = normalized;
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      if (normalized) {
+        sessionStorage.setItem(OPERATOR_TOKEN_STORAGE_KEY, normalized);
+      } else {
+        sessionStorage.removeItem(OPERATOR_TOKEN_STORAGE_KEY);
+      }
+    }
+  } catch {
+    // Ignore storage access errors in restricted browser contexts
+  }
+}
+
+export function getOperatorToken(): string | null {
+  if (inMemoryOperatorToken) return inMemoryOperatorToken;
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const stored = sessionStorage.getItem(OPERATOR_TOKEN_STORAGE_KEY);
+      if (stored && stored.trim()) return stored.trim();
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return null;
+}
+
+export function getOperatorHeaders(): Record<string, string> {
+  const token = getOperatorToken();
+  return token ? { 'X-Operator-Token': token } : {};
+}
+
+export interface CollectorConfig {
+  collector_url: string;
+  format: 'json' | 'cef';
+  configured: boolean;
+  secret_hint: string;
+}
+
+export interface CollectorTestResult {
+  ok: boolean;
+  status_code?: number | null;
+  detail: string;
+  target?: string;
+}
+
+export interface SecretRotateResult {
+  rotated: boolean;
+  secret_hint: string;
+  operator_id: string;
+}
+
+export interface BlockSourceResult {
+  blocked: boolean;
+  source_ip: string;
+  alert_id?: string | null;
+  reason?: string | null;
+  blocked_count: number;
+}
+
+/**
+ * Fetches aggregate capture and operator-labeling counts from GET /capture/stats.
+ */
+export async function fetchCaptureStats(
+  callerSignal?: AbortSignal,
+  baseUrl = ''
+): Promise<CaptureStatus> {
+  const response = await fetch(`${baseUrl}/capture/stats`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+      ...getOperatorHeaders(),
+    },
+    signal: callerSignal,
+  });
+
+  if (!response.ok) {
+    let detail = `HTTP ${response.status}: ${response.statusText}`;
+    try {
+      detail = extractApiErrorDetail(await response.json(), detail);
+    } catch {
+      // Ignore unparseable body
+    }
+    throw new Error(detail);
+  }
+
+  return (await response.json()) as CaptureStatus;
+}
+
+/**
+ * Submits an alert-level operator verdict for all contributing flow_ids to POST /capture/labels.
+ */
+export async function postAlertLabels(
+  payload: {
+    flow_ids: string[];
+    label_binary: 0 | 1;
+    label_multiclass: LabelCategory;
+    operator_note?: string;
+  },
+  callerSignal?: AbortSignal,
+  baseUrl = ''
+): Promise<LabelApplyResult> {
+  const response = await fetch(`${baseUrl}/capture/labels`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      ...getOperatorHeaders(),
+    },
+    body: JSON.stringify(payload),
+    signal: callerSignal,
+  });
+
+  if (!response.ok) {
+    let detail = `HTTP ${response.status}: ${response.statusText}`;
+    try {
+      detail = extractApiErrorDetail(await response.json(), detail);
+    } catch {
+      // Ignore unparseable body
+    }
+    throw new Error(detail);
+  }
+
+  return (await response.json()) as LabelApplyResult;
+}
+
+async function postOperatorAction<T>(
+  path: string,
+  body?: unknown,
+  callerSignal?: AbortSignal,
+  baseUrl = ''
+): Promise<T> {
+  const response = await fetch(`${baseUrl}${path}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      ...getOperatorHeaders(),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: callerSignal,
+  });
+
+  if (!response.ok) {
+    let detail = `HTTP ${response.status}: ${response.statusText}`;
+    try {
+      detail = extractApiErrorDetail(await response.json(), detail);
+    } catch {
+      // Ignore unparseable body
+    }
+    throw new Error(detail);
+  }
+
+  return (await response.json()) as T;
+}
+
+export function configureCollector(
+  payload: { collector_url: string; format?: 'json' | 'cef' },
+  callerSignal?: AbortSignal,
+  baseUrl = ''
+): Promise<CollectorConfig> {
+  return postOperatorAction<CollectorConfig>('/actions/collector', payload, callerSignal, baseUrl);
+}
+
+export function testCollectorConnection(
+  callerSignal?: AbortSignal,
+  baseUrl = ''
+): Promise<CollectorTestResult> {
+  return postOperatorAction<CollectorTestResult>('/actions/collector/test', undefined, callerSignal, baseUrl);
+}
+
+export function rotateCollectorSecret(
+  callerSignal?: AbortSignal,
+  baseUrl = ''
+): Promise<SecretRotateResult> {
+  return postOperatorAction<SecretRotateResult>(
+    '/actions/collector/rotate-secret',
+    undefined,
+    callerSignal,
+    baseUrl
+  );
+}
+
+export function blockSourceIp(
+  payload: { source_ip: string; alert_id?: string; reason?: string },
+  callerSignal?: AbortSignal,
+  baseUrl = ''
+): Promise<BlockSourceResult> {
+  return postOperatorAction<BlockSourceResult>('/actions/block-source', payload, callerSignal, baseUrl);
 }
 
