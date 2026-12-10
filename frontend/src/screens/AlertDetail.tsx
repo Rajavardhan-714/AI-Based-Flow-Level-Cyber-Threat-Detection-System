@@ -103,6 +103,7 @@ export const AlertDetail: React.FC<AlertDetailProps> = ({ alertId, navigate }) =
     try {
       const result = await blockSourceIp({
         src_ip: alert.src_ip,
+        alert_id: alert.alert_id,
         reason: `${alert.status} incident`,
       });
       setNotice(

@@ -92,19 +92,26 @@ describe('Pure Telemetry Reducer & Hero Derivation (Task 13-03-04)', () => {
     const base = createConnectedBase();
     const flow = createSampleFlow('echo-1', 0.1, false);
 
-    const first = telemetryReducer(base, {
+    const sameBatch = telemetryReducer(base, {
       type: 'INGEST_FLOW_BATCH',
-      payload: { flows: [flow], nowMs: 1_000_000 },
+      payload: { flows: [flow, { ...flow }], nowMs: 1_000_000 },
     });
-    const second = telemetryReducer(first, {
+    expect(sameBatch.flows).toHaveLength(1);
+    expect(sameBatch.recentLatencies).toHaveLength(1);
+
+    const repeated = telemetryReducer(sameBatch, {
       type: 'INGEST_FLOW_BATCH',
       payload: { flows: [{ ...flow }], nowMs: 1_000_050 },
     });
+    expect(repeated.flows).toHaveLength(1);
+    expect(repeated.lastFlowReceivedClientMs).toBe(sameBatch.lastFlowReceivedClientMs);
 
-    expect(first.flows).toHaveLength(1);
-    expect(second.flows).toHaveLength(1);
-    expect(second.recentLatencies).toHaveLength(1);
-    expect(second.lastFlowReceivedClientMs).toBe(first.lastFlowReceivedClientMs);
+    const updated = telemetryReducer(repeated, {
+      type: 'INGEST_FLOW_BATCH',
+      payload: { flows: [{ ...flow, timestamp: 200 }], nowMs: 1_000_100 },
+    });
+    expect(updated.flows).toHaveLength(2);
+    expect(updated.lastFlowReceivedClientMs).toBe(1_000_100);
   });
 
   it('rule: SET_CONNECTION uses real nowMs to calculate idle elapsed minutes after reconnect', () => {

@@ -151,12 +151,13 @@ describe('Phase 25 live operator action wiring', () => {
       const body = JSON.parse(String(init?.body ?? '{}'));
       expect(body.src_ip).toBe(targetAlert.src_ip);
       expect(body).not.toHaveProperty('source_ip');
-      expect(body).not.toHaveProperty('alert_id');
+      expect(body.alert_id).toBe(targetAlert.alert_id);
 
       return new Response(
         JSON.stringify({
           status: 'blocked',
           src_ip: targetAlert.src_ip,
+          alert_id: targetAlert.alert_id,
           blocked_at: '2026-12-10T15:00:00Z',
           operator_id: 'ops-1',
           reason: body.reason,

@@ -120,11 +120,17 @@ def test_act01_collector_and_block_source_endpoints(app_client, monkeypatch):
     blocked = app_client.post(
         "/actions/block-source",
         headers=headers,
-        json={"src_ip": "192.168.1.50", "reason": "Confirmed DoS"},
+        json={
+            "src_ip": "192.168.1.50",
+            "alert_id": "alert-42",
+            "reason": "Confirmed DoS",
+        },
     )
     assert blocked.status_code == 200
     assert blocked.json()["status"] == "blocked"
     assert blocked.json()["operator_id"] == "secops"
+    assert blocked.json()["alert_id"] == "alert-42"
+    assert app_client.app.state.action_registry.blocked_sources[-1]["alert_id"] == "alert-42"
 
     bad_ip = app_client.post(
         "/actions/block-source",
@@ -162,4 +168,55 @@ def test_act01_collector_test_reports_unreachable_destination(app_client, monkey
     assert tested.status_code == 200
     assert tested.json()["ok"] is False
     assert tested.json()["status"] == "unreachable"
+    assert tested.json()["status_code"] is None
+
+
+def test_act01_collector_test_reports_error_status_for_non_2xx(app_client, monkeypatch):
+    """ACT-01: an HTTP response is not success unless the collector accepts the probe."""
+    monkeypatch.setenv("OPERATOR_API_TOKENS", "tok-sec:secops")
+    headers = {"Authorization": "Bearer tok-sec"}
+
+    original_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        action_routes.httpx,
+        "AsyncClient",
+        lambda **kwargs: original_client(
+            transport=httpx.MockTransport(lambda _: httpx.Response(500)), **kwargs
+        ),
+    )
+
+    app_client.post(
+        "/actions/collector",
+        headers=headers,
+        json={"destination_url": "https://siem.example.local/ingest", "format": "json"},
+    )
+    tested = app_client.post("/actions/collector/test", headers=headers)
+    assert tested.status_code == 200
+    assert tested.json()["ok"] is False
+    assert tested.json()["status"] == "error"
+    assert tested.json()["status_code"] == 500
+
+
+def test_act01_collector_test_blocks_link_local_probe_target(app_client, monkeypatch):
+    """ACT-01: the probe must not dial cloud metadata or link-local addresses."""
+    monkeypatch.setenv("OPERATOR_API_TOKENS", "tok-sec:secops")
+    headers = {"Authorization": "Bearer tok-sec"}
+
+    def fail_if_called(**_kwargs):
+        raise AssertionError("probe must not open a connection to a blocked target")
+
+    monkeypatch.setattr(action_routes.httpx, "AsyncClient", fail_if_called)
+
+    app_client.post(
+        "/actions/collector",
+        headers=headers,
+        json={
+            "destination_url": "http://169.254.169.254/latest/meta-data",
+            "format": "json",
+        },
+    )
+    tested = app_client.post("/actions/collector/test", headers=headers)
+    assert tested.status_code == 200
+    assert tested.json()["ok"] is False
+    assert tested.json()["status"] == "blocked"
     assert tested.json()["status_code"] is None

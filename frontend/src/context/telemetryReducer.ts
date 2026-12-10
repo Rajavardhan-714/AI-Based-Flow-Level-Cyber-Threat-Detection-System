@@ -259,11 +259,19 @@ export function telemetryReducer(state: TelemetryState, action: TelemetryAction)
     case 'INGEST_FLOW_BATCH': {
       const { flows: newFlows, nowMs, isWarmup = false } = action.payload;
 
-      // A flow_id already in the buffer is an echo (e.g. the /predict response and the
-      // pushed stream frame for the same request) or a refresh; keep the first copy so
-      // alerts and counters never count one flow twice.
-      const knownFlowIds = new Set(state.flows.map((flow) => flow.flow_id));
-      const freshFlows = newFlows.filter((flow) => !knownFlowIds.has(flow.flow_id));
+      // A (flow_id, timestamp) pair already in the buffer is an echo (e.g. the
+      // /predict response and the pushed stream frame for the same record) or a
+      // refresh of the same point in time; keep the first copy so alerts and
+      // counters never count one flow twice. A later timestamp is a real update.
+      const seenFlowKeys = new Set(
+        state.flows.map((flow) => `${flow.flow_id}:${flow.timestamp}`)
+      );
+      const freshFlows = newFlows.filter((flow) => {
+        const key = `${flow.flow_id}:${flow.timestamp}`;
+        if (seenFlowKeys.has(key)) return false;
+        seenFlowKeys.add(key);
+        return true;
+      });
 
       // If empty batch received, do NOT update lastFlowReceivedClientMs (Review 2 P3-4)
       const nextLastFlowMs =

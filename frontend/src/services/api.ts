@@ -332,7 +332,7 @@ export interface CollectorConfig {
 
 export interface CollectorTestResult {
   ok: boolean;
-  status: 'configured' | 'unconfigured' | 'reachable' | 'unreachable';
+  status: 'configured' | 'unconfigured' | 'reachable' | 'unreachable' | 'error' | 'blocked';
   destination_url?: string | null;
   format?: 'json' | 'cef';
   status_code?: number | null;
@@ -350,6 +350,7 @@ export interface SecretRotateResult {
 export interface BlockSourceResult {
   status: 'blocked';
   src_ip: string;
+  alert_id: string | null;
   blocked_at: string;
   operator_id: string;
   reason: string;
@@ -479,7 +480,7 @@ export function rotateCollectorSecret(
 }
 
 export function blockSourceIp(
-  payload: { src_ip: string; reason?: string },
+  payload: { src_ip: string; alert_id?: string; reason?: string },
   callerSignal?: AbortSignal,
   baseUrl = ''
 ): Promise<BlockSourceResult> {
